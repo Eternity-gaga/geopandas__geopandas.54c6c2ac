@@ -601,29 +601,18 @@ class GeometryArray(ExtensionArray):
         )
 
     @property
+    @property
     def interiors(self):
-        # no GeometryArray as result
-        has_non_poly = False
-        inner_rings = []
-        for geom in self._data:
-            interior_ring_seq = getattr(geom, "interiors", None)
-            # polygon case
-            if interior_ring_seq is not None:
-                inner_rings.append(list(interior_ring_seq))
-            # non-polygon case
-            else:
-                has_non_poly = True
-                inner_rings.append(None)
-        if has_non_poly:
-            warnings.warn(
-                "Only Polygon objects have interior rings. For other "
-                "geometry types, None is returned.",
-                stacklevel=2,
-            )
-        # need to allocate empty first in case of all empty lists in inner_rings
-        data = np.empty(len(inner_rings), dtype=object)
-        data[:] = inner_rings
-        return data
+        """Returns a GeometryArray of MultiLineStrings representing the interior rings of each polygon.
+    
+        For polygons, returns a MultiLineString of interior rings. For non-polygon geometries
+        or empty geometries, returns None.
+    
+        Returns
+        -------
+        GeometryArray
+        """
+        return GeometryArray(shapely.get_interior_ring(self._data), crs=self.crs)
 
     def remove_repeated_points(self, tolerance=0.0):
         return GeometryArray(
