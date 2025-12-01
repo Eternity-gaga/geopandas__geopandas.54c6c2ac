@@ -739,13 +739,29 @@ class GeometryArray(ExtensionArray):
         return self._binary_method("equals_exact", self, other, tolerance=tolerance)
 
     def geom_almost_equals(self, other, decimal):
-        warnings.warn(
-            "The 'geom_almost_equals()' method is deprecated because the name is "
-            "confusing. The 'geom_equals_exact()' method should be used instead.",
-            FutureWarning,
-            stacklevel=2,
-        )
-        return self.geom_equals_exact(other, 0.5 * 10 ** (-decimal))
+        """Compare geometries for approximate equality up to specified decimal places.
+    
+        Parameters
+        ----------
+        other : GeometryArray or single geometry
+            The geometries to compare against
+        decimal : int
+            Number of decimal places to consider in comparison
+        
+        Returns
+        -------
+        numpy.ndarray
+            Boolean array indicating which geometries are approximately equal
+        """
+        tolerance = 10.0 ** (-decimal)
+        if isinstance(other, GeometryArray):
+            if len(self) != len(other):
+                raise ValueError("Lengths of inputs do not match. Left: {0}, Right: {1}".format(
+                    len(self), len(other)))
+            if not _check_crs(self, other):
+                _crs_mismatch_warn(self, other, stacklevel=3)
+            other = other._data
+        return shapely.equals_exact(self._data, other, tolerance=tolerance)
 
     #
     # Binary operations that return new geometries
