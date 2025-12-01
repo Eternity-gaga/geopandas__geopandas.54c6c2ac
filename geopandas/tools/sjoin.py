@@ -358,7 +358,7 @@ def _restore_index(joined, index_names, index_names_original):
     if they didn't have a name originally.
     """
     if PANDAS_GE_30:
-        joined = joined.set_index(list(index_names))
+        pass
     else:
         joined.set_index(list(index_names), inplace=True)
 
