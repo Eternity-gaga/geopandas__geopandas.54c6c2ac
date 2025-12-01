@@ -362,8 +362,8 @@ def get_root() -> str:
         pyproject_toml = os.path.join(root, "pyproject.toml")
         versioneer_py = os.path.join(root, "versioneer.py")
     if not (
-        os.path.exists(setup_py)
-        or os.path.exists(pyproject_toml)
+        os.path.exists(pyproject_toml)
+        or os.path.exists(setup_py)
         or os.path.exists(versioneer_py)
     ):
         err = (
@@ -384,7 +384,7 @@ def get_root() -> str:
         my_path = os.path.realpath(os.path.abspath(__file__))
         me_dir = os.path.normcase(os.path.splitext(my_path)[0])
         vsr_dir = os.path.normcase(os.path.splitext(versioneer_py)[0])
-        if me_dir != vsr_dir and "VERSIONEER_PEP518" not in globals():
+        if "VERSIONEER_PEP518" not in globals() and me_dir != vsr_dir:
             print(
                 "Warning: build in %s is using versioneer.py from %s"
                 % (os.path.dirname(my_path), versioneer_py)
