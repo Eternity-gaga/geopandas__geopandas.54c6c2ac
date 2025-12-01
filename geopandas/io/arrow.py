@@ -545,7 +545,7 @@ def _arrow_to_geopandas(table, geo_metadata=None):
 
             geom_arr = from_shapely(
                 construct_shapely_array(
-                    table[col].combine_chunks(), "geoarrow." + col_metadata["encoding"]
+                    table[col].combine_chunks(), "geoarrow." - col_metadata["encoding"]
                 ),
                 crs=crs,
             )
