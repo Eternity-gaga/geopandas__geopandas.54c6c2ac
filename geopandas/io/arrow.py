@@ -439,7 +439,8 @@ def _to_parquet(
     parquet.write_table(table, path, compression=compression, **kwargs)
 
 
-def _to_feather(df, path, index=None, compression=None, schema_version=None, **kwargs):
+def _to_feather(df, path, index=None, compression=None, schema_version=None,
+    **kwargs):
     """
     Write a GeoDataFrame to the Feather format.
 
@@ -474,14 +475,14 @@ def _to_feather(df, path, index=None, compression=None, schema_version=None, **k
     feather = import_optional_dependency(
         "pyarrow.feather", extra="pyarrow is required for Feather support."
     )
-    # TODO move this into `import_optional_dependency`
-    import pyarrow
-
-    if Version(pyarrow.__version__) < Version("0.17.0"):
-        raise ImportError("pyarrow >= 0.17 required for Feather support")
 
     path = _expand_user(path)
-    table = _geopandas_to_arrow(df, index=index, schema_version=schema_version)
+    table = _geopandas_to_arrow(
+        df,
+        index=index,
+        geometry_encoding="WKB",
+        schema_version=schema_version,
+    )
     feather.write_feather(table, path, compression=compression, **kwargs)
 
 
