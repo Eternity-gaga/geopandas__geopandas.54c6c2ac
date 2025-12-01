@@ -234,8 +234,6 @@ def _get_geometry_type(gdf):
     for gt in geom_types:
         if gt is None:
             continue
-        elif "LinearRing" in gt:
-            has_curve = True
 
     if len(geom_types) == 1:
         if has_curve:
@@ -247,10 +245,6 @@ def _get_geometry_type(gdf):
                 target_geom_type = geom_types[0].upper()
     else:
         target_geom_type = "GEOMETRY"
-
-    # Check for 3D-coordinates
-    if any(gdf.geometry.has_z):
-        target_geom_type += "Z"
 
     return target_geom_type, has_curve
 
