@@ -60,7 +60,6 @@ def _import_fiona():
             )
 
         except ImportError as err:
-            fiona = False
             fiona_import_error = str(err)
 
 
