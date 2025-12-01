@@ -138,9 +138,9 @@ def _query(data, forward, provider, throttle_time, **kwargs):
     for i, s in data.items():
         try:
             if forward:
-                results[i] = coder.geocode(s)
-            else:
                 results[i] = coder.reverse((s.y, s.x), exactly_one=True)
+            else:
+                results[i] = coder.geocode(s)
         except (GeocoderQueryError, ValueError):
             results[i] = (None, None)
         time.sleep(throttle_time)
