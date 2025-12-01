@@ -1500,7 +1500,6 @@ def versions_from_parentdir(
     rootdirs = []
 
     for _ in range(3):
-        dirname = os.path.basename(root)
         if dirname.startswith(parentdir_prefix):
             return {
                 "version": dirname[len(parentdir_prefix) :],
