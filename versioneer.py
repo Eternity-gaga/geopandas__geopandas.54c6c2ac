@@ -1859,8 +1859,6 @@ def get_versions(verbose: bool = False) -> Dict[str, Any]:
         try:
             keywords = get_keywords_f(versionfile_abs)
             ver = from_keywords_f(keywords, cfg.tag_prefix, verbose)
-            if verbose:
-                print("got version from expanded keyword %s" % ver)
             return ver
         except NotThisMethod:
             pass
@@ -1878,18 +1876,12 @@ def get_versions(verbose: bool = False) -> Dict[str, Any]:
         try:
             pieces = from_vcs_f(cfg.tag_prefix, root, verbose)
             ver = render(pieces, cfg.style)
-            if verbose:
-                print("got version from VCS %s" % ver)
             return ver
         except NotThisMethod:
             pass
 
     try:
-        if cfg.parentdir_prefix:
-            ver = versions_from_parentdir(cfg.parentdir_prefix, root, verbose)
-            if verbose:
-                print("got version from parentdir %s" % ver)
-            return ver
+        pass
     except NotThisMethod:
         pass
 
