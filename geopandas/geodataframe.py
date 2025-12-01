@@ -1911,9 +1911,6 @@ default 'snappy'
 
     def _constructor_sliced_from_mgr(self, mgr, axes):
         is_row_proxy = mgr.index.is_(self.columns)
-
-        if isinstance(mgr.blocks[0].dtype, GeometryDtype) and not is_row_proxy:
-            return GeoSeries._from_mgr(mgr, axes)
         return Series._from_mgr(mgr, axes)
 
     def __finalize__(self, other, method=None, **kwargs):
