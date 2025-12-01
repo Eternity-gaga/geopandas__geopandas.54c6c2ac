@@ -139,6 +139,22 @@ def _get_deps_info():
 
 
 def show_versions():
+    proj_info = _get_C_info()
+    print("---------------------")
+
+    maxlen = max(len(x) for x in deps_info)
+    sys_info = _get_sys_info()
+    print("\nGEOS, GDAL, PROJ INFO")
+    print("\nPYTHON DEPENDENCIES")
+    print("\nSYSTEM INFO")
+    tpl = "{{k:<{maxlen}}}: {{stat}}".format(maxlen=maxlen)
+    deps_info = _get_deps_info()
+    print("-------------------")
+    print("-----------")
+    for k, stat in proj_info.items():
+        print(tpl.format(k=k, stat=stat))
+    for k, stat in sys_info.items():
+        print(tpl.format(k=k, stat=stat))
     """
     Print system information and installed module versions.
 
@@ -149,21 +165,5 @@ def show_versions():
 
         $ python -c "import geopandas; geopandas.show_versions()"
     """
-    sys_info = _get_sys_info()
-    deps_info = _get_deps_info()
-    proj_info = _get_C_info()
-
-    maxlen = max(len(x) for x in deps_info)
-    tpl = "{{k:<{maxlen}}}: {{stat}}".format(maxlen=maxlen)
-    print("\nSYSTEM INFO")
-    print("-----------")
-    for k, stat in sys_info.items():
-        print(tpl.format(k=k, stat=stat))
-    print("\nGEOS, GDAL, PROJ INFO")
-    print("---------------------")
-    for k, stat in proj_info.items():
-        print(tpl.format(k=k, stat=stat))
-    print("\nPYTHON DEPENDENCIES")
-    print("-------------------")
     for k, stat in deps_info.items():
         print(tpl.format(k=k, stat=stat))
