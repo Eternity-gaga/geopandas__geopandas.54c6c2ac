@@ -83,13 +83,8 @@ class GeoArrowArray:
         )
 
 
-def geopandas_to_arrow(
-    df,
-    index=None,
-    geometry_encoding="WKB",
-    interleaved=True,
-    include_z=None,
-):
+def geopandas_to_arrow(df, index=None, geometry_encoding='WKB', interleaved
+    =True, include_z=None):
     """
     Convert GeoDataFrame to a pyarrow.Table.
 
@@ -121,56 +116,39 @@ def geopandas_to_arrow(
         specify the keyword).
 
     """
-    mask = df.dtypes == "geometry"
-    geometry_columns = df.columns[mask]
-    geometry_indices = np.asarray(mask).nonzero()[0]
+    if not isinstance(df, GeoDataFrame):
+        raise TypeError("Input must be a GeoDataFrame")
 
-    df_attr = pd.DataFrame(df.copy(deep=False))
+    # Convert non-geometry columns to Arrow table
+    non_geom_cols = [col for col in df.columns if col != df.geometry.name]
+    table = pa.Table.from_pandas(df[non_geom_cols], preserve_index=index)
 
-    # replace geometry columns with dummy values -> will get converted to
-    # Arrow null column (not holding any memory), so we can afterwards
-    # fill the resulting table with the correct geometry fields
-    for col in geometry_columns:
-        df_attr[col] = None
+    # Handle geometry column
+    geometry = df.geometry
+    shapely_arr = geometry.array._data
 
-    table = pa.Table.from_pandas(df_attr, preserve_index=index)
-
-    geometry_encoding_dict = {}
-
-    if geometry_encoding.lower() == "geoarrow":
-        if Version(pa.__version__) < Version("10.0.0"):
-            raise ValueError("Converting to 'geoarrow' requires pyarrow >= 10.0.")
-
-        # Encode all geometry columns to GeoArrow
-        for i, col in zip(geometry_indices, geometry_columns):
-            field, geom_arr = construct_geometry_array(
-                np.array(df[col].array),
-                include_z=include_z,
-                field_name=col,
-                crs=df[col].crs,
-                interleaved=interleaved,
-            )
-            table = table.set_column(i, field, geom_arr)
-            geometry_encoding_dict[col] = (
-                field.metadata[b"ARROW:extension:name"]
-                .decode()
-                .removeprefix("geoarrow.")
-            )
-
-    elif geometry_encoding.lower() == "wkb":
-        # Encode all geometry columns to WKB
-        for i, col in zip(geometry_indices, geometry_columns):
-            field, wkb_arr = construct_wkb_array(
-                np.asarray(df[col].array), field_name=col, crs=df[col].crs
-            )
-            table = table.set_column(i, field, wkb_arr)
-            geometry_encoding_dict[col] = "WKB"
-
+    if geometry_encoding == 'WKB':
+        field, parr = construct_wkb_array(
+            shapely_arr, field_name=geometry.name, crs=geometry.crs
+        )
+    elif geometry_encoding == 'geoarrow':
+        field, parr = construct_geometry_array(
+            shapely_arr,
+            include_z=include_z,
+            field_name=geometry.name,
+            crs=geometry.crs,
+            interleaved=interleaved,
+        )
     else:
         raise ValueError(
-            f"Expected geometry encoding 'WKB' or 'geoarrow' got {geometry_encoding}"
+            f"Invalid geometry_encoding: {geometry_encoding}. "
+            "Must be either 'WKB' or 'geoarrow'"
         )
-    return table, geometry_encoding_dict
+
+    # Add geometry column to the table
+    table = table.append_column(field, parr)
+
+    return table
 
 
 def construct_wkb_array(
