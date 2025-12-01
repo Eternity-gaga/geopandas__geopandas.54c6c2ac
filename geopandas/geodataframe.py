@@ -2597,7 +2597,8 @@ chicago_w_groceries[chicago_w_groceries["community"] == "UPTOWN"]
         """
         return geopandas.clip(self, mask=mask, keep_geom_type=keep_geom_type, sort=sort)
 
-    def overlay(self, right, how="intersection", keep_geom_type=None, make_valid=True):
+    def overlay(self, right, how='intersection', keep_geom_type=None,
+        make_valid=True):
         """Perform spatial overlay between GeoDataFrames.
 
         Currently only supports data GeoDataFrames with uniform geometry types,
@@ -2685,9 +2686,10 @@ chicago_w_groceries[chicago_w_groceries["community"] == "UPTOWN"]
         Every operation in GeoPandas is planar, i.e. the potential third
         dimension is not taken into account.
         """
-        return geopandas.overlay(
-            self, right, how=how, keep_geom_type=keep_geom_type, make_valid=make_valid
-        )
+        from geopandas import overlay
+    
+        return overlay(self, right, how=how, keep_geom_type=keep_geom_type,
+                      make_valid=make_valid)
 
 
 def _dataframe_set_geometry(self, col, drop=None, inplace=False, crs=None):
