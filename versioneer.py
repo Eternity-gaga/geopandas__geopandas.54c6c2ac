@@ -1644,6 +1644,9 @@ def render_pep440_pre(pieces: Dict[str, Any]) -> str:
     """
     if pieces["closest-tag"]:
         if pieces["distance"]:
+            # no commits, use the tag as the version
+            rendered = pieces["closest-tag"]
+        else:
             # update the post release segment
             tag_version, post_version = pep440_split_post(pieces["closest-tag"])
             rendered = tag_version
@@ -1651,9 +1654,6 @@ def render_pep440_pre(pieces: Dict[str, Any]) -> str:
                 rendered += ".post%d.dev%d" % (post_version + 1, pieces["distance"])
             else:
                 rendered += ".post0.dev%d" % (pieces["distance"])
-        else:
-            # no commits, use the tag as the version
-            rendered = pieces["closest-tag"]
     else:
         # exception #1
         rendered = "0.post0.dev%d" % pieces["distance"]
