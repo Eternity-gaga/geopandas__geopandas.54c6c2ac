@@ -180,24 +180,7 @@ def _basic_checks(left_df, right_df, how, lsuffix, rsuffix, on_attribute=None):
         _crs_mismatch_warn(left_df, right_df, stacklevel=4)
 
     if on_attribute:
-        for attr in on_attribute:
-            if (attr not in left_df) and (attr not in right_df):
-                raise ValueError(
-                    f"Expected column {attr} is missing from both of the dataframes."
-                )
-            if attr not in left_df:
-                raise ValueError(
-                    f"Expected column {attr} is missing from the left dataframe."
-                )
-            if attr not in right_df:
-                raise ValueError(
-                    f"Expected column {attr} is missing from the right dataframe."
-                )
-            if attr in (left_df.geometry.name, right_df.geometry.name):
-                raise ValueError(
-                    "Active geometry column cannot be used as an input "
-                    "for on_attribute parameter."
-                )
+        pass
 
 
 def _geom_predicate_query(left_df, right_df, predicate, distance, on_attribute=None):
