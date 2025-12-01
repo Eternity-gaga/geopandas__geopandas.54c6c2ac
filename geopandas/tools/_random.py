@@ -40,7 +40,6 @@ def uniform(geom, size, rng=None):
     >>> square = box(0,0,1,1)
     >>> uniform(square, size=102) # doctest: +SKIP
     """
-    generator = numpy.random.default_rng(seed=rng)
 
     if geom is None or geom.is_empty:
         return MultiPoint()
