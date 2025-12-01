@@ -28,16 +28,6 @@ def patch_pyarrow():
     if Version(pyarrow.__version__) >= Version("14.0.1"):
         return
 
-    # if the user has pyarrow_hotfix (https://github.com/pitrou/pyarrow-hotfix)
-    # installed, use this instead (which also ensures it works if they had
-    # called `pyarrow_hotfix.uninstall()`)
-    try:
-        import pyarrow_hotfix  # noqa: F401
-    except ImportError:
-        pass
-    else:
-        return
-
     # if the hotfix is already installed and enabled
     if getattr(pyarrow, "_hotfix_installed", False):
         return
