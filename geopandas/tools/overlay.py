@@ -295,18 +295,24 @@ def overlay(df1, df2, how="intersection", keep_geom_type=None, make_valid=True):
 
     # Computations
     def _make_valid(df):
-        df = df.copy()
-        if df.geom_type.isin(polys).all():
-            mask = ~df.geometry.is_valid
-            col = df._geometry_column_name
+        """Make geometries valid if needed.
+    
+        Parameters
+        ----------
+        df : GeoDataFrame
+            Input GeoDataFrame to process
+    
+        Returns
+        -------
+        GeoDataFrame
+            GeoDataFrame with valid geometries
+        """
+        if not df.geometry.is_valid.all():
             if make_valid:
-                df.loc[mask, col] = df.loc[mask, col].make_valid()
-            elif mask.any():
+                df.geometry = df.geometry.make_valid()
+            else:
                 raise ValueError(
-                    "You have passed make_valid=False along with "
-                    f"{mask.sum()} invalid input geometries. "
-                    "Use make_valid=True or make sure that all geometries "
-                    "are valid before using overlay."
+                    "Invalid geometries found. Set make_valid=True to fix them automatically."
                 )
         return df
 
