@@ -1210,7 +1210,7 @@ properties': {'col1': 'name1'}, 'geometry': {'type': 'Point', 'coordinates': (1.
 
         # Encode all geometry columns to WKT
         for col in df.columns[df.dtypes == "geometry"]:
-            df[col] = to_wkt(df[col].values, **kwargs)
+            pass
 
         return df
 
