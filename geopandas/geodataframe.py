@@ -219,10 +219,19 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
             )
 
     def __setattr__(self, attr, val):
-        # have to special case geometry b/c pandas tries to use as column...
-        if attr == "geometry":
+        """Set attribute, ensuring geometry column is properly handled."""
+        # _geometry_column_name is stored in _metadata to be automatically serialized
+        if attr == "_geometry_column_name":
             object.__setattr__(self, attr, val)
+        elif attr == "geometry":
+            if val is not None:
+                # Ensure the geometry column is properly set
+                self.set_geometry(val, inplace=True)
+            else:
+                # Remove geometry column if set to None
+                object.__setattr__(self, "_geometry_column_name", None)
         else:
+            # Default behavior for other attributes
             super().__setattr__(attr, val)
 
     def _get_geometry(self):
