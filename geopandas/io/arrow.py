@@ -146,45 +146,6 @@ def _create_metadata(
 
     # Construct metadata for each geometry
     column_metadata = {}
-    for col in df.columns[df.dtypes == "geometry"]:
-        series = df[col]
-
-        geometry_types = _get_geometry_types(series)
-        if schema_version[0] == "0":
-            geometry_types_name = "geometry_type"
-            if len(geometry_types) == 1:
-                geometry_types = geometry_types[0]
-        else:
-            geometry_types_name = "geometry_types"
-
-        crs = None
-        if series.crs:
-            if schema_version == "0.1.0":
-                crs = series.crs.to_wkt()
-            else:  # version >= 0.4.0
-                crs = series.crs.to_json_dict()
-                _remove_id_from_member_of_ensembles(crs)
-
-        column_metadata[col] = {
-            "encoding": geometry_encoding[col],
-            "crs": crs,
-            geometry_types_name: geometry_types,
-        }
-
-        bbox = series.total_bounds.tolist()
-        if np.isfinite(bbox).all():
-            # don't add bbox with NaNs for empty / all-NA geometry column
-            column_metadata[col]["bbox"] = bbox
-
-        if write_covering_bbox:
-            column_metadata[col]["covering"] = {
-                "bbox": {
-                    "xmin": ["bbox", "xmin"],
-                    "ymin": ["bbox", "ymin"],
-                    "xmax": ["bbox", "xmax"],
-                    "ymax": ["bbox", "ymax"],
-                },
-            }
 
     return {
         "primary_column": df._geometry_column_name,
