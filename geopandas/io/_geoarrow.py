@@ -476,33 +476,11 @@ def arrow_to_geopandas(table, geometry=None):
 
     geom_fields = []
 
-    for i, field in enumerate(table.schema):
-        geom = _get_arrow_geometry_field(field)
-        if geom is not None:
-            geom_fields.append((i, field.name, *geom))
-
     if len(geom_fields) == 0:
         raise ValueError("No geometry column found in the Arrow table.")
 
     table_attr = table.drop([f[1] for f in geom_fields])
     df = table_attr.to_pandas()
-
-    for i, col, ext_name, ext_meta in geom_fields:
-        crs = None
-        if ext_meta is not None and "crs" in ext_meta:
-            crs = ext_meta["crs"]
-
-        if ext_name == "geoarrow.wkb":
-            geom_arr = from_wkb(np.array(table[col]), crs=crs)
-        elif ext_name.split(".")[1] in GEOARROW_ENCODINGS:
-
-            geom_arr = from_shapely(
-                construct_shapely_array(table[col].combine_chunks(), ext_name), crs=crs
-            )
-        else:
-            raise TypeError(f"Unknown GeoArrow extension type: {ext_name}")
-
-        df.insert(i, col, geom_arr)
 
     return GeoDataFrame(df, geometry=geometry or geom_fields[0][1])
 
