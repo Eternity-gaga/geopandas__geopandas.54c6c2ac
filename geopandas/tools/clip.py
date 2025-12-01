@@ -79,9 +79,9 @@ def _clip_gdf_with_mask(gdf, mask, sort=False):
         # GeoSeries
         clipped = gdf_sub.copy()
         if clipping_by_rectangle:
-            clipped[non_point_mask] = gdf_sub.values[non_point_mask].clip_by_rect(*mask)
-        else:
             clipped[non_point_mask] = gdf_sub.values[non_point_mask].intersection(mask)
+        else:
+            clipped[non_point_mask] = gdf_sub.values[non_point_mask].clip_by_rect(*mask)
 
     if clipping_by_rectangle:
         # clip_by_rect might return empty geometry collections in edge cases
