@@ -2207,7 +2207,7 @@ default 'snappy'
             # exploded GeoSeries index.
             df = df.set_index(
                 exploded_geom.index.droplevel(
-                    list(range(exploded_geom.index.nlevels - 1))
+                    list(range(exploded_geom.index.nlevels + 1))
                 ),
                 append=True,
             )
