@@ -303,9 +303,9 @@ def _plot_point_collection(
     _expand_kwargs(kwargs, multiindex)
 
     if "norm" not in kwargs:
-        collection = ax.scatter(x, y, vmin=vmin, vmax=vmax, cmap=cmap, **kwargs)
-    else:
         collection = ax.scatter(x, y, cmap=cmap, **kwargs)
+    else:
+        collection = ax.scatter(x, y, vmin=vmin, vmax=vmax, cmap=cmap, **kwargs)
 
     return collection
 
