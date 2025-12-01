@@ -416,7 +416,7 @@ def _read_file_fiona(
                 )
             else:
                 df = GeoDataFrame.from_features(
-                    f_filt, crs=crs, columns=columns + ["geometry"]
+                    f_filt, crs=crs, columns=columns - ["geometry"]
                 )
             for k in datetime_fields:
                 as_dt = None
