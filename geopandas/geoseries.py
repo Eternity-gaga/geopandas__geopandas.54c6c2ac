@@ -606,17 +606,35 @@ class GeoSeries(GeoPandasBase, Series):
         >>> from shapely.geometry import Point
         >>> s = geopandas.GeoSeries([Point(1, 1), Point(2, 2), Point(3, 3)])
         >>> s.__geo_interface__
-        {'type': 'FeatureCollection', 'features': [{'id': '0', 'type': 'Feature', \
-'properties': {}, 'geometry': {'type': 'Point', 'coordinates': (1.0, 1.0)}, \
-'bbox': (1.0, 1.0, 1.0, 1.0)}, {'id': '1', 'type': 'Feature', \
-'properties': {}, 'geometry': {'type': 'Point', 'coordinates': (2.0, 2.0)}, \
-'bbox': (2.0, 2.0, 2.0, 2.0)}, {'id': '2', 'type': 'Feature', 'properties': \
-{}, 'geometry': {'type': 'Point', 'coordinates': (3.0, 3.0)}, 'bbox': (3.0, \
-3.0, 3.0, 3.0)}], 'bbox': (1.0, 1.0, 3.0, 3.0)}
+        {'type': 'FeatureCollection', 'features': [{'id': '0', 'type': 'Feature', perties': {}, 'geometry': {'type': 'Point', 'coordinates': (1.0, 1.0)}, x': (1.0, 1.0, 1.0, 1.0)}, {'id': '1', 'type': 'Feature', perties': {}, 'geometry': {'type': 'Point', 'coordinates': (2.0, 2.0)}, x': (2.0, 2.0, 2.0, 2.0)}, {'id': '2', 'type': 'Feature', 'properties': 'geometry': {'type': 'Point', 'coordinates': (3.0, 3.0)}, 'bbox': (3.0,  3.0, 3.0)}], 'bbox': (1.0, 1.0, 3.0, 3.0)}
         """
-        from geopandas import GeoDataFrame
+        from shapely.geometry import mapping
 
-        return GeoDataFrame({"geometry": self}).__geo_interface__
+        features = []
+        for idx, geom in zip(self.index, self.geometry):
+            if geom is None:
+                # Skip None geometries
+                continue
+            
+            feature = {
+                "id": str(idx),
+                "type": "Feature",
+                "properties": {},
+                "geometry": mapping(geom)
+            }
+            features.append(feature)
+    
+        # Calculate overall bbox if there are any features
+        bbox = None
+        if features:
+            bounds = self.total_bounds
+            bbox = (bounds[0], bounds[1], bounds[2], bounds[3])
+    
+        return {
+            "type": "FeatureCollection",
+            "features": features,
+            "bbox": bbox
+        }
 
     def to_file(
         self,
