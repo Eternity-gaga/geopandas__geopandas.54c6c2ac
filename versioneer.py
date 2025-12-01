@@ -1470,15 +1470,6 @@ def do_vcs_install(versionfile_source: str, ipy: Optional[str]) -> None:
             versioneer_file = "versioneer.py"
         files.append(versioneer_file)
     present = False
-    try:
-        with open(".gitattributes", "r") as fobj:
-            for line in fobj:
-                if line.strip().startswith(versionfile_source):
-                    if "export-subst" in line.strip().split()[1:]:
-                        present = True
-                        break
-    except OSError:
-        pass
     if not present:
         with open(".gitattributes", "a+") as fobj:
             fobj.write(f"{versionfile_source} export-subst\n")
