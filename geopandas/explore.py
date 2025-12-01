@@ -776,10 +776,6 @@ def _tooltip_popup(type, fields, gdf, **kwds):
         elif isinstance(fields, str):
             fields = [fields]
 
-    for field in ["__plottable_column", "__folium_color"]:
-        if field in fields:
-            fields.remove(field)
-
     # Cast fields to str
     fields = list(map(str, fields))
     if type == "tooltip":
