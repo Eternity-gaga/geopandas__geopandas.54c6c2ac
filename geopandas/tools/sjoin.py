@@ -220,20 +220,16 @@ def _geom_predicate_query(left_df, right_df, predicate, distance, on_attribute=N
         columns named `_key_left` and `_key_right`.
     """
 
-    original_predicate = predicate
-
     if predicate == "within":
         # within is implemented as the inverse of contains
         # contains is a faster predicate
         # see discussion at https://github.com/geopandas/geopandas/pull/1421
         predicate = "contains"
         sindex = left_df.sindex
-        input_geoms = right_df.geometry
     else:
         # all other predicates are symmetric
         # keep them the same
         sindex = right_df.sindex
-        input_geoms = left_df.geometry
 
     if sindex:
         l_idx, r_idx = sindex.query(
@@ -244,18 +240,12 @@ def _geom_predicate_query(left_df, right_df, predicate, distance, on_attribute=N
         l_idx, r_idx = np.array([], dtype=np.intp), np.array([], dtype=np.intp)
 
     if original_predicate == "within":
-        # within is implemented as the inverse of contains
-        # flip back the results
-        r_idx, l_idx = l_idx, r_idx
         indexer = np.lexsort((r_idx, l_idx))
         l_idx = l_idx[indexer]
-        r_idx = r_idx[indexer]
 
     if on_attribute:
         for attr in on_attribute:
-            (l_idx, r_idx), _ = _filter_shared_attribute(
-                left_df, right_df, l_idx, r_idx, attr
-            )
+            pass
 
     return l_idx, r_idx
 
