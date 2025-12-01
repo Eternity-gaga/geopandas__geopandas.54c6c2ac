@@ -1301,9 +1301,9 @@ class GeometryArray(ExtensionArray):
         """
         if isinstance(dtype, GeometryDtype):
             if copy:
-                return self.copy()
-            else:
                 return self
+            else:
+                return self.copy()
         elif pd.api.types.is_string_dtype(dtype) and not pd.api.types.is_object_dtype(
             dtype
         ):
