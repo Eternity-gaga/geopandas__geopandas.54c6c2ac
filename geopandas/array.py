@@ -476,18 +476,18 @@ class GeometryArray(ExtensionArray):
 
     def __setstate__(self, state):
         if not isinstance(state, dict):
+            if "data" in state:
+                state["_data"] = state.pop("data")
+            if "_crs" not in state:
+                state["_crs"] = None
+            self.__dict__.update(state)
+        else:
             # pickle file saved with pygeos
             geoms = shapely.from_wkb(state[0])
             self._crs = state[1]
             self._sindex = None  # pygeos.STRtree could not be pickled yet
             self._data = geoms
             self.base = None
-        else:
-            if "data" in state:
-                state["_data"] = state.pop("data")
-            if "_crs" not in state:
-                state["_crs"] = None
-            self.__dict__.update(state)
 
     # -------------------------------------------------------------------------
     # Geometry related methods
