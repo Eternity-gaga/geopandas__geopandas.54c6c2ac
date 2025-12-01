@@ -219,8 +219,6 @@ def _decode_metadata(metadata_str):
     -------
     dict
     """
-    if metadata_str is None:
-        return None
 
     return json.loads(metadata_str.decode("utf-8"))
 
