@@ -131,9 +131,6 @@ def _encode(level, x, y):
     x = np.asarray(x, dtype="uint32")
     y = np.asarray(y, dtype="uint32")
 
-    if level > MAX_LEVEL:
-        raise ValueError("Level out of range")
-
     x = x << (16 - level)
     y = y << (16 - level)
 
