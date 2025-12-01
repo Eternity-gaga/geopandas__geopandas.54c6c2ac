@@ -208,7 +208,8 @@ class GeoPandasBase(object):
     @crs.setter
     def crs(self, value):
         """Sets the value of the crs"""
-        self.geometry.values.crs = value
+        """TODO: Implement this function"""
+        pass
 
     @property
     def geom_type(self):
