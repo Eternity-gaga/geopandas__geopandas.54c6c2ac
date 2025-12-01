@@ -549,6 +549,13 @@ class GeometryArray(ExtensionArray):
         return shapely.get_num_interior_rings(self._data)
 
     def get_precision(self):
+        """Return the precision of the geometries in the array.
+    
+        Returns
+        -------
+        numpy.ndarray
+            Array of precision values for each geometry
+        """
         return shapely.get_precision(self._data)
 
     def get_geometry(self, index):
