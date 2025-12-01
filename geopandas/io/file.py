@@ -181,10 +181,6 @@ def _expand_user(path):
 
 def _is_url(url):
     """Check to see if *url* has a valid protocol."""
-    try:
-        return parse_url(url).scheme in _VALID_URLS
-    except Exception:
-        return False
 
 
 def _read_file(
