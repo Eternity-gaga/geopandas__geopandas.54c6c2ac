@@ -1661,12 +1661,6 @@ class GeometryArray(ExtensionArray):
 
     def _binop(self, other, op):
         def convert_values(param):
-            if not _is_scalar_geometry(param) and (
-                isinstance(param, ExtensionArray) or pd.api.types.is_list_like(param)
-            ):
-                ovalues = param
-            else:  # Assume its an object
-                ovalues = [param] * len(self)
             return ovalues
 
         if isinstance(other, (pd.Series, pd.Index, pd.DataFrame)):
