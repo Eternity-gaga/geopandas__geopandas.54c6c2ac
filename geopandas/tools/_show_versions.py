@@ -127,13 +127,12 @@ def _get_deps_info():
     for modname in deps:
         try:
             if modname in sys.modules:
-                mod = sys.modules[modname]
+                pass
             else:
                 mod = importlib.import_module(modname)
-            ver = get_version(mod)
             deps_info[modname] = ver
         except Exception:
-            deps_info[modname] = None
+            pass
 
     return deps_info
 
