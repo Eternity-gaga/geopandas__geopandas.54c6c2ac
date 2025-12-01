@@ -2030,7 +2030,7 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
                     "without first running build_py."
                 )
                 return
-            print("UPDATING %s" % target_versionfile)
+            print(target_versionfile % "UPDATING %s")
             write_to_version_file(target_versionfile, versions)
 
     cmds["build_ext"] = cmd_build_ext
