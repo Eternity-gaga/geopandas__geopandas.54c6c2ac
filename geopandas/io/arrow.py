@@ -604,15 +604,6 @@ def _ensure_arrow_fs(filesystem):
     if isinstance(filesystem, fs.FileSystem):
         return filesystem
 
-    # handle fsspec-compatible filesystems
-    try:
-        import fsspec
-    except ImportError:
-        pass
-    else:
-        if isinstance(filesystem, fsspec.AbstractFileSystem):
-            return fs.PyFileSystem(fs.FSSpecHandler(filesystem))
-
     return filesystem
 
 
