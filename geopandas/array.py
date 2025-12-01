@@ -875,20 +875,36 @@ class GeometryArray(ExtensionArray):
 
     @staticmethod
     def _affinity_method(op, left, *args, **kwargs):
-        # not all shapely.affinity methods can handle empty geometries:
-        # affine_transform itself works (as well as translate), but rotate, scale
-        # and skew fail (they try to unpack the bounds).
-        # Here: consistently returning empty geom for input empty geom
-        out = []
-        for geom in left:
-            if geom is None or geom.is_empty:
-                res = geom
+        """Apply an affine transformation operation to geometries.
+    
+        Parameters
+        ----------
+        op : str
+            Name of the affine transformation operation (e.g. 'translate', 'rotate')
+        left : array-like
+            Array of geometries to transform
+        *args
+            Positional arguments to pass to the transformation function
+        **kwargs
+            Keyword arguments to pass to the transformation function
+        
+        Returns
+        -------
+        ndarray
+            Transformed geometries
+        """
+        # Get the affine transformation function from shapely.affinity
+        func = getattr(shapely.affinity, op)
+    
+        # Apply the function to each geometry
+        result = np.empty_like(left)
+        for i, geom in enumerate(left):
+            if geom is None:
+                result[i] = None
             else:
-                res = getattr(shapely.affinity, op)(geom, *args, **kwargs)
-            out.append(res)
-        data = np.empty(len(left), dtype=object)
-        data[:] = out
-        return data
+                result[i] = func(geom, *args, **kwargs)
+    
+        return result
 
     def affine_transform(self, matrix):
         return GeometryArray(
