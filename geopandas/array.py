@@ -806,11 +806,27 @@ class GeometryArray(ExtensionArray):
         return self._binary_method("frechet_distance", self, other, **kwargs)
 
     def buffer(self, distance, resolution=16, **kwargs):
-        if not (isinstance(distance, (int, float)) and distance == 0):
-            self.check_geographic_crs(stacklevel=5)
+        """
+        Returns a GeometryArray with geometries representing the buffer of each geometry.
+
+        Parameters
+        ----------
+        distance : float
+            The distance to buffer around each geometry. If negative, the geometry
+            will be shrunk by that distance.
+        resolution : int, default 16
+            The number of segments used to approximate a quarter circle.
+        **kwargs
+            Additional arguments passed to shapely.buffer.
+
+        Returns
+        -------
+        GeometryArray
+        """
+        self.check_geographic_crs(stacklevel=5)
         return GeometryArray(
             shapely.buffer(self._data, distance, quad_segs=resolution, **kwargs),
-            crs=self.crs,
+            crs=self.crs
         )
 
     def interpolate(self, distance, normalized=False):
