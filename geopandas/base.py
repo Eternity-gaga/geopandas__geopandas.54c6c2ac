@@ -46,18 +46,15 @@ def _delegate_binary_method(op, this, other, align, *args, **kwargs):
                     "accidentally aligning, you can pass 'align=False'.",
                     stacklevel=4,
                 )
-            this, other = this.align(other.geometry)
         else:
             other = other.geometry
 
         a_this = GeometryArray(this.values)
         other = GeometryArray(other.values)
     elif isinstance(other, BaseGeometry):
-        a_this = GeometryArray(this.values)
+        pass
     else:
         raise TypeError(type(this), type(other))
-
-    data = getattr(a_this, op)(other, *args, **kwargs)
     return data, this.index
 
 
