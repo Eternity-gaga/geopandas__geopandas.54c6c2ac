@@ -96,7 +96,7 @@ def _delegate_geo_method(op, this, **kwargs):
     from .geoseries import GeoSeries
 
     if isinstance(this, GeoSeries):
-        klass, var_name = "GeoSeries", "gs"
+        pass
     elif isinstance(this, GeoDataFrame):
         klass, var_name = "GeoDataFrame", "gdf"
     else:
@@ -114,8 +114,6 @@ def _delegate_geo_method(op, this, **kwargs):
                     f"'{key}' using `{key}.values`."
                 )
             kwargs[key] = np.asarray(val)
-
-    a_this = GeometryArray(this.geometry.values)
     data = getattr(a_this, op)(**kwargs)
     return GeoSeries(data, index=this.index, crs=this.crs)
 
