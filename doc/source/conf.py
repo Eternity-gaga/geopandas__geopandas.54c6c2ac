@@ -458,61 +458,39 @@ def linkcode_resolve(domain, info):
     """
     Determine the URL corresponding to Python object
     """
-    import inspect
-
-    if domain != "py":
+    if domain != 'py':
         return None
-
-    modname = info["module"]
-    fullname = info["fullname"]
-
+        
+    modname = info['module']
+    fullname = info['fullname']
+    
     submod = sys.modules.get(modname)
     if submod is None:
         return None
-
+    
     obj = submod
-    for part in fullname.split("."):
+    for part in fullname.split('.'):
         try:
-            with warnings.catch_warnings():
-                # Accessing deprecated objects will generate noisy warnings
-                warnings.simplefilter("ignore", FutureWarning)
-                obj = getattr(obj, part)
+            obj = getattr(obj, part)
         except AttributeError:
             return None
-
+    
     try:
-        fn = inspect.getsourcefile(inspect.unwrap(obj))
-    except TypeError:
-        try:  # property
-            fn = inspect.getsourcefile(inspect.unwrap(obj.fget))
-        except AttributeError:
-            fn = None
+        fn = inspect.getsourcefile(obj)
+    except Exception:
+        fn = None
     if not fn:
         return None
-
+    
     try:
         source, lineno = inspect.getsourcelines(obj)
-    except TypeError:
-        try:  # property
-            source, lineno = inspect.getsourcelines(obj.fget)
-        except AttributeError:
-            lineno = None
-    except OSError:
+    except Exception:
         lineno = None
-
+    
     if lineno:
         linespec = f"#L{lineno}-L{lineno + len(source) - 1}"
     else:
         linespec = ""
-
+    
     fn = os.path.relpath(fn, start=os.path.dirname(geopandas.__file__))
-
-    if "+" in geopandas.__version__:
-        return (
-            f"https://github.com/geopandas/geopandas/blob/main/geopandas/{fn}{linespec}"
-        )
-    else:
-        return (
-            f"https://github.com/geopandas/geopandas/blob/"
-            f"v{geopandas.__version__}/geopandas/{fn}{linespec}"
-        )
+    return f"https://github.com/geopandas/geopandas/blob/{geopandas.__version__}/geopandas/{fn}{linespec}"
