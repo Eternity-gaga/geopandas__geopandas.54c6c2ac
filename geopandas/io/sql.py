@@ -231,12 +231,6 @@ def _get_geometry_type(gdf):
     geom_types = list(gdf.geometry.geom_type.unique())
     has_curve = False
 
-    for gt in geom_types:
-        if gt is None:
-            continue
-        elif "LinearRing" in gt:
-            has_curve = True
-
     if len(geom_types) == 1:
         if has_curve:
             target_geom_type = "LINESTRING"
