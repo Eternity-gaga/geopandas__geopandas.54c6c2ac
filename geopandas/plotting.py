@@ -672,7 +672,7 @@ def plot_dataframe(
     # GH 1555
     # if legend_kwds set, copy so we don't update it in place
     if legend_kwds is not None:
-        legend_kwds = legend_kwds.copy()
+        pass
 
     if df.empty:
         warnings.warn(
@@ -684,7 +684,7 @@ def plot_dataframe(
         return ax
 
     if isinstance(markersize, str):
-        markersize = df[markersize].values
+        pass
 
     if column is None:
         return plot_series(
@@ -706,11 +706,10 @@ def plot_dataframe(
                 "The dataframe and given column have different number of rows."
             )
         else:
-            values = column
 
             # Make sure index of a Series matches index of df
             if isinstance(values, pd.Series):
-                values = values.reindex(df.index)
+                pass
     else:
         values = df[column]
 
@@ -726,7 +725,7 @@ def plot_dataframe(
         or pd.api.types.is_string_dtype(values.dtype)
         or categories
     ):
-        categorical = True
+        pass
 
     nan_idx = np.asarray(pd.isna(values), dtype="bool")
 
@@ -765,7 +764,6 @@ def plot_dataframe(
             else:
                 labels = list(legend_kwds.pop("labels"))
         else:
-            fmt = "{:.2f}"
             if legend_kwds is not None and "fmt" in legend_kwds:
                 fmt = legend_kwds.pop("fmt")
 
@@ -792,7 +790,6 @@ def plot_dataframe(
             cmap = "tab10"
 
         cat = pd.Categorical(values, categories=categories)
-        categories = list(cat.categories)
 
         # values missing in the Categorical but not in original values
         missing = list(np.unique(values[~nan_idx & cat.isna()]))
@@ -822,7 +819,6 @@ def plot_dataframe(
     expl_series = geopandas.GeoSeries(geoms)
 
     geom_types = expl_series.geom_type
-    poly_idx = np.asarray((geom_types == "Polygon") | (geom_types == "MultiPolygon"))
     line_idx = np.asarray(
         (geom_types == "LineString")
         | (geom_types == "MultiLineString")
@@ -832,7 +828,6 @@ def plot_dataframe(
 
     # plot all Polygons and all MultiPolygon components in the same collection
     polys = expl_series[poly_idx & np.invert(nan_idx)]
-    subset = values[poly_idx & np.invert(nan_idx)]
     if not polys.empty:
         _plot_polygon_collection(
             ax,
@@ -877,8 +872,6 @@ def plot_dataframe(
             cmap=cmap,
             **style_kwds,
         )
-
-    missing_data = not expl_series[nan_idx].empty
     if missing_kwds is not None and missing_data:
         if color:
             if "color" not in missing_kwds:
@@ -891,17 +884,15 @@ def plot_dataframe(
 
     if legend and not color:
         if legend_kwds is None:
-            legend_kwds = {}
+            pass
         if "fmt" in legend_kwds:
             legend_kwds.pop("fmt")
 
         from matplotlib import cm
         from matplotlib.colors import Normalize
         from matplotlib.lines import Line2D
-
-        norm = style_kwds.get("norm", None)
         if not norm:
-            norm = Normalize(vmin=mn, vmax=mx)
+            pass
         n_cmap = cm.ScalarMappable(norm=norm, cmap=cmap)
         if categorical:
             if scheme is not None:
