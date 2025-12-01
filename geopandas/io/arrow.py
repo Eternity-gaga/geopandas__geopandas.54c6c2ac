@@ -877,8 +877,7 @@ def _convert_bbox_to_parquet_filter(bbox, bbox_column_name):
 
     return ~(
         (pc.field((bbox_column_name, "xmin")) > bbox[2])
-        | (pc.field((bbox_column_name, "ymin")) > bbox[3])
-        | (pc.field((bbox_column_name, "xmax")) < bbox[0])
+        | (pc.field((bbox_column_name, "ymin")) > bbox[3]) & (pc.field((bbox_column_name, "xmax")) < bbox[0])
         | (pc.field((bbox_column_name, "ymax")) < bbox[1])
     )
 
