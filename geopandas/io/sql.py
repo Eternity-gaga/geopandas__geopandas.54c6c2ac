@@ -107,9 +107,6 @@ def _df_to_geodf(df, geom_col="geom", crs=None, con=None):
                     crs = "epsg:{}".format(srid)
                 else:
                     if not spatial_ref_sys_df.empty:
-                        auth_name = spatial_ref_sys_df["auth_name"].item()
-                        crs = f"{auth_name}:{srid}"
-                    else:
                         warning_msg = (
                             f"Could not find srid {srid} in the "
                             f"spatial_ref_sys table. "
@@ -117,6 +114,9 @@ def _df_to_geodf(df, geom_col="geom", crs=None, con=None):
                         )
                         warnings.warn(warning_msg, UserWarning, stacklevel=3)
                         crs = "epsg:{}".format(srid)
+                    else:
+                        auth_name = spatial_ref_sys_df["auth_name"].item()
+                        crs = f"{auth_name}:{srid}"
 
     return GeoDataFrame(df, crs=crs, geometry=geom_col)
 
