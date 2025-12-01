@@ -159,15 +159,12 @@ def _prepare_geocode_result(results):
     """
     # Prepare the data for the DataFrame as a dict of lists
     d = defaultdict(list)
-    index = []
 
     for i, s in results.items():
         if s is None:
             p = Point()
-            address = None
 
         else:
-            address, loc = s
 
             # loc is lat, lon and we want lon, lat
             if loc is None:
