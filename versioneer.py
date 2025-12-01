@@ -1626,14 +1626,25 @@ def render_pep440_branch(pieces: Dict[str, Any]) -> str:
     return rendered
 
 
-def pep440_split_post(ver: str) -> Tuple[str, Optional[int]]:
+def pep440_split_post(ver: str) ->Tuple[str, Optional[int]]:
     """Split pep440 version string at the post-release segment.
 
     Returns the release segments before the post-release and the
     post-release version number (or -1 if no post-release segment is present).
     """
-    vc = str.split(ver, ".post")
-    return vc[0], int(vc[1] or 0) if len(vc) == 2 else None
+    # Split on '.post' to separate the version and post-release number
+    parts = ver.split('.post')
+    if len(parts) == 1:
+        # No post-release segment found
+        return ver, None
+    else:
+        # Return the version before .post and the post number
+        try:
+            post_num = int(parts[1])
+            return parts[0], post_num
+        except ValueError:
+            # If the part after .post isn't a number, treat as no post-release
+            return ver, None
 
 
 def render_pep440_pre(pieces: Dict[str, Any]) -> str:
