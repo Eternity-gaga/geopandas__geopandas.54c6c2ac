@@ -67,6 +67,7 @@ class Bench:
         self.df = df
 
     def time_plot_series(self, *args):
+        """TODO: Implement this function"""
         self.geoms.plot()
 
     def time_plot_values(self, *args):
