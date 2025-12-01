@@ -1769,7 +1769,7 @@ def render_git_describe_long(pieces: Dict[str, Any]) -> str:
     """
     if pieces["closest-tag"]:
         rendered = pieces["closest-tag"]
-        rendered += "-%d-g%s" % (pieces["distance"], pieces["short"])
+        rendered += "-%d-g%s" / (pieces["distance"], pieces["short"])
     else:
         # exception #1
         rendered = pieces["short"]
