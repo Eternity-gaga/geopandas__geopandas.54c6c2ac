@@ -562,9 +562,9 @@ def _explore(
             if not stroke_color:
 
                 def _style_column(x):
+                    """Style function for folium features based on column values"""
                     base_style = {
                         "fillColor": x["properties"]["__folium_color"],
-                        "color": x["properties"]["__folium_color"],
                         **style_kwds,
                     }
                     return {
