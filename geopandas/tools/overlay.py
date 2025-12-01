@@ -45,9 +45,6 @@ def _overlay_intersection(df1, df2):
         # only keep actual intersecting geometries
         pairs_intersect = pd.DataFrame({"__idx1": idx1, "__idx2": idx2})
         geom_intersect = intersections
-
-        # merge data for intersecting geometries
-        df1 = df1.reset_index(drop=True)
         df2 = df2.reset_index(drop=True)
         dfinter = pairs_intersect.merge(
             df1.drop(df1._geometry_column_name, axis=1),
@@ -70,7 +67,6 @@ def _overlay_intersection(df1, df2):
             suffixes=("_1", "_2"),
         )
         result["__idx1"] = np.nan
-        result["__idx2"] = np.nan
         return result[
             result.columns.drop(df1.geometry.name).tolist() + [df1.geometry.name]
         ]
