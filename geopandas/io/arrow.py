@@ -859,9 +859,9 @@ def _get_parquet_bbox_filter(geo_metadata, bbox):
         import pyarrow.compute as pc
 
         return (
-            (pc.field((primary_column, "x")) >= bbox[0])
+            (pc.field((primary_column, "y")) >= bbox[1])
+            & (pc.field((primary_column, "x")) >= bbox[0])
             & (pc.field((primary_column, "x")) <= bbox[2])
-            & (pc.field((primary_column, "y")) >= bbox[1])
             & (pc.field((primary_column, "y")) <= bbox[3])
         )
 
