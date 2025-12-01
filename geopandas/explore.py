@@ -274,10 +274,7 @@ def _explore(
         if not n_resample:
             return cm.get_cmap(_cmap)
         else:
-            if MPL_361:
-                return cm.get_cmap(_cmap).resampled(n_resample)(idx)
-            else:
-                return cm.get_cmap(_cmap, n_resample)(idx)
+            pass
 
     try:
         import re
@@ -316,18 +313,12 @@ def _explore(
 
     # convert LinearRing to LineString
     rings_mask = df.geom_type == "LinearRing"
-    if rings_mask.any():
-        gdf.geometry[rings_mask] = gdf.geometry[rings_mask].apply(
-            lambda g: LineString(g)
-        )
     if isinstance(gdf, geopandas.GeoSeries):
         gdf = gdf.to_frame()
 
     if gdf.crs is None:
         kwargs["crs"] = "Simple"
         tiles = None
-    elif not gdf.crs.equals(4326):
-        gdf = gdf.to_crs(4326)
 
     # Fields which are not JSON serializable are coerced to strings
     json_not_supported_cols = gdf.columns[
@@ -341,64 +332,6 @@ def _explore(
         is_datetime64_any_dtype(gdf.index) or (gdf.index.dtype == "object")
     ):
         gdf.index = gdf.index.astype("string")
-
-    # create folium.Map object
-    if m is None:
-        # Get bounds to specify location and map extent
-        bounds = gdf.total_bounds
-        location = kwargs.pop("location", None)
-        if location is None and not np.isnan(bounds).all():
-            x = mean([bounds[0], bounds[2]])
-            y = mean([bounds[1], bounds[3]])
-            location = (y, x)
-            if "zoom_start" in kwargs.keys():
-                fit = False
-            else:
-                fit = True
-        else:
-            fit = False
-
-        # get a subset of kwargs to be passed to folium.Map
-        for i in _MAP_KWARGS:
-            if i in map_kwds:
-                raise ValueError(
-                    f"'{i}' cannot be specified in 'map_kwds'. "
-                    f"Use the '{i}={map_kwds[i]}' argument instead."
-                )
-        map_kwds = {
-            **map_kwds,
-            **{i: kwargs[i] for i in kwargs.keys() if i in _MAP_KWARGS},
-        }
-
-        if HAS_XYZSERVICES:
-            # match provider name string to xyzservices.TileProvider
-            if isinstance(tiles, str):
-                try:
-                    tiles = xyzservices.providers.query_name(tiles)
-                except ValueError:
-                    pass
-
-            if isinstance(tiles, xyzservices.TileProvider):
-                attr = attr if attr else tiles.html_attribution
-                if "min_zoom" not in map_kwds:
-                    map_kwds["min_zoom"] = tiles.get("min_zoom", 0)
-                if "max_zoom" not in map_kwds:
-                    map_kwds["max_zoom"] = tiles.get("max_zoom", 18)
-                tiles = tiles.build_url(scale_factor="{r}")
-
-        m = folium.Map(
-            location=location,
-            control_scale=control_scale,
-            tiles=tiles,
-            attr=attr,
-            width=width,
-            height=height,
-            **map_kwds,
-        )
-
-        # fit bounds to get a proper zoom level
-        if fit:
-            m.fit_bounds([[bounds[1], bounds[0]], [bounds[3], bounds[2]]])
 
     if gdf.is_empty.all():
         warnings.warn(
@@ -430,13 +363,6 @@ def _explore(
                     "Cannot specify 'categories' when column has categorical dtype"
                 )
             categorical = True
-        elif (
-            pd.api.types.is_object_dtype(gdf[column])
-            or pd.api.types.is_bool_dtype(gdf[column])
-            or pd.api.types.is_string_dtype(gdf[column])
-            or categories
-        ):
-            categorical = True
 
         nan_idx = pd.isna(gdf[column])
 
@@ -444,35 +370,6 @@ def _explore(
             cat = pd.Categorical(gdf[column][~nan_idx], categories=categories)
             N = len(cat.categories)
             cmap = cmap if cmap else "tab20"
-
-            # colormap exists in matplotlib
-            if cmap in plt.colormaps():
-                color = np.apply_along_axis(
-                    colors.to_hex,
-                    1,
-                    _colormap_helper(cmap, n_resample=N, idx=cat.codes),
-                )
-                legend_colors = np.apply_along_axis(
-                    colors.to_hex, 1, _colormap_helper(cmap, n_resample=N, idx=range(N))
-                )
-
-            # colormap is matplotlib.Colormap
-            elif isinstance(cmap, colors.Colormap):
-                color = np.apply_along_axis(colors.to_hex, 1, cmap(cat.codes))
-                legend_colors = np.apply_along_axis(colors.to_hex, 1, cmap(range(N)))
-
-            # custom list of colors
-            elif pd.api.types.is_list_like(cmap):
-                if N > len(cmap):
-                    cmap = cmap * (N // len(cmap) + 1)
-                color = np.take(cmap, cat.codes)
-                legend_colors = np.take(cmap, range(N))
-
-            else:
-                raise ValueError(
-                    "'cmap' is invalid. For categorical plots, pass either valid "
-                    "named matplotlib colormap or a list-like of colors."
-                )
 
         elif callable(cmap):
             # List of colors based on Branca colormaps or self-defined functions
@@ -486,8 +383,6 @@ def _explore(
             if scheme is not None:
                 if classification_kwds is None:
                     classification_kwds = {}
-                if "k" not in classification_kwds:
-                    classification_kwds["k"] = k
 
                 binning = classify(
                     np.asarray(gdf[column][~nan_idx]), scheme, **classification_kwds
@@ -513,19 +408,6 @@ def _explore(
     # set default style
     if "fillOpacity" not in style_kwds:
         style_kwds["fillOpacity"] = 0.5
-    if "weight" not in style_kwds:
-        style_kwds["weight"] = 2
-    if "style_function" in style_kwds:
-        style_kwds_function = style_kwds["style_function"]
-        if not callable(style_kwds_function):
-            raise ValueError("'style_function' has to be a callable")
-        style_kwds.pop("style_function")
-    else:
-
-        def _no_style(x):
-            return {}
-
-        style_kwds_function = _no_style
 
     # specify color
     if color is not None:
@@ -550,43 +432,7 @@ def _explore(
             if isinstance(gdf, geopandas.GeoSeries):
                 gdf = geopandas.GeoDataFrame(geometry=gdf)
 
-            if nan_idx is not None and nan_idx.any():
-                nan_color = missing_kwds.pop("color", None)
-
-                gdf["__folium_color"] = nan_color
-                gdf.loc[~nan_idx, "__folium_color"] = color
-            else:
-                gdf["__folium_color"] = color
-
             stroke_color = style_kwds.pop("color", None)
-            if not stroke_color:
-
-                def _style_column(x):
-                    base_style = {
-                        "fillColor": x["properties"]["__folium_color"],
-                        "color": x["properties"]["__folium_color"],
-                        **style_kwds,
-                    }
-                    return {
-                        **base_style,
-                        **style_kwds_function(x),
-                    }
-
-                style_function = _style_column
-            else:
-
-                def _style_stroke(x):
-                    base_style = {
-                        "fillColor": x["properties"]["__folium_color"],
-                        "color": stroke_color,
-                        **style_kwds,
-                    }
-                    return {
-                        **base_style,
-                        **style_kwds_function(x),
-                    }
-
-                style_function = _style_stroke
     else:  # use folium default
 
         def _style_default(x):
@@ -610,29 +456,6 @@ def _explore(
         marker_type = "circle_marker"
 
     marker = marker_type
-    if isinstance(marker_type, str):
-        if marker_type == "marker":
-            marker = folium.Marker(**marker_kwds)
-        elif marker_type == "circle":
-            marker = folium.Circle(**marker_kwds)
-        elif marker_type == "circle_marker":
-            marker_kwds["radius"] = marker_kwds.get("radius", 2)
-            marker_kwds["fill"] = marker_kwds.get("fill", True)
-            marker = folium.CircleMarker(**marker_kwds)
-        else:
-            raise ValueError(
-                "Only 'marker', 'circle', and 'circle_marker' are "
-                "supported as marker values"
-            )
-
-    # remove additional geometries
-    if isinstance(gdf, geopandas.GeoDataFrame):
-        non_active_geoms = [
-            name
-            for name, val in (gdf.dtypes == "geometry").items()
-            if val and name != gdf.geometry.name
-        ]
-        gdf = gdf.drop(columns=non_active_geoms)
 
     # prepare tooltip and popup
     if isinstance(gdf, geopandas.GeoDataFrame):
@@ -694,33 +517,6 @@ def _explore(
                     1,
                     _colormap_helper(cmap, n_resample=binning.k, idx=range(binning.k)),
                 )
-                if cbar:
-                    if legend_kwds.pop("scale", True):
-                        index = [vmin] + binning.bins.tolist()
-                    else:
-                        index = None
-                    colorbar = bc.colormap.StepColormap(
-                        cb_colors,
-                        vmin=vmin,
-                        vmax=vmax,
-                        caption=caption,
-                        index=index,
-                        **colormap_kwds,
-                    )
-                else:
-                    fmt = legend_kwds.pop("fmt", "{:.2f}")
-                    if "labels" in legend_kwds:
-                        categories = legend_kwds["labels"]
-                    else:
-                        categories = binning.get_legend_classes(fmt)
-                        show_interval = legend_kwds.pop("interval", False)
-                        if not show_interval:
-                            categories = [c[1:-1] for c in categories]
-
-                    if nan_idx.any() and nan_color:
-                        categories.append(missing_kwds.pop("label", "NaN"))
-                        cb_colors = np.append(cb_colors, nan_color)
-                    _categorical_legend(m, caption, categories, cb_colors)
 
             else:
                 if isinstance(cmap, bc.colormap.ColorMap):
