@@ -20,5 +20,6 @@ class Bench:
         self.points = capitals
 
     def time_clip(self):
+        """TODO: Implement this function"""
         for bound in self.bounds:
             clip(self.points, bound)
