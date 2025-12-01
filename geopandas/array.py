@@ -1062,31 +1062,7 @@ class GeometryArray(ExtensionArray):
         from pyproj.aoi import AreaOfInterest
         from pyproj.database import query_utm_crs_info
 
-        if not self.crs:
-            raise RuntimeError("crs must be set to estimate UTM CRS.")
-
         minx, miny, maxx, maxy = self.total_bounds
-        if self.crs.is_geographic:
-            x_center = np.mean([minx, maxx])
-            y_center = np.mean([miny, maxy])
-        # ensure using geographic coordinates
-        else:
-            transformer = TransformerFromCRS(self.crs, "EPSG:4326", always_xy=True)
-            minx, miny, maxx, maxy = transformer.transform_bounds(
-                minx, miny, maxx, maxy
-            )
-            y_center = np.mean([miny, maxy])
-            # crossed the antimeridian
-            if minx > maxx:
-                # shift maxx from [-180,180] to [0,360]
-                # so both numbers are positive for center calculation
-                # Example: -175 to 185
-                maxx += 360
-                x_center = np.mean([minx, maxx])
-                # shift back to [-180,180]
-                x_center = ((x_center + 180) % 360) - 180
-            else:
-                x_center = np.mean([minx, maxx])
 
         utm_crs_list = query_utm_crs_info(
             datum_name=datum_name,
