@@ -69,26 +69,41 @@ def _parse_uri(path: str):
     scheme : str
         URI scheme such as "https" or "zip+s3".
     """
-    parts = urlparse(path, allow_fragments=False)
-
-    # if the scheme is not one of GDAL's supported schemes, return raw path
-    if parts.scheme and not all(p in SCHEMES for p in parts.scheme.split("+")):
+    # Handle Windows paths with drive letters
+    if sys.platform == "win32" and re.match("^[a-zA-Z]\\:", path):
+        if "!" in path:
+            archive, path = path.split("!", 1)
+            return path.lstrip("/"), archive, "zip"
         return path, "", ""
 
-    # we have a URI
-    path = parts.path
-    scheme = parts.scheme or ""
+    # Handle archive paths (e.g. /path/to/file.zip!/path/inside)
+    if "!" in path:
+        archive, path = path.split("!", 1)
+        # Check if archive part has its own scheme
+        parsed = urlparse(archive)
+        if parsed.scheme:
+            scheme = parsed.scheme
+            # Handle compound schemes (e.g. zip+https)
+            if "+" in scheme:
+                scheme = "+".join(s.strip() for s in scheme.split("+"))
+            return path.lstrip("/"), parsed.path.lstrip("/"), scheme
+        return path.lstrip("/"), archive.lstrip("/"), "zip"
 
-    if parts.query:
-        path += "?" + parts.query
+    # Handle regular URIs
+    parsed = urlparse(path)
+    if parsed.scheme:
+        scheme = parsed.scheme
+        if "+" in scheme:
+            scheme = "+".join(s.strip() for s in scheme.split("+"))
+        path = parsed.path.lstrip("/")
+        if parsed.netloc:
+            path = f"{parsed.netloc}/{path}" if path else parsed.netloc
+        if parsed.query:
+            path = f"{path}?{parsed.query}"
+        return path, "", scheme
 
-    if parts.scheme and parts.netloc:
-        path = parts.netloc + path
-
-    parts = path.split("!")
-    path = parts.pop() if parts else ""
-    archive = parts.pop() if parts else ""
-    return (path, archive, scheme)
+    # Regular file path
+    return path, "", ""
 
 
 def _construct_vsi_path(path, archive, scheme) -> str:
