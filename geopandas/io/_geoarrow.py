@@ -69,18 +69,11 @@ class GeoArrowArray:
     """
 
     def __init__(self, pa_field, pa_array):
-        self._pa_array = pa_array
         self._pa_field = pa_field
+        self._pa_array = pa_array
 
     def __arrow_c_array__(self, requested_schema=None):
-        if requested_schema is not None:
-            raise NotImplementedError(
-                "Requested schema is not supported for geometry arrays"
-            )
-        return (
-            self._pa_field.__arrow_c_schema__(),
-            self._pa_array.__arrow_c_array__()[1],
-        )
+        return self._pa_array.__arrow_c_array__(requested_schema=requested_schema)
 
 
 def geopandas_to_arrow(
