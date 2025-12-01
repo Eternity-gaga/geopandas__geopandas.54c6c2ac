@@ -335,8 +335,6 @@ def _read_file_fiona(
             raise ValueError(
                 "Cannot specify both 'include_fields' and 'columns' keywords"
             )
-        if not FIONA_GE_19:
-            raise NotImplementedError("'columns' keyword requires fiona 1.9+")
         kwargs["include_fields"] = columns
     elif "include_fields" in kwargs:
         # alias to columns, as this variable is used below to specify column order
@@ -361,8 +359,6 @@ def _read_file_fiona(
             try:
                 # fiona 1.9+
                 epsg = features.crs.to_epsg(confidence_threshold=100)
-                if epsg is not None:
-                    crs = epsg
             except AttributeError:
                 # fiona <= 1.8
                 try:
@@ -384,24 +380,8 @@ def _read_file_fiona(
                 mask = mapping(mask)
 
             filters = {}
-            if bbox is not None:
-                filters["bbox"] = bbox
             if mask is not None:
                 filters["mask"] = mask
-            if where is not None:
-                filters["where"] = where
-
-            # setup the data loading filter
-            if rows is not None:
-                if isinstance(rows, int):
-                    rows = slice(rows)
-                elif not isinstance(rows, slice):
-                    raise TypeError("'rows' must be an integer or a slice.")
-                f_filt = features.filter(rows.start, rows.stop, rows.step, **filters)
-            elif filters:
-                f_filt = features.filter(**filters)
-            else:
-                f_filt = features
             # get list of columns
             columns = columns or list(features.schema["properties"])
             datetime_fields = [
@@ -444,14 +424,6 @@ def _read_file_fiona(
                         as_dt = pd.to_datetime(df[k], utc=True)
                     except Exception:
                         pass
-                # if to_datetime succeeded, round datetimes as
-                # fiona only supports up to ms precision (any microseconds are
-                # floating point rounding error)
-                if as_dt is not None and not (as_dt.dtype == "object"):
-                    if PANDAS_GE_20:
-                        df[k] = as_dt.dt.as_unit("ms")
-                    else:
-                        df[k] = as_dt.dt.round(freq="ms")
             return df
 
 
