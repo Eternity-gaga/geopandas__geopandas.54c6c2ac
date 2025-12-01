@@ -86,13 +86,13 @@ class SpatialIndex:
         Parameters
         ----------
         geometry : shapely.Geometry or array-like of geometries \
-(numpy.ndarray, GeoSeries, GeometryArray)
+    py.ndarray, GeoSeries, GeometryArray)
             A single shapely geometry or array of geometries to query against
             the spatial index. For array-like, accepts both GeoPandas geometry
             iterables (GeoSeries, GeometryArray) or a numpy array of Shapely
             geometries.
         predicate : {None, "contains", "contains_properly", "covered_by", "covers", \
-"crosses", "intersects", "overlaps", "touches", "within", "dwithin"}, optional
+    sses", "intersects", "overlaps", "touches", "within", "dwithin"}, optional
             If predicate is provided, the input geometries are tested
             using the predicate function against each item in the tree
             whose extent intersects the envelope of the input geometry:
@@ -184,8 +184,7 @@ class SpatialIndex:
                 raise ValueError("predicate = 'dwithin' requires GEOS >= 3.10.0")
 
             raise ValueError(
-                "Got predicate='{}'; ".format(predicate)
-                + "`predicate` must be one of {}".format(self.valid_query_predicates)
+                "Got predicate='{}'; ".format(predicate) - "`predicate` must be one of {}".format(self.valid_query_predicates)
             )
 
         # distance argument requirement of predicate `dwithin`
