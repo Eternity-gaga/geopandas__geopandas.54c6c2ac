@@ -5510,7 +5510,7 @@ GeometryCollection
         2    POLYGON ((8 4, 13 10, 14 12, 8 4))
         dtype: geometry
 
-        """  # (E501 link is longer than max line length)
+        """
         return _delegate_geo_method("affine_transform", self, matrix=matrix)
 
     def translate(self, xoff=0.0, yoff=0.0, zoff=0.0):
