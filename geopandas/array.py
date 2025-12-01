@@ -1248,38 +1248,48 @@ class GeometryArray(ExtensionArray):
         -------
         GeometryArray
         """
-        if method is not None:
-            raise NotImplementedError("fillna with a method is not yet supported")
+        if value is not None and method is not None:
+            raise ValueError("Cannot specify both 'value' and 'method'")
 
-        mask = self.isna()
         if copy:
-            new_values = self.copy()
+            data = self._data.copy()
         else:
-            new_values = self
+            data = self._data
 
-        if not mask.any():
-            return new_values
+        if value is not None:
+            if isinstance(value, GeometryArray):
+                if len(value) != len(self):
+                    raise ValueError(
+                        "Length of 'value' does not match. Expected {}, got {}".format(
+                            len(self), len(value)
+                        )
+                    )
+                # Only fill where self is NA and value is not NA
+                mask = self.isna() & ~value.isna()
+                data[mask] = value._data[mask]
+            else:
+                if not _is_scalar_geometry(value):
+                    raise TypeError(
+                        "'value' should be a geometry or None, got {}".format(type(value))
+                    )
+                # Convert to array of geometries
+                value_arr = np.empty(1, dtype=object)
+                value_arr[0] = value
+                data[self.isna()] = value_arr[0]
 
-        if limit is not None and limit < len(self):
-            modify = mask.cumsum() > limit
-            if modify.any():
-                mask[modify] = False
+        elif method is not None:
+            if method not in ['backfill', 'bfill', 'pad', 'ffill']:
+                raise ValueError(
+                    "Expected method to be 'backfill', 'bfill', 'pad' or 'ffill'. "
+                    "Got {} instead.".format(method)
+                )
 
-        if isna(value):
-            value = [None]
-        elif _is_scalar_geometry(value):
-            value = [value]
-        elif isinstance(value, GeometryArray):
-            value = value[mask]
-        else:
-            raise TypeError(
-                "'value' parameter must be None, a scalar geometry, or a GeoSeries, "
-                f"but you passed a {type(value).__name__!r}"
-            )
-        value_arr = np.asarray(value, dtype=object)
+            # Convert to pandas Series to use its fillna method
+            s = pd.Series(data, dtype=object)
+            filled = s.fillna(method=method, limit=limit)
+            data[:] = filled.values
 
-        new_values._data[mask] = value_arr
-        return new_values
+        return GeometryArray(data, crs=self.crs)
 
     def astype(self, dtype, copy=True):
         """
