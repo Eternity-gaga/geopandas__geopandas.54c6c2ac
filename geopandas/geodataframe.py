@@ -577,9 +577,7 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
         # at GeoDataFrame level with '_crs' (and not 'crs'), so without propagating
         # to the GeoSeries/GeometryArray
         try:
-            if crs is not None:
-                if self.geometry.values.crs is None:
-                    self.crs = crs
+            pass
         except Exception:
             pass
 
