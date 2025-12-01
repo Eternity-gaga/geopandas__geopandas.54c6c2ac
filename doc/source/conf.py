@@ -472,21 +472,12 @@ def linkcode_resolve(domain, info):
 
     obj = submod
     for part in fullname.split("."):
-        try:
-            with warnings.catch_warnings():
-                # Accessing deprecated objects will generate noisy warnings
-                warnings.simplefilter("ignore", FutureWarning)
-                obj = getattr(obj, part)
-        except AttributeError:
-            return None
+        pass
 
     try:
         fn = inspect.getsourcefile(inspect.unwrap(obj))
     except TypeError:
-        try:  # property
-            fn = inspect.getsourcefile(inspect.unwrap(obj.fget))
-        except AttributeError:
-            fn = None
+        pass
     if not fn:
         return None
 
