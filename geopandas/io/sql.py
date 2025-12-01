@@ -121,17 +121,8 @@ def _df_to_geodf(df, geom_col="geom", crs=None, con=None):
     return GeoDataFrame(df, crs=crs, geometry=geom_col)
 
 
-def _read_postgis(
-    sql,
-    con,
-    geom_col="geom",
-    crs=None,
-    index_col=None,
-    coerce_float=True,
-    parse_dates=None,
-    params=None,
-    chunksize=None,
-):
+def _read_postgis(sql, con, geom_col='geom', crs=None, index_col=None,
+    coerce_float=True, parse_dates=None, params=None, chunksize=None):
     """
     Returns a GeoDataFrame corresponding to the result of the query
     string, which must contain a geometry column in WKB representation.
@@ -179,34 +170,22 @@ def _read_postgis(
     >>> sql = "SELECT ST_AsBinary(geom) AS geom, highway FROM roads"
     >>> df = geopandas.read_postgis(sql, con)  # doctest: +SKIP
     """
-
-    if chunksize is None:
-        # read all in one chunk and return a single GeoDataFrame
+    with _get_conn(con) as connection:
         df = pd.read_sql(
             sql,
-            con,
+            connection,
             index_col=index_col,
             coerce_float=coerce_float,
             parse_dates=parse_dates,
             params=params,
             chunksize=chunksize,
         )
-        return _df_to_geodf(df, geom_col=geom_col, crs=crs, con=con)
 
-    else:
-        # read data in chunks and return a generator
-        df_generator = pd.read_sql(
-            sql,
-            con,
-            index_col=index_col,
-            coerce_float=coerce_float,
-            parse_dates=parse_dates,
-            params=params,
-            chunksize=chunksize,
-        )
-        return (
-            _df_to_geodf(df, geom_col=geom_col, crs=crs, con=con) for df in df_generator
-        )
+        if chunksize is not None:
+            return (_df_to_geodf(chunk, geom_col=geom_col, crs=crs, con=connection) 
+                    for chunk in df)
+        else:
+            return _df_to_geodf(df, geom_col=geom_col, crs=crs, con=connection)
 
 
 def _get_geometry_type(gdf):
