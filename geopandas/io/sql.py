@@ -181,29 +181,9 @@ def _read_postgis(
     """
 
     if chunksize is None:
-        # read all in one chunk and return a single GeoDataFrame
-        df = pd.read_sql(
-            sql,
-            con,
-            index_col=index_col,
-            coerce_float=coerce_float,
-            parse_dates=parse_dates,
-            params=params,
-            chunksize=chunksize,
-        )
         return _df_to_geodf(df, geom_col=geom_col, crs=crs, con=con)
 
     else:
-        # read data in chunks and return a generator
-        df_generator = pd.read_sql(
-            sql,
-            con,
-            index_col=index_col,
-            coerce_float=coerce_float,
-            parse_dates=parse_dates,
-            params=params,
-            chunksize=chunksize,
-        )
         return (
             _df_to_geodf(df, geom_col=geom_col, crs=crs, con=con) for df in df_generator
         )
