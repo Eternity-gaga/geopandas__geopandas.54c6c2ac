@@ -120,7 +120,7 @@ def _delegate_geo_method(op, this, **kwargs):
     return GeoSeries(data, index=this.index, crs=this.crs)
 
 
-class GeoPandasBase(object):
+class GeoPandasBase():
     @property
     def area(self):
         """Returns a ``Series`` containing the area of each geometry in the
