@@ -418,50 +418,6 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
         if not inplace:
             return frame
 
-    def rename_geometry(self, col, inplace=False):
-        """
-        Renames the GeoDataFrame geometry column to
-        the specified name. By default yields a new object.
-
-        The original geometry column is replaced with the input.
-
-        Parameters
-        ----------
-        col : new geometry column label
-        inplace : boolean, default False
-            Modify the GeoDataFrame in place (do not create a new object)
-
-        Examples
-        --------
-        >>> from shapely.geometry import Point
-        >>> d = {'col1': ['name1', 'name2'], 'geometry': [Point(1, 2), Point(2, 1)]}
-        >>> df = geopandas.GeoDataFrame(d, crs="EPSG:4326")
-        >>> df1 = df.rename_geometry('geom1')
-        >>> df1.geometry.name
-        'geom1'
-        >>> df.rename_geometry('geom1', inplace=True)
-        >>> df.geometry.name
-        'geom1'
-
-        Returns
-        -------
-        geodataframe : GeoDataFrame
-
-        See also
-        --------
-        GeoDataFrame.set_geometry : set the active geometry
-        """
-        geometry_col = self.geometry.name
-        if col in self.columns:
-            raise ValueError(f"Column named {col} already exists")
-        else:
-            if not inplace:
-                return self.rename(columns={geometry_col: col}).set_geometry(
-                    col, inplace=inplace
-                )
-            self.rename(columns={geometry_col: col}, inplace=inplace)
-            self.set_geometry(col, inplace=inplace)
-
     @property
     def active_geometry_name(self):
         """Return the name of the active geometry column
@@ -866,103 +822,6 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
         from geopandas.io._geoarrow import arrow_to_geopandas
 
         return arrow_to_geopandas(table, geometry=geometry)
-
-    def to_json(
-        self, na="null", show_bbox=False, drop_id=False, to_wgs84=False, **kwargs
-    ):
-        """
-        Returns a GeoJSON representation of the ``GeoDataFrame`` as a string.
-
-        Parameters
-        ----------
-        na : {'null', 'drop', 'keep'}, default 'null'
-            Indicates how to output missing (NaN) values in the GeoDataFrame.
-            See below.
-        show_bbox : bool, optional, default: False
-            Include bbox (bounds) in the geojson
-        drop_id : bool, default: False
-            Whether to retain the index of the GeoDataFrame as the id property
-            in the generated GeoJSON. Default is False, but may want True
-            if the index is just arbitrary row numbers.
-        to_wgs84: bool, optional, default: False
-            If the CRS is set on the active geometry column it is exported as
-            WGS84 (EPSG:4326) to meet the `2016 GeoJSON specification
-            <https://tools.ietf.org/html/rfc7946>`_.
-            Set to True to force re-projection and set to False to ignore CRS. False by
-            default.
-
-        Notes
-        -----
-        The remaining *kwargs* are passed to json.dumps().
-
-        Missing (NaN) values in the GeoDataFrame can be represented as follows:
-
-        - ``null``: output the missing entries as JSON null.
-        - ``drop``: remove the property from the feature. This applies to each
-          feature individually so that features may have different properties.
-        - ``keep``: output the missing entries as NaN.
-
-        If the GeoDataFrame has a defined CRS, its definition will be included
-        in the output unless it is equal to WGS84 (default GeoJSON CRS) or not
-        possible to represent in the URN OGC format, or unless ``to_wgs84=True``
-        is specified.
-
-        Examples
-        --------
-
-        >>> from shapely.geometry import Point
-        >>> d = {'col1': ['name1', 'name2'], 'geometry': [Point(1, 2), Point(2, 1)]}
-        >>> gdf = geopandas.GeoDataFrame(d, crs="EPSG:3857")
-        >>> gdf
-            col1     geometry
-        0  name1  POINT (1 2)
-        1  name2  POINT (2 1)
-
-        >>> gdf.to_json()
-        '{"type": "FeatureCollection", "features": [{"id": "0", "type": "Feature", \
-"properties": {"col1": "name1"}, "geometry": {"type": "Point", "coordinates": [1.0,\
- 2.0]}}, {"id": "1", "type": "Feature", "properties": {"col1": "name2"}, "geometry"\
-: {"type": "Point", "coordinates": [2.0, 1.0]}}], "crs": {"type": "name", "properti\
-es": {"name": "urn:ogc:def:crs:EPSG::3857"}}}'
-
-        Alternatively, you can write GeoJSON to file:
-
-        >>> gdf.to_file(path, driver="GeoJSON")  # doctest: +SKIP
-
-        See also
-        --------
-        GeoDataFrame.to_file : write GeoDataFrame to file
-
-        """
-        if to_wgs84:
-            if self.crs:
-                df = self.to_crs(epsg=4326)
-            else:
-                raise ValueError(
-                    "CRS is not set. Cannot re-project to WGS84 (EPSG:4326)."
-                )
-        else:
-            df = self
-
-        geo = df.to_geo_dict(na=na, show_bbox=show_bbox, drop_id=drop_id)
-
-        # if the geometry is not in WGS84, include CRS in the JSON
-        if df.crs is not None and not df.crs.equals("epsg:4326"):
-            auth_crsdef = self.crs.to_authority()
-            allowed_authorities = ["EDCS", "EPSG", "OGC", "SI", "UCUM"]
-
-            if auth_crsdef is None or auth_crsdef[0] not in allowed_authorities:
-                warnings.warn(
-                    "GeoDataFrame's CRS is not representable in URN OGC "
-                    "format. Resulting JSON will contain no CRS information.",
-                    stacklevel=2,
-                )
-            else:
-                authority, code = auth_crsdef
-                ogc_crs = f"urn:ogc:def:crs:{authority}::{code}"
-                geo["crs"] = {"type": "name", "properties": {"name": ogc_crs}}
-
-        return json.dumps(geo, **kwargs)
 
     @property
     def __geo_interface__(self):
@@ -1832,38 +1691,6 @@ default 'snappy'
             copied.__class__ = GeoDataFrame
             copied._geometry_column_name = self._geometry_column_name
         return copied
-
-    @doc(pd.DataFrame)
-    def apply(self, func, axis=0, raw=False, result_type=None, args=(), **kwargs):
-        result = super().apply(
-            func, axis=axis, raw=raw, result_type=result_type, args=args, **kwargs
-        )
-        # Reconstruct gdf if it was lost by apply
-        if (
-            isinstance(result, DataFrame)
-            and self._geometry_column_name in result.columns
-        ):
-            # axis=1 apply will split GeometryDType to object, try and cast back
-            try:
-                result = result.set_geometry(self._geometry_column_name)
-            except TypeError:
-                pass
-            else:
-                if self.crs is not None and result.crs is None:
-                    result.set_crs(self.crs, inplace=True)
-        elif isinstance(result, Series) and result.dtype == "object":
-            # Try reconstruct series GeometryDtype if lost by apply
-            # If all none and object dtype assert list of nones is more likely
-            # intended than list of null geometry.
-            if not result.isna().all():
-                try:
-                    # not enough info about func to preserve CRS
-                    result = _ensure_geometry(result)
-
-                except (TypeError, shapely.errors.GeometryTypeError):
-                    pass
-
-        return result
 
     @property
     def _constructor(self):
