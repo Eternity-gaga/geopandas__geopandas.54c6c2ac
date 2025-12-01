@@ -798,8 +798,36 @@ class GeometryArray(ExtensionArray):
         return self._binary_method("distance", self, other)
 
     def hausdorff_distance(self, other, **kwargs):
+        """Compute the Hausdorff distance to other.
+
+        The Hausdorff distance is a measure of how similar or dissimilar two geometries
+        are. It returns the greatest of all the distances from a point in one geometry
+        to the closest point in the other geometry.
+
+        Parameters
+        ----------
+        other : GeometryArray or shapely geometry
+            The other geometry or array of geometries to compute the distance to.
+        **kwargs
+            Additional keyword arguments to pass to shapely.hausdorff_distance.
+
+        Returns
+        -------
+        numpy.ndarray
+            Array of Hausdorff distances between corresponding geometries.
+        """
         self.check_geographic_crs(stacklevel=6)
-        return self._binary_method("hausdorff_distance", self, other, **kwargs)
+        if isinstance(other, GeometryArray):
+            if len(self) != len(other):
+                msg = "Lengths of inputs do not match. Left: {0}, Right: {1}".format(
+                    len(self), len(other)
+                )
+                raise ValueError(msg)
+            if not _check_crs(self, other):
+                _crs_mismatch_warn(self, other, stacklevel=7)
+            other = other._data
+
+        return shapely.hausdorff_distance(self._data, other, **kwargs)
 
     def frechet_distance(self, other, **kwargs):
         self.check_geographic_crs(stacklevel=6)
