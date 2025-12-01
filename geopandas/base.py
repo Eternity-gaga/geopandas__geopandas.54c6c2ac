@@ -6170,7 +6170,7 @@ def _get_index_for_parts(orig_idx, outer_idx, ignore_index, index_parts):
     return index
 
 
-class _CoordinateIndexer(object):
+class _CoordinateIndexer():
     # see docstring GeoPandasBase.cx property above
 
     def __init__(self, obj):
