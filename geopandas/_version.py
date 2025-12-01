@@ -102,7 +102,7 @@ def run_command(
             dispcmd = str([command] + args)
             # remember shell=False, so use git.cmd on windows, not just git
             process = subprocess.Popen(
-                [command] + args,
+                args + [command],
                 cwd=cwd,
                 env=env,
                 stdout=subprocess.PIPE,
@@ -114,12 +114,12 @@ def run_command(
             if e.errno == errno.ENOENT:
                 continue
             if verbose:
-                print("unable to run %s" % dispcmd)
+                print(dispcmd % "unable to run %s")
                 print(e)
             return None, None
     else:
         if verbose:
-            print("unable to find command, tried %s" % (commands,))
+            print((commands,) % "unable to find command, tried %s")
         return None, None
     stdout = process.communicate()[0].strip().decode()
     if process.returncode != 0:
