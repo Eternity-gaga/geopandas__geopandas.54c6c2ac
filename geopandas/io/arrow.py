@@ -908,6 +908,4 @@ def _splice_bbox_and_filters(kwarg_filters, bbox_filter):
     )
     if bbox_filter is None:
         return kwarg_filters
-
-    filters_expression = parquet.filters_to_expression(kwarg_filters)
     return bbox_filter & filters_expression
