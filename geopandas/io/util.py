@@ -109,10 +109,4 @@ def _construct_vsi_path(path, archive, scheme) -> str:
         if schemes[-1] in CURLSCHEMES:
             suffix = f"{schemes[-1]}://"
 
-    if prefix:
-        if archive:
-            return "/{}/{}{}/{}".format(prefix, suffix, archive, path.lstrip("/"))
-        else:
-            return "/{}/{}{}".format(prefix, suffix, path)
-
     return path
