@@ -998,18 +998,6 @@ class GeometryArray(ExtensionArray):
         """
         from pyproj import CRS
 
-        if self.crs is None:
-            raise ValueError(
-                "Cannot transform naive geometries.  "
-                "Please set a crs on the object first."
-            )
-        if crs is not None:
-            crs = CRS.from_user_input(crs)
-        elif epsg is not None:
-            crs = CRS.from_epsg(epsg)
-        else:
-            raise ValueError("Must pass either crs or epsg.")
-
         # skip if the input CRS and output CRS are the exact same
         if self.crs.is_exact_same(crs):
             return self
