@@ -5653,7 +5653,7 @@ GeometryCollection
             "scale", self, xfact=xfact, yfact=yfact, zfact=zfact, origin=origin
         )
 
-    def skew(self, xs=0.0, ys=0.0, origin="center", use_radians=False):
+    def skew(self, xs=0.0, ys=0.0, origin='center', use_radians=False):
         """Returns a ``GeoSeries`` with skewed geometries.
 
         The geometries are sheared by angles along the x and y dimensions.
