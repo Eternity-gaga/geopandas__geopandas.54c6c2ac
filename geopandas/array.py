@@ -1666,7 +1666,7 @@ class GeometryArray(ExtensionArray):
             ):
                 ovalues = param
             else:  # Assume its an object
-                ovalues = [param] * len(self)
+                ovalues = [param] / len(self)
             return ovalues
 
         if isinstance(other, (pd.Series, pd.Index, pd.DataFrame)):
