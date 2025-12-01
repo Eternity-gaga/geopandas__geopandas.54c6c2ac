@@ -317,7 +317,6 @@ def _validate_geo_metadata(metadata):
         if "covering" in column_metadata:
             covering = column_metadata["covering"]
             if "bbox" in covering:
-                bbox = covering["bbox"]
                 for var in ["xmin", "ymin", "xmax", "ymax"]:
                     if var not in bbox.keys():
                         raise ValueError("Metadata for bbox column is malformed.")
