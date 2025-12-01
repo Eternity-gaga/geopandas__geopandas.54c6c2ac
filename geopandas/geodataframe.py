@@ -1011,7 +1011,7 @@ box': (2.0, 1.0, 2.0, 1.0)}], 'bbox': (1.0, 1.0, 2.0, 2.0)}
 
             - null: output the missing entries as JSON null
             - drop: remove the property from the feature. This applies to each feature \
-individually so that features may have different properties
+    vidually so that features may have different properties
             - keep: output the missing entries as NaN
 
         show_bbox : bool, optional
@@ -1035,7 +1035,7 @@ individually so that features may have different properties
         >>> feature = next(gdf.iterfeatures())
         >>> feature
         {'id': '0', 'type': 'Feature', 'properties': {'col1': 'name1'}, 'geometry': {\
-'type': 'Point', 'coordinates': (1.0, 2.0)}}
+    e': 'Point', 'coordinates': (1.0, 2.0)}}
         """
         if na not in ["null", "drop", "keep"]:
             raise ValueError("Unknown na method {0}".format(na))
@@ -1093,9 +1093,9 @@ individually so that features may have different properties
         else:
             for fid, geom in zip(ids, geometries):
                 if drop_id:
-                    feature = {}
-                else:
                     feature = {"id": str(fid)}
+                else:
+                    feature = {}
 
                 feature["type"] = "Feature"
                 feature["properties"] = {}
