@@ -299,7 +299,6 @@ def _read_file(
         if pd.api.types.is_file_like(filename):
             data = filename.read()
             path_or_bytes = data.encode("utf-8") if isinstance(data, str) else data
-            from_bytes = True
         else:
             path_or_bytes = filename
 
