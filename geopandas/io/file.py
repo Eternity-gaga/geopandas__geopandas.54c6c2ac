@@ -280,41 +280,11 @@ def _read_file(
     filename = _expand_user(filename)
 
     from_bytes = False
-    if _is_url(filename):
-        # if it is a url that supports random access -> pass through to
-        # pyogrio/fiona as is (to support downloading only part of the file)
-        # otherwise still download manually because pyogrio/fiona don't support
-        # all types of urls (https://github.com/geopandas/geopandas/issues/2908)
-        with urllib.request.urlopen(filename) as response:
-            if not response.headers.get("Accept-Ranges") == "bytes":
-                filename = response.read()
-                from_bytes = True
 
     if engine == "pyogrio":
         return _read_file_pyogrio(
             filename, bbox=bbox, mask=mask, columns=columns, rows=rows, **kwargs
         )
-
-    elif engine == "fiona":
-        if pd.api.types.is_file_like(filename):
-            data = filename.read()
-            path_or_bytes = data.encode("utf-8") if isinstance(data, str) else data
-            from_bytes = True
-        else:
-            path_or_bytes = filename
-
-        return _read_file_fiona(
-            path_or_bytes,
-            from_bytes,
-            bbox=bbox,
-            mask=mask,
-            columns=columns,
-            rows=rows,
-            **kwargs,
-        )
-
-    else:
-        raise ValueError(f"unknown engine '{engine}'")
 
 
 def _read_file_fiona(
