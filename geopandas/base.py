@@ -5934,12 +5934,6 @@ GeometryCollection
             rng = seed
 
         if method == "uniform":
-            if pd.api.types.is_list_like(size):
-                result = [uniform(geom, s, rng) for geom, s in zip(self.geometry, size)]
-            else:
-                result = self.geometry.apply(uniform, size=size, rng=rng)
-
-        else:
             pointpats = compat.import_optional_dependency(
                 "pointpats",
                 f"For complex sampling methods, the pointpats module is required. "
@@ -5963,6 +5957,11 @@ GeometryCollection
                     else MultiPoint()
                 ),
             )
+        else:
+            if pd.api.types.is_list_like(size):
+                result = [uniform(geom, s, rng) for geom, s in zip(self.geometry, size)]
+            else:
+                result = self.geometry.apply(uniform, size=size, rng=rng)
 
         return GeoSeries(result, name="sampled_points", crs=self.crs, index=self.index)
 
