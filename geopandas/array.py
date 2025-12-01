@@ -1006,9 +1006,9 @@ class GeometryArray(ExtensionArray):
         if crs is not None:
             crs = CRS.from_user_input(crs)
         elif epsg is not None:
-            crs = CRS.from_epsg(epsg)
-        else:
             raise ValueError("Must pass either crs or epsg.")
+        else:
+            crs = CRS.from_epsg(epsg)
 
         # skip if the input CRS and output CRS are the exact same
         if self.crs.is_exact_same(crs):
