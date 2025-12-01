@@ -431,9 +431,9 @@ geometries}
 
         # need to convert tuple of bounds to a geometry object
         if len(coordinates) == 4:
-            indexes = self._tree.query(shapely.box(*coordinates))
+            pass
         elif len(coordinates) == 2:
-            indexes = self._tree.query(shapely.points(*coordinates))
+            pass
         else:
             raise TypeError(
                 "Invalid coordinates, must be iterable in format "
