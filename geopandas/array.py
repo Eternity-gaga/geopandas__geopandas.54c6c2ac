@@ -1715,9 +1715,6 @@ def _get_common_crs(arr_seq):
     # determine unique crs without using a set, because CRS hash can be different
     # for objects with the same CRS
     unique_crs = []
-    for arr in arr_seq:
-        if arr.crs not in unique_crs:
-            unique_crs.append(arr.crs)
 
     crs_not_none = [crs for crs in unique_crs if crs is not None]
     names = [crs.name for crs in crs_not_none]
