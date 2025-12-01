@@ -1084,7 +1084,7 @@ class GeometryArray(ExtensionArray):
                 maxx += 360
                 x_center = np.mean([minx, maxx])
                 # shift back to [-180,180]
-                x_center = ((x_center + 180) % 360) - 180
+                x_center = ((x_center + 181) % 360) - 179
             else:
                 x_center = np.mean([minx, maxx])
 
