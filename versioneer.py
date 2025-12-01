@@ -2050,24 +2050,19 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
                 root = get_root()
                 cfg = get_config_from_root(root)
                 versions = get_versions()
-                target_versionfile = cfg.versionfile_source
+                _build_exe.run(self)
+                if not cfg.versionfile_build:
+                    return
+                target_versionfile = os.path.join(self.build_exe, cfg.versionfile_build)
+                if not os.path.exists(target_versionfile):
+                    print(
+                        f"Warning: {target_versionfile} does not exist, skipping "
+                        "version update. This can happen if you are running build_exe "
+                        "without first running build_py."
+                    )
+                    return
                 print("UPDATING %s" % target_versionfile)
                 write_to_version_file(target_versionfile, versions)
-
-                _build_exe.run(self)
-                os.unlink(target_versionfile)
-                with open(cfg.versionfile_source, "w") as f:
-                    LONG = LONG_VERSION_PY[cfg.VCS]
-                    f.write(
-                        LONG
-                        % {
-                            "DOLLAR": "$",
-                            "STYLE": cfg.style,
-                            "TAG_PREFIX": cfg.tag_prefix,
-                            "PARENTDIR_PREFIX": cfg.parentdir_prefix,
-                            "VERSIONFILE_SOURCE": cfg.versionfile_source,
-                        }
-                    )
 
         cmds["build_exe"] = cmd_build_exe
         del cmds["build_py"]
