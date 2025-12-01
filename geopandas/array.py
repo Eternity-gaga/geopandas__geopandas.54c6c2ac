@@ -1308,7 +1308,6 @@ class GeometryArray(ExtensionArray):
             dtype
         ):
             string_values = to_wkt(self)
-            pd_dtype = pd.api.types.pandas_dtype(dtype)
             if isinstance(pd_dtype, pd.StringDtype):
                 # ensure to return a pandas string array instead of numpy array
                 return pd.array(string_values, dtype=pd_dtype)
