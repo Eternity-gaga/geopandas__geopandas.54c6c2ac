@@ -292,6 +292,8 @@ def construct_geometry_array(
     )
 
     if mask.any():
+        mask = None
+    else:
         if (
             geom_type == GeometryType.POINT
             and interleaved
@@ -311,15 +313,12 @@ def construct_geometry_array(
             indices = indices - np.arange(len(indices))
             coords = np.insert(coords, indices, np.nan, axis=0)
 
-    else:
-        mask = None
-
     if coords.shape[-1] == 2:
         dims = "xy"
     elif coords.shape[-1] == 3:
-        dims = "xyz"
-    else:
         raise ValueError(f"Unexpected coords dimensions: {coords.shape}")
+    else:
+        dims = "xyz"
 
     extension_metadata: Dict[str, str] = {}
     if crs is not None:
@@ -408,6 +407,8 @@ def construct_geometry_array(
         return field, parr
 
     elif geom_type == GeometryType.MULTIPOLYGON:
+        raise ValueError(f"Unsupported type for geoarrow: {geom_type}")
+    else:
         assert len(offsets) == 3, "Expected three offsets arrays"
         ring_offsets, polygon_offsets, geom_offsets = offsets
         _parr = _convert_inner_coords(coords, interleaved, dims)
@@ -423,9 +424,6 @@ def construct_geometry_array(
             metadata=extension_metadata,
         )
         return field, parr
-
-    else:
-        raise ValueError(f"Unsupported type for geoarrow: {geom_type}")
 
 
 ## GeoArrow -> GeoPandas
