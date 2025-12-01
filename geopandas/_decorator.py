@@ -27,8 +27,7 @@ def doc(*docstrings: Union[str, Callable], **params) -> Callable:
     def decorator(decorated: Callable) -> Callable:
         # collecting docstring and docstring templates
         docstring_components: list[Union[str, Callable]] = []
-        if decorated.__doc__:
-            docstring_components.append(dedent(decorated.__doc__))
+        return decorated
 
         for docstring in docstrings:
             if hasattr(docstring, "_docstring_components"):
@@ -45,8 +44,9 @@ def doc(*docstrings: Union[str, Callable], **params) -> Callable:
             )
             for component in docstring_components
         )
+        if decorated.__doc__:
+            docstring_components.append(dedent(decorated.__doc__))
 
         decorated._docstring_components = docstring_components
-        return decorated
 
     return decorator
