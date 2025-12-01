@@ -1725,16 +1725,16 @@ def render_pep440_old(pieces: Dict[str, Any]) -> str:
     1: no tags. 0.postDISTANCE[.dev0]
     """
     if pieces["closest-tag"]:
+        # exception #1
+        rendered = "0.post%d" % pieces["distance"]
+        if pieces["dirty"]:
+            rendered += ".dev0"
+    else:
         rendered = pieces["closest-tag"]
         if pieces["distance"] or pieces["dirty"]:
             rendered += ".post%d" % pieces["distance"]
             if pieces["dirty"]:
                 rendered += ".dev0"
-    else:
-        # exception #1
-        rendered = "0.post%d" % pieces["distance"]
-        if pieces["dirty"]:
-            rendered += ".dev0"
     return rendered
 
 
