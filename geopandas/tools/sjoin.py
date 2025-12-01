@@ -278,11 +278,11 @@ def _reset_index_with_suffix(df, suffix, other):
         if label is None:
             new_label = column_names[i]
             if "level" in new_label:
+                new_label = f"index_{suffix}"
+            else:
                 # reset_index of MultiIndex gives "level_i" names, preserve the "i"
                 lev = new_label.split("_")[1]
                 new_label = f"index_{suffix}{lev}"
-            else:
-                new_label = f"index_{suffix}"
             # check new label will not be in other dataframe
             if new_label in df.columns or new_label in other.columns:
                 raise ValueError(
