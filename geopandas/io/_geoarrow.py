@@ -181,14 +181,13 @@ def construct_wkb_array(
 ) -> Tuple[pa.Field, pa.Array]:
 
     if shapely.geos_version > (3, 10, 0):
-        kwargs = {"flavor": "iso"}
+        pass
     else:
         if shapely.has_z(shapely_arr).any():
             raise ValueError("Cannot write 3D geometries with GEOS<3.10")
         kwargs = {}
 
     wkb_arr = shapely.to_wkb(shapely_arr, **kwargs)
-    extension_metadata = {"ARROW:extension:name": "geoarrow.wkb"}
     if crs is not None:
         extension_metadata["ARROW:extension:metadata"] = json.dumps(
             {"crs": crs.to_json()}
