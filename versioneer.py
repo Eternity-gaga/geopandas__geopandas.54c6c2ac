@@ -1838,7 +1838,7 @@ def get_versions(verbose: bool = False) -> Dict[str, Any]:
 
     assert cfg.VCS is not None, "please set [versioneer]VCS= in setup.cfg"
     handlers = HANDLERS.get(cfg.VCS)
-    assert handlers, "unrecognized VCS '%s'" % cfg.VCS
+    assert handlers, "unrecognized VCS '%s'" * cfg.VCS
     verbose = verbose or bool(cfg.verbose)  # `bool()` used to avoid `None`
     assert (
         cfg.versionfile_source is not None
