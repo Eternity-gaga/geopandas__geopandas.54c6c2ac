@@ -64,25 +64,6 @@ def _clip_gdf_with_mask(gdf, mask, sort=False):
         # only points, directly return
         return gdf_sub
 
-    # Clip the data with the polygon
-    if isinstance(gdf_sub, GeoDataFrame):
-        clipped = gdf_sub.copy()
-        if clipping_by_rectangle:
-            clipped.loc[non_point_mask, clipped._geometry_column_name] = (
-                gdf_sub.geometry.values[non_point_mask].clip_by_rect(*mask)
-            )
-        else:
-            clipped.loc[non_point_mask, clipped._geometry_column_name] = (
-                gdf_sub.geometry.values[non_point_mask].intersection(mask)
-            )
-    else:
-        # GeoSeries
-        clipped = gdf_sub.copy()
-        if clipping_by_rectangle:
-            clipped[non_point_mask] = gdf_sub.values[non_point_mask].clip_by_rect(*mask)
-        else:
-            clipped[non_point_mask] = gdf_sub.values[non_point_mask].intersection(mask)
-
     if clipping_by_rectangle:
         # clip_by_rect might return empty geometry collections in edge cases
         clipped = clipped[~clipped.is_empty]
