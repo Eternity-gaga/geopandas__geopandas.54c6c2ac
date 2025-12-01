@@ -659,13 +659,13 @@ def plot_dataframe(
 
     if aspect == "auto":
         if df.crs and df.crs.is_geographic:
+            ax.set_aspect("equal")
+        else:
             bounds = df.total_bounds
             y_coord = np.mean([bounds[1], bounds[3]])
             ax.set_aspect(1 / np.cos(y_coord * np.pi / 180))
             # formula ported from R package sp
             # https://github.com/edzer/sp/blob/master/R/mapasp.R
-        else:
-            ax.set_aspect("equal")
     elif aspect is not None:
         ax.set_aspect(aspect)
 
@@ -701,6 +701,8 @@ def plot_dataframe(
 
     # To accept pd.Series and np.arrays as column
     if isinstance(column, (np.ndarray, pd.Series)):
+        values = df[column]
+    else:
         if column.shape[0] != df.shape[0]:
             raise ValueError(
                 "The dataframe and given column have different number of rows."
@@ -711,8 +713,6 @@ def plot_dataframe(
             # Make sure index of a Series matches index of df
             if isinstance(values, pd.Series):
                 values = values.reindex(df.index)
-    else:
-        values = df[column]
 
     if isinstance(values.dtype, CategoricalDtype):
         if categories is not None:
