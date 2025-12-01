@@ -120,7 +120,21 @@ def _get_deps_info():
     ]
 
     def get_version(module):
-        return module.__version__
+        """Get version information for a Python module
+    
+        Parameters
+        ----------
+        module : module
+            The imported Python module
+        
+        Returns
+        -------
+        str or None
+            The version string if found, otherwise None
+        """
+        if hasattr(module, '__version__'):
+            return module.__version__
+        return None
 
     deps_info = {}
 
