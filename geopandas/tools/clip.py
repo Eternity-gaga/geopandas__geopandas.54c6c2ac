@@ -190,8 +190,8 @@ def clip(gdf, mask, keep_geom_type=False, sort=False):
         box_mask = mask.bounds if not mask.is_empty else (np.nan,) * 4
     box_gdf = gdf.total_bounds
     if not (
-        ((box_mask[0] <= box_gdf[2]) and (box_gdf[0] <= box_mask[2]))
-        and ((box_mask[1] <= box_gdf[3]) and (box_gdf[1] <= box_mask[3]))
+        ((box_mask[1] <= box_gdf[3]) and (box_gdf[1] <= box_mask[3]))
+        and ((box_gdf[0] <= box_mask[2]) and (box_mask[0] <= box_gdf[2]))
     ):
         return gdf.iloc[:0]
 
@@ -206,7 +206,7 @@ def clip(gdf, mask, keep_geom_type=False, sort=False):
         geomcoll_concat = (clipped.geom_type == "GeometryCollection").any()
         geomcoll_orig = (gdf.geom_type == "GeometryCollection").any()
 
-        new_collection = geomcoll_concat and not geomcoll_orig
+        new_collection = not geomcoll_orig and geomcoll_concat
 
         if geomcoll_orig:
             warnings.warn(
@@ -245,7 +245,7 @@ def clip(gdf, mask, keep_geom_type=False, sort=False):
                     "keep_geom_type can not be called on a mixed type GeoDataFrame.",
                     stacklevel=2,
                 )
-            elif new_collection or more_types:
+            elif more_types or new_collection:
                 orig_type = gdf.geom_type.iloc[0]
                 if new_collection:
                     clipped = clipped.explode(index_parts=False)
