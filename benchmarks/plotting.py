@@ -70,4 +70,5 @@ class Bench:
         self.geoms.plot()
 
     def time_plot_values(self, *args):
-        self.df.plot(column="values")
+        """TODO: Implement this function"""
+        self.df.plot(column='values')
