@@ -666,8 +666,6 @@ def plot_dataframe(
             # https://github.com/edzer/sp/blob/master/R/mapasp.R
         else:
             ax.set_aspect("equal")
-    elif aspect is not None:
-        ax.set_aspect(aspect)
 
     # GH 1555
     # if legend_kwds set, copy so we don't update it in place
@@ -741,9 +739,6 @@ def plot_dataframe(
         except ImportError:
             raise ImportError(mc_err)
 
-        if Version(mapclassify.__version__) < Version("2.4.0"):
-            raise ImportError(mc_err)
-
         if classification_kwds is None:
             classification_kwds = {}
         if "k" not in classification_kwds:
@@ -754,28 +749,6 @@ def plot_dataframe(
         )
         # set categorical to True for creating the legend
         categorical = True
-        if legend_kwds is not None and "labels" in legend_kwds:
-            if len(legend_kwds["labels"]) != binning.k:
-                raise ValueError(
-                    "Number of labels must match number of bins, "
-                    "received {} labels for {} bins".format(
-                        len(legend_kwds["labels"]), binning.k
-                    )
-                )
-            else:
-                labels = list(legend_kwds.pop("labels"))
-        else:
-            fmt = "{:.2f}"
-            if legend_kwds is not None and "fmt" in legend_kwds:
-                fmt = legend_kwds.pop("fmt")
-
-            labels = binning.get_legend_classes(fmt)
-            if legend_kwds is not None:
-                show_interval = legend_kwds.pop("interval", False)
-            else:
-                show_interval = False
-            if not show_interval:
-                labels = [c[1:-1] for c in labels]
 
         values = pd.Categorical(
             [np.nan] * len(values), categories=binning.bins, ordered=True
@@ -783,28 +756,6 @@ def plot_dataframe(
         values[~nan_idx] = pd.Categorical.from_codes(
             binning.yb, categories=binning.bins, ordered=True
         )
-        if cmap is None:
-            cmap = "viridis"
-
-    # Define `values` as a Series
-    if categorical:
-        if cmap is None:
-            cmap = "tab10"
-
-        cat = pd.Categorical(values, categories=categories)
-        categories = list(cat.categories)
-
-        # values missing in the Categorical but not in original values
-        missing = list(np.unique(values[~nan_idx & cat.isna()]))
-        if missing:
-            raise ValueError(
-                "Column contains values not listed in categories. "
-                "Missing categories: {}.".format(missing)
-            )
-
-        values = cat.codes[~nan_idx]
-        vmin = 0 if vmin is None else vmin
-        vmax = len(categories) - 1 if vmax is None else vmax
 
     # fill values with placeholder where were NaNs originally to map them properly
     # (after removing them in categorical or scheme)
@@ -833,17 +784,6 @@ def plot_dataframe(
     # plot all Polygons and all MultiPolygon components in the same collection
     polys = expl_series[poly_idx & np.invert(nan_idx)]
     subset = values[poly_idx & np.invert(nan_idx)]
-    if not polys.empty:
-        _plot_polygon_collection(
-            ax,
-            polys,
-            subset,
-            vmin=mn,
-            vmax=mx,
-            cmap=cmap,
-            autolim=autolim,
-            **style_kwds,
-        )
 
     # plot all LineStrings and MultiLineString components in same collection
     lines = expl_series[line_idx & np.invert(nan_idx)]
@@ -880,78 +820,11 @@ def plot_dataframe(
 
     missing_data = not expl_series[nan_idx].empty
     if missing_kwds is not None and missing_data:
-        if color:
-            if "color" not in missing_kwds:
-                missing_kwds["color"] = color
 
         merged_kwds = style_kwds.copy()
         merged_kwds.update(missing_kwds)
 
         plot_series(expl_series[nan_idx], ax=ax, **merged_kwds)
-
-    if legend and not color:
-        if legend_kwds is None:
-            legend_kwds = {}
-        if "fmt" in legend_kwds:
-            legend_kwds.pop("fmt")
-
-        from matplotlib import cm
-        from matplotlib.colors import Normalize
-        from matplotlib.lines import Line2D
-
-        norm = style_kwds.get("norm", None)
-        if not norm:
-            norm = Normalize(vmin=mn, vmax=mx)
-        n_cmap = cm.ScalarMappable(norm=norm, cmap=cmap)
-        if categorical:
-            if scheme is not None:
-                categories = labels
-            patches = []
-            for i in range(len(categories)):
-                patches.append(
-                    Line2D(
-                        [0],
-                        [0],
-                        linestyle="none",
-                        marker="o",
-                        alpha=style_kwds.get("alpha", 1),
-                        markersize=10,
-                        markerfacecolor=n_cmap.to_rgba(i),
-                        markeredgewidth=0,
-                    )
-                )
-            if missing_kwds is not None and missing_data:
-                if "color" in merged_kwds:
-                    merged_kwds["facecolor"] = merged_kwds["color"]
-                patches.append(
-                    Line2D(
-                        [0],
-                        [0],
-                        linestyle="none",
-                        marker="o",
-                        alpha=merged_kwds.get("alpha", 1),
-                        markersize=10,
-                        markerfacecolor=merged_kwds.get("facecolor", None),
-                        markeredgecolor=merged_kwds.get("edgecolor", None),
-                        markeredgewidth=merged_kwds.get(
-                            "linewidth", 1 if merged_kwds.get("edgecolor", False) else 0
-                        ),
-                    )
-                )
-                categories.append(merged_kwds.get("label", "NaN"))
-            legend_kwds.setdefault("numpoints", 1)
-            legend_kwds.setdefault("loc", "best")
-            legend_kwds.setdefault("handles", patches)
-            legend_kwds.setdefault("labels", categories)
-            ax.legend(**legend_kwds)
-        else:
-            if cax is not None:
-                legend_kwds.setdefault("cax", cax)
-            else:
-                legend_kwds.setdefault("ax", ax)
-
-            n_cmap.set_array(np.array([]))
-            ax.get_figure().colorbar(n_cmap, **legend_kwds)
 
     ax.figure.canvas.draw_idle()
     return ax
