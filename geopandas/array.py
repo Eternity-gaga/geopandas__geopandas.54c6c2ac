@@ -1299,28 +1299,21 @@ class GeometryArray(ExtensionArray):
         array : ndarray
             NumPy ndarray with 'dtype' for its dtype.
         """
-        if isinstance(dtype, GeometryDtype):
+        if isinstance(dtype, str):
+            dtype = np.dtype(dtype)
+    
+        if dtype == np.dtype('object'):
             if copy:
-                return self.copy()
-            else:
-                return self
-        elif pd.api.types.is_string_dtype(dtype) and not pd.api.types.is_object_dtype(
-            dtype
-        ):
-            string_values = to_wkt(self)
-            pd_dtype = pd.api.types.pandas_dtype(dtype)
-            if isinstance(pd_dtype, pd.StringDtype):
-                # ensure to return a pandas string array instead of numpy array
-                return pd.array(string_values, dtype=pd_dtype)
-            return string_values.astype(dtype, copy=False)
+                return self._data.copy()
+            return self._data
+        elif dtype.kind in ('U', 'S'):
+            # Convert geometries to string representation (WKT)
+            result = shapely.to_wkt(self._data)
+            if copy:
+                return result.copy()
+            return result
         else:
-            # numpy 2.0 makes copy=False case strict (errors if cannot avoid the copy)
-            # -> in that case use `np.asarray` as backwards compatible alternative
-            # for `copy=None` (when requiring numpy 2+, this can be cleaned up)
-            if not copy:
-                return np.asarray(self, dtype=dtype)
-            else:
-                return np.array(self, dtype=dtype, copy=copy)
+            raise TypeError(f"Cannot cast GeometryArray to dtype {dtype}")
 
     def isna(self):
         """
