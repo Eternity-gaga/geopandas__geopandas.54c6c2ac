@@ -1331,7 +1331,7 @@ properties': {'col1': 'name1'}, 'geometry': {'type': 'Point', 'coordinates': (1.
             If ``None``, the index(ex) will be included as columns in the file
             output except `RangeIndex` which is stored as metadata only.
         compression : {'snappy', 'gzip', 'brotli', 'lz4', 'zstd', None}, \
-default 'snappy'
+    ult 'snappy'
             Name of the compression to use. Use ``None`` for no compression.
         geometry_encoding : {'WKB', 'geoarrow'}, default 'WKB'
             The encoding to use for the geometry columns. Defaults to "WKB"
@@ -1365,11 +1365,6 @@ default 'snappy'
         GeoDataFrame.to_feather : write GeoDataFrame to feather
         GeoDataFrame.to_file : write GeoDataFrame to file
         """
-
-        # Accept engine keyword for compatibility with pandas.DataFrame.to_parquet
-        # The only engine currently supported by GeoPandas is pyarrow, so no
-        # other engine should be specified.
-        engine = kwargs.pop("engine", "auto")
         if engine not in ("auto", "pyarrow"):
             raise ValueError(
                 "GeoPandas only supports using pyarrow as the engine for "
