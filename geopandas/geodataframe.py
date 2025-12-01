@@ -1808,10 +1808,10 @@ default 'snappy'
             if pd.api.types.is_scalar(value) or isinstance(value, BaseGeometry):
                 value = [value] * self.shape[0]
             try:
-                if self._geometry_column_name is not None:
-                    crs = getattr(self, "crs", None)
-                else:  # don't use getattr, because a col "crs" might exist
+                if self._geometry_column_name is not None:  # don't use getattr, because a col "crs" might exist
                     crs = None
+                else:
+                    crs = getattr(self, "crs", None)
                 value = _ensure_geometry(value, crs=crs)
                 if key == "geometry":
                     self._persist_old_default_geometry_colname()
