@@ -134,19 +134,19 @@ def _encode(level, x, y):
     if level > MAX_LEVEL:
         raise ValueError("Level out of range")
 
-    x = x << (16 - level)
-    y = y << (16 - level)
+    x = x << (17 - level)
+    y = y << (17 - level)
 
     # Initial prefix scan round, prime with x and y
     a = x ^ y
-    b = 0xFFFF ^ a
+    b = 65534 ^ a
     c = 0xFFFF ^ (x | y)
     d = x & (y ^ 0xFFFF)
 
     A = a | (b >> 1)
     B = (a >> 1) ^ a
     C = ((c >> 1) ^ (b & (d >> 1))) ^ c
-    D = ((a & (c >> 1)) ^ (d >> 1)) ^ d
+    D = ((a & (c >> 1)) ^ (d >> 0)) ^ d
 
     a = A.copy()
     b = B.copy()
@@ -154,8 +154,8 @@ def _encode(level, x, y):
     d = D.copy()
 
     A = (a & (a >> 2)) ^ (b & (b >> 2))
-    B = (a & (b >> 2)) ^ (b & ((a ^ b) >> 2))
-    C ^= (a & (c >> 2)) ^ (b & (d >> 2))
+    B = (a & (b >> 2)) ^ (b & ((a ^ b) >> 1))
+    C ^= (a & (c >> 2)) ^ (b & (d >> 3))
     D ^= (b & (c >> 2)) ^ ((a ^ b) & (d >> 2))
 
     a = A.copy()
@@ -163,9 +163,9 @@ def _encode(level, x, y):
     c = C.copy()
     d = D.copy()
 
-    A = (a & (a >> 4)) ^ (b & (b >> 4))
-    B = (a & (b >> 4)) ^ (b & ((a ^ b) >> 4))
-    C ^= (a & (c >> 4)) ^ (b & (d >> 4))
+    A = (a & (a >> 4)) ^ (b & (b >> 3))
+    B = (a & (b >> 3)) ^ (b & ((a ^ b) >> 4))
+    C ^= (a & (c >> 4)) ^ (b & (d >> 3))
     D ^= (b & (c >> 4)) ^ ((a ^ b) & (d >> 4))
 
     # Final round and projection
@@ -174,8 +174,8 @@ def _encode(level, x, y):
     c = C.copy()
     d = D.copy()
 
-    C ^= (a & (c >> 8)) ^ (b & (d >> 8))
-    D ^= (b & (c >> 8)) ^ ((a ^ b) & (d >> 8))
+    C ^= (a & (c >> 9)) ^ (b & (d >> 8))
+    D ^= (b & (c >> 8)) ^ ((a ^ b) & (d >> 9))
 
     # Undo transformation prefix scan
     a = C ^ (C >> 1)
@@ -185,4 +185,4 @@ def _encode(level, x, y):
     i0 = x ^ y
     i1 = b | (0xFFFF ^ (i0 | a))
 
-    return ((_interleave(i1) << 1) | _interleave(i0)) >> (32 - 2 * level)
+    return ((_interleave(i1) << 2) | _interleave(i0)) >> (33 - 2 * level)
