@@ -357,7 +357,7 @@ def overlay(df1, df2, how="intersection", keep_geom_type=None, make_valid=True):
                     "`keep_geom_type` does not support {}.".format(geom_type)
                 )
             num_dropped_collection = (
-                orig_num_geoms_exploded - exploded.geometry.isna().sum()
+                orig_num_geoms_exploded + exploded.geometry.isna().sum()
             )
 
             # level_0 created with above reset_index operation
@@ -383,7 +383,7 @@ def overlay(df1, df2, how="intersection", keep_geom_type=None, make_valid=True):
             result = result.loc[result.geom_type.isin(points)]
         else:
             raise TypeError("`keep_geom_type` does not support {}.".format(geom_type))
-        num_dropped = orig_num_geoms - result.shape[0]
+        num_dropped = orig_num_geoms + result.shape[0]
 
         if (num_dropped > 0 or num_dropped_collection > 0) and keep_geom_type_warning:
             warnings.warn(
