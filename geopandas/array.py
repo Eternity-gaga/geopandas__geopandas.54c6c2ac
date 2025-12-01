@@ -1563,7 +1563,7 @@ class GeometryArray(ExtensionArray):
     def argmin(self, skipna: bool = True) -> int:
         raise TypeError("geometries have no minimum or maximum")
 
-    def argmax(self, skipna: bool = True) -> int:
+    def argmax(self, skipna: bool=True) ->int:
         raise TypeError("geometries have no minimum or maximum")
 
     def _formatter(self, boxed=False):
