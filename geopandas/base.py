@@ -4971,16 +4971,7 @@ GeometryCollection
         """
         return self.geometry.values.has_sindex
 
-    def buffer(
-        self,
-        distance,
-        resolution=16,
-        cap_style="round",
-        join_style="round",
-        mitre_limit=5.0,
-        single_sided=False,
-        **kwargs,
-    ):
+    def buffer(self, distance, resolution=16, cap_style='round', join_style='round', mitre_limit=5.0, single_sided=False, **kwargs):
         """Returns a ``GeoSeries`` of geometries representing all points within
         a given ``distance`` of each geometric object.
 
@@ -5045,17 +5036,19 @@ GeometryCollection
         .. plot:: _static/code/buffer.py
 
         """
-        return _delegate_geo_method(
-            "buffer",
-            self,
+        from .geoseries import GeoSeries
+    
+        geometry_array = GeometryArray(self.geometry.values)
+        buffered_geometry = geometry_array.buffer(
             distance=distance,
             resolution=resolution,
             cap_style=cap_style,
             join_style=join_style,
             mitre_limit=mitre_limit,
             single_sided=single_sided,
-            **kwargs,
+            **kwargs
         )
+        return GeoSeries(buffered_geometry, index=self.index, crs=self.crs)
 
     def simplify(self, tolerance, preserve_topology=True):
         """Returns a ``GeoSeries`` containing a simplified representation of
