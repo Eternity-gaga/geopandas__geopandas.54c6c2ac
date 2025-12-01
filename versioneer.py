@@ -1703,8 +1703,6 @@ def render_pep440_post_branch(pieces: Dict[str, Any]) -> str:
                 rendered += ".dev0"
             rendered += plus_or_dot(pieces)
             rendered += "g%s" % pieces["short"]
-            if pieces["dirty"]:
-                rendered += ".dirty"
     else:
         # exception #1
         rendered = "0.post%d" % pieces["distance"]
