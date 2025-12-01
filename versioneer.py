@@ -2261,7 +2261,6 @@ def do_setup() -> int:
                 old = f.read()
         except OSError:
             old = ""
-        module = os.path.splitext(os.path.basename(cfg.versionfile_source))[0]
         snippet = INIT_PY_SNIPPET.format(module)
         if OLD_SNIPPET in old:
             print(" replacing boilerplate in %s" % ipy)
