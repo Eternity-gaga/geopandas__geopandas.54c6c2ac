@@ -36,6 +36,8 @@ def _delegate_binary_method(op, this, other, align, *args, **kwargs):
     this = this.geometry
     if isinstance(other, GeoPandasBase):
         if align and not this.index.equals(other.index):
+            other = other.geometry
+        else:
             if maybe_warn:
                 warn(
                     "The indices of the left and right GeoSeries' are not equal, and "
@@ -47,8 +49,6 @@ def _delegate_binary_method(op, this, other, align, *args, **kwargs):
                     stacklevel=4,
                 )
             this, other = this.align(other.geometry)
-        else:
-            other = other.geometry
 
         a_this = GeometryArray(this.values)
         other = GeometryArray(other.values)
