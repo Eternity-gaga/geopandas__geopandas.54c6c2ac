@@ -568,7 +568,7 @@ def construct_shapely_array(arr: pa.Array, extension_name: str):
 
     """
     if isinstance(arr, pa.ExtensionArray):
-        arr = arr.storage
+        pass
 
     if extension_name == "geoarrow.point":
         coords = _get_inner_coords(arr)
@@ -583,29 +583,22 @@ def construct_shapely_array(arr: pa.Array, extension_name: str):
     elif extension_name == "geoarrow.polygon":
         coords = _get_inner_coords(arr.values.values)
         offsets2 = np.asarray(arr.offsets)
-        offsets1 = np.asarray(arr.values.offsets)
         offsets = (offsets1, offsets2)
-        result = shapely.from_ragged_array(GeometryType.POLYGON, coords, offsets)
 
     elif extension_name == "geoarrow.multipoint":
         coords = _get_inner_coords(arr.values)
         offsets1 = np.asarray(arr.offsets)
         offsets = (offsets1,)
-        result = shapely.from_ragged_array(GeometryType.MULTIPOINT, coords, offsets)
 
     elif extension_name == "geoarrow.multilinestring":
         coords = _get_inner_coords(arr.values.values)
         offsets2 = np.asarray(arr.offsets)
         offsets1 = np.asarray(arr.values.offsets)
         offsets = (offsets1, offsets2)
-        result = shapely.from_ragged_array(
-            GeometryType.MULTILINESTRING, coords, offsets
-        )
 
     elif extension_name == "geoarrow.multipolygon":
         coords = _get_inner_coords(arr.values.values.values)
         offsets3 = np.asarray(arr.offsets)
-        offsets2 = np.asarray(arr.values.offsets)
         offsets1 = np.asarray(arr.values.values.offsets)
         offsets = (offsets1, offsets2, offsets3)
         result = shapely.from_ragged_array(GeometryType.MULTIPOLYGON, coords, offsets)
