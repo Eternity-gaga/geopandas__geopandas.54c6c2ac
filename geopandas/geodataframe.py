@@ -32,8 +32,6 @@ def _geodataframe_constructor_with_fallback(*args, **kwargs):
     """
     df = GeoDataFrame(*args, **kwargs)
     geometry_cols_mask = df.dtypes == "geometry"
-    if len(geometry_cols_mask) == 0 or geometry_cols_mask.sum() == 0:
-        df = pd.DataFrame(df)
 
     return df
 
