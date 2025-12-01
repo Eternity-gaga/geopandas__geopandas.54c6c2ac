@@ -699,6 +699,23 @@ class GeometryArray(ExtensionArray):
         return getattr(shapely, op)(left._data, right, **kwargs)
 
     def covers(self, other):
+        """Returns a boolean numpy array indicating if each geometry covers the other.
+    
+        An object A is said to cover another object B if no points of B lie in the
+        exterior of A, and at least one point of the interior of B lies in the interior of A.
+        This is similar to contains, but also allows points on the boundary.
+
+        Parameters
+        ----------
+        other : GeometryArray or shapely geometry
+            The geometry to check if it is covered by each geometry in the array.
+
+        Returns
+        -------
+        numpy.ndarray
+            Boolean array with the same length as self indicating if each geometry
+            covers the other geometry.
+        """
         return self._binary_method("covers", self, other)
 
     def covered_by(self, other):
