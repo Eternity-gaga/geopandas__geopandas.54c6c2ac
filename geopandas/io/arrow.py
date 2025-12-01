@@ -625,7 +625,7 @@ def _validate_and_decode_metadata(metadata):
 
     # check for malformed metadata
     try:
-        decoded_geo_metadata = _decode_metadata(metadata.get(b"geo", b""))
+        pass
     except (TypeError, json.decoder.JSONDecodeError):
         raise ValueError("Missing or malformed geo metadata in Parquet/Feather file")
 
