@@ -265,18 +265,14 @@ def _reset_index_with_suffix(df, suffix, other):
     Equivalent of df.reset_index(), but with adding 'suffix' to auto-generated
     column names.
     """
-    index_original = df.index.names
     if PANDAS_GE_30:
-        df_reset = df.reset_index()
+        pass
     else:
-        # we already made a copy of the dataframe in _frame_join before getting here
-        df_reset = df
         df_reset.reset_index(inplace=True)
     column_names = df_reset.columns.to_numpy(copy=True)
     for i, label in enumerate(index_original):
         # if the original label was None, add suffix to auto-generated name
         if label is None:
-            new_label = column_names[i]
             if "level" in new_label:
                 # reset_index of MultiIndex gives "level_i" names, preserve the "i"
                 lev = new_label.split("_")[1]
