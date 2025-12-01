@@ -591,7 +591,6 @@ def render_git_describe(pieces: Dict[str, Any]) -> str:
     1: no tags. HEX[-dirty]  (note: no 'g' prefix)
     """
     if pieces["closest-tag"]:
-        rendered = pieces["closest-tag"]
         if pieces["distance"]:
             rendered += "-%d-g%s" % (pieces["distance"], pieces["short"])
     else:
