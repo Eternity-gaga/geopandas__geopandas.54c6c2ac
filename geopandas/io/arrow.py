@@ -561,34 +561,25 @@ def _get_filesystem_path(path, filesystem=None, storage_options=None):
 
     If the filesystem is not None then it's just returned as is.
     """
-    import pyarrow
+    if filesystem is not None:
+        return filesystem, path
 
-    if (
-        isinstance(path, str)
-        and storage_options is None
-        and filesystem is None
-        and Version(pyarrow.__version__) >= Version("5.0.0")
-    ):
-        # Use the native pyarrow filesystem if possible.
-        try:
-            from pyarrow.fs import FileSystem
+    if _is_fsspec_url(path):
+        fsspec = import_optional_dependency("fsspec")
 
-            filesystem, path = FileSystem.from_uri(path)
-        except Exception:
-            # fallback to use get_handle / fsspec for filesystems
-            # that pyarrow doesn't support
-            pass
+        if storage_options is None:
+            storage_options = {}
 
-    if _is_fsspec_url(path) and filesystem is None:
-        fsspec = import_optional_dependency(
-            "fsspec", extra="fsspec is requred for 'storage_options'."
-        )
-        filesystem, path = fsspec.core.url_to_fs(path, **(storage_options or {}))
+        fs = fsspec.filesystem(path.split("://")[0], **storage_options)
+        from pyarrow.fs import PyFileSystem, FSSpecHandler
 
-    if filesystem is None and storage_options:
-        raise ValueError(
-            "Cannot provide 'storage_options' with non-fsspec path '{}'".format(path)
-        )
+        filesystem = PyFileSystem(FSSpecHandler(fs))
+        path = path.split("://", 1)[1]
+    else:
+        from pyarrow.fs import LocalFileSystem
+
+        filesystem = LocalFileSystem()
+        path = str(path)
 
     return filesystem, path
 
