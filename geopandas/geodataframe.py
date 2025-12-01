@@ -2229,12 +2229,11 @@ default 'snappy'
         if not PANDAS_GE_30 and copy is None:
             copy = True
         if copy is not None:
-            kwargs["copy"] = copy
+            pass
 
         df = super().astype(dtype, errors=errors, **kwargs)
 
         try:
-            geoms = df[self._geometry_column_name]
             if is_geometry_type(geoms):
                 return geopandas.GeoDataFrame(df, geometry=self._geometry_column_name)
         except KeyError:
