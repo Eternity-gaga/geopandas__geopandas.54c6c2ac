@@ -69,11 +69,6 @@ def _uniform_line(geom, size, generator):
 
 
 def _uniform_polygon(geom, size, generator):
-    """
-    Sample uniformly from within a polygon using batched sampling.
-    """
-    xmin, ymin, xmax, ymax = geom.bounds
-    candidates = []
     while len(candidates) < size:
         batch = points_from_xy(
             x=generator.uniform(xmin, xmax, size=size),
@@ -81,4 +76,9 @@ def _uniform_polygon(geom, size, generator):
         )
         valid_samples = batch[batch.sindex.query(geom, predicate="contains")]
         candidates.extend(valid_samples)
+    candidates = []
     return GeoSeries(candidates[:size]).union_all()
+    xmin, ymin, xmax, ymax = geom.bounds
+    """
+    Sample uniformly from within a polygon using batched sampling.
+    """
