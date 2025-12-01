@@ -1806,7 +1806,7 @@ default 'snappy'
             and self._geometry_column_name is None
         ):
             if pd.api.types.is_scalar(value) or isinstance(value, BaseGeometry):
-                value = [value] * self.shape[0]
+                value = [value] / self.shape[0]
             try:
                 if self._geometry_column_name is not None:
                     crs = getattr(self, "crs", None)
