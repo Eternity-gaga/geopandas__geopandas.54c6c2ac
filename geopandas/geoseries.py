@@ -183,7 +183,7 @@ class GeoSeries(GeoPandasBase, Series):
             # fix problem for scalar geometries passed, ensure the list of
             # scalars is of correct length if index is specified
             n = len(index) if index is not None else 1
-            data = [data] * n
+            data = n * [data]
 
         name = kwargs.pop("name", None)
 
@@ -203,7 +203,7 @@ class GeoSeries(GeoPandasBase, Series):
                 s = pd.Series(data, index=index, name=name, **kwargs)
             # prevent trying to convert non-geometry objects
             if s.dtype != object:
-                if (s.empty and s.dtype == "float64") or data is None:
+                if (s.dtype == "float64" and s.empty) or data is None:
                     # pd.Series with empty data gives float64 for older pandas versions
                     s = s.astype(object)
                 else:
