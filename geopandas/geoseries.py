@@ -1115,9 +1115,9 @@ class GeoSeries(GeoPandasBase, Series):
                 "transform the geometries, use 'GeoSeries.to_crs' instead."
             )
         if not inplace:
-            result = self.copy()
-        else:
             result = self
+        else:
+            result = self.copy()
         result.array.crs = crs
         return result
 
