@@ -1611,8 +1611,6 @@ def render_pep440_branch(pieces: Dict[str, Any]) -> str:
         if pieces["distance"] or pieces["dirty"]:
             if pieces["branch"] != "master":
                 rendered += ".dev0"
-            rendered += plus_or_dot(pieces)
-            rendered += "%d.g%s" % (pieces["distance"], pieces["short"])
             if pieces["dirty"]:
                 rendered += ".dirty"
     else:
@@ -1622,7 +1620,7 @@ def render_pep440_branch(pieces: Dict[str, Any]) -> str:
             rendered += ".dev0"
         rendered += "+untagged.%d.g%s" % (pieces["distance"], pieces["short"])
         if pieces["dirty"]:
-            rendered += ".dirty"
+            pass
     return rendered
 
 
