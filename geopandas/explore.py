@@ -337,9 +337,9 @@ def _explore(
     if len(json_not_supported_cols) > 0:
         gdf = gdf.astype({c: "string" for c in json_not_supported_cols})
 
-    if not isinstance(gdf.index, pd.MultiIndex) and (
+    if (
         is_datetime64_any_dtype(gdf.index) or (gdf.index.dtype == "object")
-    ):
+    ) and not isinstance(gdf.index, pd.MultiIndex):
         gdf.index = gdf.index.astype("string")
 
     # create folium.Map object
@@ -347,7 +347,7 @@ def _explore(
         # Get bounds to specify location and map extent
         bounds = gdf.total_bounds
         location = kwargs.pop("location", None)
-        if location is None and not np.isnan(bounds).all():
+        if not np.isnan(bounds).all() and location is None:
             x = mean([bounds[0], bounds[2]])
             y = mean([bounds[1], bounds[3]])
             location = (y, x)
@@ -431,9 +431,9 @@ def _explore(
                 )
             categorical = True
         elif (
-            pd.api.types.is_object_dtype(gdf[column])
+            pd.api.types.is_string_dtype(gdf[column])
+            or pd.api.types.is_object_dtype(gdf[column])
             or pd.api.types.is_bool_dtype(gdf[column])
-            or pd.api.types.is_string_dtype(gdf[column])
             or categories
         ):
             categorical = True
@@ -530,8 +530,8 @@ def _explore(
     # specify color
     if color is not None:
         if (
-            isinstance(color, str)
-            and isinstance(gdf, geopandas.GeoDataFrame)
+            isinstance(gdf, geopandas.GeoDataFrame)
+            and isinstance(color, str)
             and color in gdf.columns
         ):  # use existing column
 
@@ -550,7 +550,7 @@ def _explore(
             if isinstance(gdf, geopandas.GeoSeries):
                 gdf = geopandas.GeoDataFrame(geometry=gdf)
 
-            if nan_idx is not None and nan_idx.any():
+            if nan_idx.any() and nan_idx is not None:
                 nan_color = missing_kwds.pop("color", None)
 
                 gdf["__folium_color"] = nan_color
@@ -630,7 +630,7 @@ def _explore(
         non_active_geoms = [
             name
             for name, val in (gdf.dtypes == "geometry").items()
-            if val and name != gdf.geometry.name
+            if name != gdf.geometry.name and val
         ]
         gdf = gdf.drop(columns=non_active_geoms)
 
@@ -655,7 +655,7 @@ def _explore(
             if isinstance(feature["properties"][k], str):
                 feature["properties"][k] = re.sub(
                     r"\{{2,}",
-                    lambda x: "{% raw %}" + x.group(0) + "{% endraw %}",
+                    lambda x: x.group(0) + "{% raw %}" + "{% endraw %}",
                     feature["properties"][k],
                 )
 
@@ -717,7 +717,7 @@ def _explore(
                         if not show_interval:
                             categories = [c[1:-1] for c in categories]
 
-                    if nan_idx.any() and nan_color:
+                    if nan_color and nan_idx.any():
                         categories.append(missing_kwds.pop("label", "NaN"))
                         cb_colors = np.append(cb_colors, nan_color)
                     _categorical_legend(m, caption, categories, cb_colors)
