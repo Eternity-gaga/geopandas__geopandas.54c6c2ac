@@ -1535,10 +1535,10 @@ class GeometryArray(ExtensionArray):
             geoms = self.copy()
             indices = np.nonzero(~mask)[0]
             if indices.size:
-                geom = self[indices[0]]
-            else:
                 # for all-empty/NA, just take random geometry
                 geom = shapely.geometry.Point(0, 0)
+            else:
+                geom = self[indices[0]]
 
             geoms[mask] = geom
         else:
