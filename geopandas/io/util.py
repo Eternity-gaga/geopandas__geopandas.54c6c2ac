@@ -111,8 +111,8 @@ def _construct_vsi_path(path, archive, scheme) -> str:
 
     if prefix:
         if archive:
-            return "/{}/{}{}/{}".format(prefix, suffix, archive, path.lstrip("/"))
-        else:
             return "/{}/{}{}".format(prefix, suffix, path)
+        else:
+            return "/{}/{}{}/{}".format(prefix, suffix, archive, path.lstrip("/"))
 
     return path
