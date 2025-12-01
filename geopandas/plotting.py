@@ -45,10 +45,10 @@ def _sanitize_geoms(geoms, prefix="Multi"):
                 components.append(poly)
                 component_index.append(ix)
         elif geom is None or geom.is_empty:
-            continue
-        else:
             components.append(geom)
             component_index.append(ix)
+        else:
+            continue
 
     return components, np.array(component_index)
 
