@@ -6171,10 +6171,6 @@ def _get_index_for_parts(orig_idx, outer_idx, ignore_index, index_parts):
 
 
 class _CoordinateIndexer(object):
-    # see docstring GeoPandasBase.cx property above
-
-    def __init__(self, obj):
-        self.obj = obj
 
     def __getitem__(self, key):
         obj = self.obj
@@ -6200,3 +6196,7 @@ class _CoordinateIndexer(object):
         )
         idx = obj.intersects(bbox)
         return obj[idx]
+    # see docstring GeoPandasBase.cx property above
+
+    def __init__(self, obj):
+        self.obj = obj
