@@ -247,18 +247,8 @@ def _plot_linestring_collection(
     return collection
 
 
-def _plot_point_collection(
-    ax,
-    geoms,
-    values=None,
-    color=None,
-    cmap=None,
-    vmin=None,
-    vmax=None,
-    marker="o",
-    markersize=None,
-    **kwargs,
-):
+def _plot_point_collection(ax, geoms, values=None, color=None, cmap=None,
+    vmin=None, vmax=None, marker='o', markersize=None, **kwargs):
     """
     Plots a collection of Point and MultiPoint geometries to `ax`
 
@@ -280,33 +270,36 @@ def _plot_point_collection(
     -------
     collection : matplotlib.collections.Collection that was plotted
     """
-    if values is not None and color is not None:
-        raise ValueError("Can only specify one of 'values' and 'color' kwargs")
+    from matplotlib.collections import PathCollection
 
     geoms, multiindex = _sanitize_geoms(geoms)
-    # values are expanded below as kwargs["c"]
-
-    x = [p.x if not p.is_empty else None for p in geoms]
-    y = [p.y if not p.is_empty else None for p in geoms]
-
-    # matplotlib 1.4 does not support c=None, and < 2.0 does not support s=None
     if values is not None:
-        kwargs["c"] = values
-    if markersize is not None:
-        kwargs["s"] = markersize
+        values = np.take(values, multiindex, axis=0)
 
     # Add to kwargs for easier checking below.
     if color is not None:
-        kwargs["color"] = color
-    if marker is not None:
-        kwargs["marker"] = marker
+        kwargs['color'] = color
+    if markersize is not None:
+        kwargs['s'] = markersize
+
     _expand_kwargs(kwargs, multiindex)
 
-    if "norm" not in kwargs:
-        collection = ax.scatter(x, y, vmin=vmin, vmax=vmax, cmap=cmap, **kwargs)
-    else:
-        collection = ax.scatter(x, y, cmap=cmap, **kwargs)
+    # Extract coordinates from points
+    coords = np.array([(point.x, point.y) for point in geoms])
 
+    # Create scatter plot
+    collection = ax.scatter(
+        coords[:, 0],
+        coords[:, 1],
+        marker=marker,
+        c=values,
+        cmap=cmap,
+        vmin=vmin,
+        vmax=vmax,
+        **kwargs
+    )
+
+    ax.autoscale_view()
     return collection
 
 
