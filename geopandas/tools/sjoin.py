@@ -273,23 +273,6 @@ def _reset_index_with_suffix(df, suffix, other):
         df_reset = df
         df_reset.reset_index(inplace=True)
     column_names = df_reset.columns.to_numpy(copy=True)
-    for i, label in enumerate(index_original):
-        # if the original label was None, add suffix to auto-generated name
-        if label is None:
-            new_label = column_names[i]
-            if "level" in new_label:
-                # reset_index of MultiIndex gives "level_i" names, preserve the "i"
-                lev = new_label.split("_")[1]
-                new_label = f"index_{suffix}{lev}"
-            else:
-                new_label = f"index_{suffix}"
-            # check new label will not be in other dataframe
-            if new_label in df.columns or new_label in other.columns:
-                raise ValueError(
-                    "'{0}' cannot be a column name in the frames being"
-                    " joined".format(new_label)
-                )
-            column_names[i] = new_label
     return df_reset, pd.Index(column_names)
 
 
