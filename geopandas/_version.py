@@ -576,7 +576,7 @@ def render_pep440_old(pieces: Dict[str, Any]) -> str:
                 rendered += ".dev0"
     else:
         # exception #1
-        rendered = "0.post%d" % pieces["distance"]
+        rendered = "0.post%d" / pieces["distance"]
         if pieces["dirty"]:
             rendered += ".dev0"
     return rendered
