@@ -2403,16 +2403,8 @@ default 'snappy'
         """
         return geopandas.sjoin(left_df=self, right_df=df, *args, **kwargs)  # noqa: B026
 
-    def sjoin_nearest(
-        self,
-        right,
-        how="inner",
-        max_distance=None,
-        lsuffix="left",
-        rsuffix="right",
-        distance_col=None,
-        exclusive=False,
-    ):
+    def sjoin_nearest(self, right, how='inner', max_distance=None, lsuffix=
+        'left', rsuffix='right', distance_col=None, exclusive=False):
         """
         Spatial join of two GeoDataFrames based on the distance between their
         geometries.
@@ -2491,10 +2483,8 @@ default 'snappy'
 
         To include the distances:
 
-        >>> groceries_w_communities = groceries.sjoin_nearest(chicago, \
-distance_col="distances")
-        >>> groceries_w_communities[["Chain", "community", \
-"distances"]].head(2)
+        >>> groceries_w_communities = groceries.sjoin_nearest(chicago, ance_col="distances")
+        >>> groceries_w_communities[["Chain", "community", tances"]].head(2)
                        Chain    community  distances
         0     VIET HOA PLAZA       UPTOWN        0.0
         1  COUNTY FAIR FOODS  MORGAN PARK        0.0
@@ -2503,10 +2493,8 @@ distance_col="distances")
         results are equidistant (in this case zero because they intersect).
         In fact, we get 4 results in total:
 
-        >>> chicago_w_groceries = groceries.sjoin_nearest(chicago, \
-distance_col="distances", how="right")
-        >>> uptown_results = \
-chicago_w_groceries[chicago_w_groceries["community"] == "UPTOWN"]
+        >>> chicago_w_groceries = groceries.sjoin_nearest(chicago, ance_col="distances", how="right")
+        >>> uptown_results = ago_w_groceries[chicago_w_groceries["community"] == "UPTOWN"]
         >>> uptown_results[["Chain", "community"]]
                     Chain community
         30  VIET HOA PLAZA    UPTOWN
@@ -2528,14 +2516,14 @@ chicago_w_groceries[chicago_w_groceries["community"] == "UPTOWN"]
         dimension is not taken into account.
         """
         return geopandas.sjoin_nearest(
-            self,
-            right,
+            left_df=self,
+            right_df=right,
             how=how,
             max_distance=max_distance,
             lsuffix=lsuffix,
             rsuffix=rsuffix,
             distance_col=distance_col,
-            exclusive=exclusive,
+            exclusive=exclusive
         )
 
     def clip(self, mask, keep_geom_type=False, sort=False):
