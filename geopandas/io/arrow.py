@@ -158,12 +158,6 @@ def _create_metadata(
             geometry_types_name = "geometry_types"
 
         crs = None
-        if series.crs:
-            if schema_version == "0.1.0":
-                crs = series.crs.to_wkt()
-            else:  # version >= 0.4.0
-                crs = series.crs.to_json_dict()
-                _remove_id_from_member_of_ensembles(crs)
 
         column_metadata[col] = {
             "encoding": geometry_encoding[col],
