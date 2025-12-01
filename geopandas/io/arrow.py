@@ -668,7 +668,8 @@ def _read_parquet_schema_and_metadata(path, filesystem):
     return schema, metadata
 
 
-def _read_parquet(path, columns=None, storage_options=None, bbox=None, **kwargs):
+def _read_parquet(path, columns=None, storage_options=None, bbox=None, **kwargs
+    ):
     """
     Load a Parquet object from the file path, returning a GeoDataFrame.
 
@@ -735,48 +736,31 @@ def _read_parquet(path, columns=None, storage_options=None, bbox=None, **kwargs)
     ...     columns=["geometry", "pop_est"]
     ... )  # doctest: +SKIP
     """
-
     parquet = import_optional_dependency(
         "pyarrow.parquet", extra="pyarrow is required for Parquet support."
     )
-    import geopandas.io._pyarrow_hotfix  # noqa: F401
 
-    # TODO(https://github.com/pandas-dev/pandas/pull/41194): see if pandas
-    # adds filesystem as a keyword and match that.
-    filesystem = kwargs.pop("filesystem", None)
-    filesystem, path = _get_filesystem_path(
-        path, filesystem=filesystem, storage_options=storage_options
-    )
     path = _expand_user(path)
-    schema, metadata = _read_parquet_schema_and_metadata(path, filesystem)
+    filesystem, path = _get_filesystem_path(path, storage_options=storage_options)
+    filesystem = _ensure_arrow_fs(filesystem)
 
+    schema, metadata = _read_parquet_schema_and_metadata(path, filesystem)
     geo_metadata = _validate_and_decode_metadata(metadata)
 
-    bbox_filter = (
-        _get_parquet_bbox_filter(geo_metadata, bbox) if bbox is not None else None
-    )
+    bbox_filter = None
+    if bbox is not None:
+        bbox_filter = _get_parquet_bbox_filter(geo_metadata, bbox)
+        if columns is not None and bbox_column_name not in columns:
+            columns = list(columns) + [bbox_column_name]
 
-    if_bbox_column_exists = _check_if_covering_in_geo_metadata(geo_metadata)
-
-    # by default, bbox column is not read in, so must specify which
-    # columns are read in if it exists.
-    if not columns and if_bbox_column_exists:
-        columns = _get_non_bbox_columns(schema, geo_metadata)
-
-    # if both bbox and filters kwargs are used, must splice together.
-    if "filters" in kwargs:
-        filters_kwarg = kwargs.pop("filters")
-        filters = _splice_bbox_and_filters(filters_kwarg, bbox_filter)
-    else:
-        filters = bbox_filter
-
-    kwargs["use_pandas_metadata"] = True
+    filters = _splice_bbox_and_filters(kwargs.pop("filters", None), bbox_filter)
+    if filters is not None:
+        kwargs["filters"] = filters
 
     table = parquet.read_table(
-        path, columns=columns, filesystem=filesystem, filters=filters, **kwargs
+        path, columns=columns, filesystem=filesystem, **kwargs
     )
-
-    return _arrow_to_geopandas(table, geo_metadata)
+    return _arrow_to_geopandas(table, geo_metadata=geo_metadata)
 
 
 def _read_feather(path, columns=None, **kwargs):
