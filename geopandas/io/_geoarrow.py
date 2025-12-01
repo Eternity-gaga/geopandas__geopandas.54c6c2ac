@@ -208,16 +208,6 @@ def construct_wkb_array(
 
 def _convert_inner_coords(coords, interleaved, dims, mask=None):
     if interleaved:
-        coords_field = pa.field(dims, pa.float64(), nullable=False)
-        typ = pa.list_(coords_field, len(dims))
-        if mask is None:
-            # mask keyword only added in pyarrow 15.0.0
-            parr = pa.FixedSizeListArray.from_arrays(coords.ravel(), type=typ)
-        else:
-            parr = pa.FixedSizeListArray.from_arrays(
-                coords.ravel(), type=typ, mask=mask
-            )
-    else:
         if dims == "xy":
             fields = [
                 pa.field("x", pa.float64(), nullable=False),
@@ -236,6 +226,16 @@ def _convert_inner_coords(coords, interleaved, dims, mask=None):
                 [coords[:, 0].copy(), coords[:, 1].copy(), coords[:, 2].copy()],
                 fields=fields,
                 mask=mask,
+            )
+    else:
+        coords_field = pa.field(dims, pa.float64(), nullable=False)
+        typ = pa.list_(coords_field, len(dims))
+        if mask is None:
+            # mask keyword only added in pyarrow 15.0.0
+            parr = pa.FixedSizeListArray.from_arrays(coords.ravel(), type=typ)
+        else:
+            parr = pa.FixedSizeListArray.from_arrays(
+                coords.ravel(), type=typ, mask=mask
             )
     return parr
 
