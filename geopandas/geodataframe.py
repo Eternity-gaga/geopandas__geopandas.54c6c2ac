@@ -2595,7 +2595,41 @@ chicago_w_groceries[chicago_w_groceries["community"] == "UPTOWN"]
         >>> nws_groceries.shape
         (7, 8)
         """
-        return geopandas.clip(self, mask=mask, keep_geom_type=keep_geom_type, sort=sort)
+        if isinstance(mask, (list, tuple, np.ndarray)) and len(mask) == 4:
+            # Use faster rectangle clipping for bbox
+            minx, miny, maxx, maxy = mask
+            clipped = self.copy()
+            clipped.geometry = self.geometry.clip_by_rect(minx, miny, maxx, maxy)
+        else:
+            # Get single geometry from mask (dissolving if multiple polygons)
+            if hasattr(mask, "geometry"):
+                mask_geom = mask.geometry.unary_union
+            else:
+                mask_geom = mask
+        
+            # Clip each geometry in the GeoDataFrame
+            clipped = self.copy()
+            clipped.geometry = self.geometry.intersection(mask_geom)
+    
+        # Filter out empty geometries
+        clipped = clipped[~clipped.geometry.is_empty]
+    
+        if keep_geom_type:
+            # Keep only geometries of original type
+            orig_type = type(self.geometry.iloc[0]) if len(self) > 0 else None
+            if orig_type is not None:
+                clipped = clipped[
+                    clipped.geometry.apply(lambda g: isinstance(g, orig_type))
+                ]
+    
+        if sort:
+            # Preserve original order if requested
+            clipped = clipped.reindex(
+                self.index.intersection(clipped.index), 
+                fill_value=np.nan
+            ).dropna()
+    
+        return clipped
 
     def overlay(self, right, how="intersection", keep_geom_type=None, make_valid=True):
         """Perform spatial overlay between GeoDataFrames.
