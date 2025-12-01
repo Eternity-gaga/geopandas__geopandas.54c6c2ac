@@ -623,12 +623,6 @@ def _validate_and_decode_metadata(metadata):
             Use pandas.read_parquet/read_feather() instead."""
         )
 
-    # check for malformed metadata
-    try:
-        decoded_geo_metadata = _decode_metadata(metadata.get(b"geo", b""))
-    except (TypeError, json.decoder.JSONDecodeError):
-        raise ValueError("Missing or malformed geo metadata in Parquet/Feather file")
-
     _validate_geo_metadata(decoded_geo_metadata)
     return decoded_geo_metadata
 
