@@ -1259,23 +1259,6 @@ class GeometryArray(ExtensionArray):
 
         if not mask.any():
             return new_values
-
-        if limit is not None and limit < len(self):
-            modify = mask.cumsum() > limit
-            if modify.any():
-                mask[modify] = False
-
-        if isna(value):
-            value = [None]
-        elif _is_scalar_geometry(value):
-            value = [value]
-        elif isinstance(value, GeometryArray):
-            value = value[mask]
-        else:
-            raise TypeError(
-                "'value' parameter must be None, a scalar geometry, or a GeoSeries, "
-                f"but you passed a {type(value).__name__!r}"
-            )
         value_arr = np.asarray(value, dtype=object)
 
         new_values._data[mask] = value_arr
