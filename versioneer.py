@@ -2112,35 +2112,18 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
 
     class cmd_egg_info(_egg_info):
         def find_sources(self) -> None:
-            # egg_info.find_sources builds the manifest list and writes it
-            # in one shot
+            """Find all source files that should be included in the distribution."""
+            # First call parent implementation to get standard source files
             super().find_sources()
-
-            # Modify the filelist and normalize it
+    
+            # Add versioneer files if needed
             root = get_root()
             cfg = get_config_from_root(root)
-            self.filelist.append("versioneer.py")
             if cfg.versionfile_source:
-                # There are rare cases where versionfile_source might not be
-                # included by default, so we must be explicit
-                self.filelist.append(cfg.versionfile_source)
-            self.filelist.sort()
-            self.filelist.remove_duplicates()
-
-            # The write method is hidden in the manifest_maker instance that
-            # generated the filelist and was thrown away
-            # We will instead replicate their final normalization (to unicode,
-            # and POSIX-style paths)
-            from setuptools import unicode_utils
-
-            normalized = [
-                unicode_utils.filesys_decode(f).replace(os.sep, "/")
-                for f in self.filelist.files
-            ]
-
-            manifest_filename = os.path.join(self.egg_info, "SOURCES.txt")
-            with open(manifest_filename, "w") as fobj:
-                fobj.write("\n".join(normalized))
+                versionfile = os.path.join(root, cfg.versionfile_source)
+                if os.path.exists(versionfile):
+                    if versionfile not in self.filelist.files:
+                        self.filelist.files.append(versionfile)
 
     cmds["egg_info"] = cmd_egg_info
 
