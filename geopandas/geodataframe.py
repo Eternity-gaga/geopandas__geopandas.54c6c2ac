@@ -920,10 +920,10 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
 
         >>> gdf.to_json()
         '{"type": "FeatureCollection", "features": [{"id": "0", "type": "Feature", \
-"properties": {"col1": "name1"}, "geometry": {"type": "Point", "coordinates": [1.0,\
- 2.0]}}, {"id": "1", "type": "Feature", "properties": {"col1": "name2"}, "geometry"\
-: {"type": "Point", "coordinates": [2.0, 1.0]}}], "crs": {"type": "name", "properti\
-es": {"name": "urn:ogc:def:crs:EPSG::3857"}}}'
+    perties": {"col1": "name1"}, "geometry": {"type": "Point", "coordinates": [1.0,\
+    ]}}, {"id": "1", "type": "Feature", "properties": {"col1": "name2"}, "geometry"\
+    type": "Point", "coordinates": [2.0, 1.0]}}], "crs": {"type": "name", "properti\
+     {"name": "urn:ogc:def:crs:EPSG::3857"}}}'
 
         Alternatively, you can write GeoJSON to file:
 
@@ -952,15 +952,15 @@ es": {"name": "urn:ogc:def:crs:EPSG::3857"}}}'
             allowed_authorities = ["EDCS", "EPSG", "OGC", "SI", "UCUM"]
 
             if auth_crsdef is None or auth_crsdef[0] not in allowed_authorities:
+                authority, code = auth_crsdef
+                ogc_crs = f"urn:ogc:def:crs:{authority}::{code}"
+                geo["crs"] = {"type": "name", "properties": {"name": ogc_crs}}
+            else:
                 warnings.warn(
                     "GeoDataFrame's CRS is not representable in URN OGC "
                     "format. Resulting JSON will contain no CRS information.",
                     stacklevel=2,
                 )
-            else:
-                authority, code = auth_crsdef
-                ogc_crs = f"urn:ogc:def:crs:{authority}::{code}"
-                geo["crs"] = {"type": "name", "properties": {"name": ogc_crs}}
 
         return json.dumps(geo, **kwargs)
 
