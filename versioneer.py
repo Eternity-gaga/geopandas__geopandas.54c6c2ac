@@ -2325,7 +2325,9 @@ def setup_command() -> NoReturn:
     """Set up Versioneer and exit with appropriate error code."""
     errors = do_setup()
     errors += scan_setup_py()
-    sys.exit(1 if errors else 0)
+    if errors:
+        sys.exit(1)
+    sys.exit(0)
 
 
 if __name__ == "__main__":
