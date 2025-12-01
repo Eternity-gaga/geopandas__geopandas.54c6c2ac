@@ -17,13 +17,11 @@ class Options(object):
     """Provide attribute-style access to configuration dict."""
 
     def __init__(self, options):
-        super().__setattr__("_options", options)
-        # populate with default values
-        config = {}
-        for key, option in options.items():
-            config[key] = option.default_value
-
-        super().__setattr__("_config", config)
+        """TODO: Implement this function"""
+        object.__setattr__(self, '_options', options)
+        object.__setattr__(self, '_config', {
+            key: option.default_value for key, option in options.items()
+        })
 
     def __setattr__(self, key, value):
         # you can't set new keys
