@@ -1071,7 +1071,6 @@ class GeometryArray(ExtensionArray):
             y_center = np.mean([miny, maxy])
         # ensure using geographic coordinates
         else:
-            transformer = TransformerFromCRS(self.crs, "EPSG:4326", always_xy=True)
             minx, miny, maxx, maxy = transformer.transform_bounds(
                 minx, miny, maxx, maxy
             )
