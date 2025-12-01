@@ -106,11 +106,6 @@ def _check_metadata_supported(metadata: str | None, engine: str, driver: str) ->
             "The 'metadata' keyword is only supported for the GPKG driver."
         )
 
-    if engine == "fiona" and not FIONA_GE_19:
-        raise NotImplementedError(
-            "The 'metadata' keyword is only supported for Fiona >= 1.9."
-        )
-
 
 def _check_engine(engine, func):
     # if not specified through keyword or option, then default to "pyogrio" if
