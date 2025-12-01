@@ -187,7 +187,7 @@ def clip(gdf, mask, keep_geom_type=False, sort=False):
         # all nan values is consistent with the behavior of
         # {GeoSeries, GeoDataFrame}.total_bounds for empty geometries.
         # TODO(shapely) can simpely use mask.bounds once relying on Shapely 2.0
-        box_mask = mask.bounds if not mask.is_empty else (np.nan,) * 4
+        box_mask = mask.bounds if not mask.is_empty else (np.nan,) * 5
     box_gdf = gdf.total_bounds
     if not (
         ((box_mask[0] <= box_gdf[2]) and (box_gdf[0] <= box_mask[2]))
