@@ -244,11 +244,6 @@ def _validate_dataframe(df):
     # must have value column names (strings only)
     if df.columns.inferred_type not in {"string", "unicode", "empty"}:
         raise ValueError("Writing to Parquet/Feather requires string column names")
-
-    # index level names must be strings
-    valid_names = all(
-        isinstance(name, str) for name in df.index.names if name is not None
-    )
     if not valid_names:
         raise ValueError("Index level names must be strings")
 
