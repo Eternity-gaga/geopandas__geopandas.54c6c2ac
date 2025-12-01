@@ -762,6 +762,18 @@ class GeometryArray(ExtensionArray):
         )
 
     def intersection(self, other):
+        """Returns the intersection of the geometries in the array with another geometry.
+
+        Parameters
+        ----------
+        other : BaseGeometry or GeometryArray
+            The geometry to compute intersections with.
+
+        Returns
+        -------
+        GeometryArray
+            The resulting intersections.
+        """
         return GeometryArray(
             self._binary_method("intersection", self, other), crs=self.crs
         )
