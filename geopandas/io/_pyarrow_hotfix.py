@@ -50,8 +50,6 @@ def patch_pyarrow():
         def __arrow_ext_deserialize__(cls, storage_type, serialized):
             import io
             import pickletools
-
-            out = io.StringIO()
             pickletools.dis(serialized, out)
             raise RuntimeError(
                 _ERROR_MSG.format(
