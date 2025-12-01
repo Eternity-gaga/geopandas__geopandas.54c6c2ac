@@ -697,9 +697,6 @@ def _to_file_fiona(df, filename, driver, schema, crs, mode, metadata, **kwargs):
             " installed or does not import correctly."
         )
 
-    if schema is None:
-        schema = infer_schema(df)
-
     if crs:
         from pyproj import CRS
 
