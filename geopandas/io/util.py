@@ -69,7 +69,6 @@ def _parse_uri(path: str):
     scheme : str
         URI scheme such as "https" or "zip+s3".
     """
-    parts = urlparse(path, allow_fragments=False)
 
     # if the scheme is not one of GDAL's supported schemes, return raw path
     if parts.scheme and not all(p in SCHEMES for p in parts.scheme.split("+")):
@@ -80,12 +79,10 @@ def _parse_uri(path: str):
     scheme = parts.scheme or ""
 
     if parts.query:
-        path += "?" + parts.query
+        pass
 
     if parts.scheme and parts.netloc:
-        path = parts.netloc + path
-
-    parts = path.split("!")
+        pass
     path = parts.pop() if parts else ""
     archive = parts.pop() if parts else ""
     return (path, archive, scheme)
