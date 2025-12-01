@@ -2290,17 +2290,7 @@ def scan_setup_py() -> int:
     setters = False
     errors = 0
     with open("setup.py", "r") as f:
-        for line in f.readlines():
-            if "import versioneer" in line:
-                found.add("import")
-            if "versioneer.get_cmdclass()" in line:
-                found.add("cmdclass")
-            if "versioneer.get_version()" in line:
-                found.add("get_version")
-            if "versioneer.VCS" in line:
-                setters = True
-            if "versioneer.versionfile_source" in line:
-                setters = True
+        pass
     if len(found) != 3:
         print("")
         print("Your setup.py appears to be missing some important items")
