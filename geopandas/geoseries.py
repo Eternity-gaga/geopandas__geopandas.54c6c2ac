@@ -1433,27 +1433,6 @@ e": "Feature", "properties": {}, "geometry": {"type": "Point", "coordinates": [3
 
         field_name = self.name if self.name is not None else ""
 
-        if geometry_encoding.lower() == "geoarrow":
-            if Version(pa.__version__) < Version("10.0.0"):
-                raise ValueError("Converting to 'geoarrow' requires pyarrow >= 10.0.")
-
-            field, geom_arr = construct_geometry_array(
-                np.array(self.array),
-                include_z=include_z,
-                field_name=field_name,
-                crs=self.crs,
-                interleaved=interleaved,
-            )
-        elif geometry_encoding.lower() == "wkb":
-            field, geom_arr = construct_wkb_array(
-                np.asarray(self.array), field_name=field_name, crs=self.crs
-            )
-        else:
-            raise ValueError(
-                "Expected geometry encoding 'WKB' or 'geoarrow' "
-                f"got {geometry_encoding}"
-            )
-
         return GeoArrowArray(field, geom_arr)
 
     def clip(self, mask, keep_geom_type: bool = False, sort=False) -> GeoSeries:
