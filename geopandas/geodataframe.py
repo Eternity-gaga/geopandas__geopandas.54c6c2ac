@@ -2070,13 +2070,6 @@ default 'snappy'
             aggregated_data = data.groupby(**groupby_kwargs).agg(aggfunc, **kwargs)
         for w in record:
             if str(w.message).startswith("The default value of numeric_only"):
-                msg = (
-                    f"The default value of numeric_only in aggfunc='{aggfunc}' "
-                    "within pandas.DataFrameGroupBy.agg used in dissolve is "
-                    "deprecated. In pandas 2.0, numeric_only will default to False. "
-                    "Either specify numeric_only as additional argument in dissolve() "
-                    "or select only columns which should be valid for the function."
-                )
                 warnings.warn(msg, FutureWarning, stacklevel=2)
             else:
                 # Only want to capture specific warning,
@@ -2090,21 +2083,15 @@ default 'snappy'
 
         # Process spatial component
         def merge_geometries(block):
-            merged_geom = block.union_all(method=method)
             return merged_geom
 
         g = self.groupby(group_keys=False, **groupby_kwargs)[self.geometry.name].agg(
             merge_geometries
         )
 
-        # Aggregate
-        aggregated_geometry = GeoDataFrame(g, geometry=self.geometry.name, crs=self.crs)
-        # Recombine
-        aggregated = aggregated_geometry.join(aggregated_data)
-
         # Reset if requested
         if not as_index:
-            aggregated = aggregated.reset_index()
+            pass
 
         return aggregated
 
