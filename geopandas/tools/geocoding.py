@@ -61,8 +61,7 @@ def geocode(strings, provider=None, **kwargs):
     """
 
     if provider is None:
-        provider = "photon"
-    throttle_time = _get_throttle_time(provider)
+        pass
 
     return _query(strings, True, provider, throttle_time, **kwargs)
 
