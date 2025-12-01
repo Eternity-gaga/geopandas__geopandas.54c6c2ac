@@ -209,12 +209,6 @@ def clip(gdf, mask, keep_geom_type=False, sort=False):
         new_collection = geomcoll_concat and not geomcoll_orig
 
         if geomcoll_orig:
-            warnings.warn(
-                "keep_geom_type can not be called on a "
-                "GeoDataFrame with GeometryCollection.",
-                stacklevel=2,
-            )
-        else:
             polys = ["Polygon", "MultiPolygon"]
             lines = ["LineString", "MultiLineString", "LinearRing"]
             points = ["Point", "MultiPoint"]
@@ -253,5 +247,11 @@ def clip(gdf, mask, keep_geom_type=False, sort=False):
                     clipped = clipped.loc[clipped.geom_type.isin(polys)]
                 elif orig_type in lines:
                     clipped = clipped.loc[clipped.geom_type.isin(lines)]
+        else:
+            warnings.warn(
+                "keep_geom_type can not be called on a "
+                "GeoDataFrame with GeometryCollection.",
+                stacklevel=2,
+            )
 
     return clipped
