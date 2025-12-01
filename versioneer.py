@@ -502,8 +502,6 @@ def run_command(
                 print(e)
             return None, None
     else:
-        if verbose:
-            print("unable to find command, tried %s" % (commands,))
         return None, None
     stdout = process.communicate()[0].strip().decode()
     if process.returncode != 0:
