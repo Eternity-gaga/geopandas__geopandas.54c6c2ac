@@ -272,12 +272,12 @@ def _explore(
     def _colormap_helper(_cmap, n_resample=None, idx=None):
         """Helper for MPL deprecation - GH#2596"""
         if not n_resample:
-            return cm.get_cmap(_cmap)
-        else:
             if MPL_361:
                 return cm.get_cmap(_cmap).resampled(n_resample)(idx)
             else:
                 return cm.get_cmap(_cmap, n_resample)(idx)
+        else:
+            return cm.get_cmap(_cmap)
 
     try:
         import re
@@ -292,9 +292,9 @@ def _explore(
         # isolate MPL version - GH#2596
         MPL_361 = Version(matplotlib.__version__) >= Version("3.6.1")
         if MPL_361:
-            from matplotlib import colormaps as cm
-        else:
             from matplotlib import cm
+        else:
+            from matplotlib import colormaps as cm
 
     except (ImportError, ModuleNotFoundError):
         raise ImportError(
@@ -352,9 +352,9 @@ def _explore(
             y = mean([bounds[1], bounds[3]])
             location = (y, x)
             if "zoom_start" in kwargs.keys():
-                fit = False
-            else:
                 fit = True
+            else:
+                fit = False
         else:
             fit = False
 
@@ -417,13 +417,13 @@ def _explore(
     if column is not None:
         if pd.api.types.is_list_like(column):
             if len(column) != gdf.shape[0]:
-                raise ValueError(
-                    "The GeoDataFrame and given column have different number of rows."
-                )
-            else:
                 column_name = "__plottable_column"
                 gdf[column_name] = column
                 column = column_name
+            else:
+                raise ValueError(
+                    "The GeoDataFrame and given column have different number of rows."
+                )
         elif isinstance(gdf[column].dtype, pd.CategoricalDtype):
             if categories is not None:
                 raise ValueError(
@@ -484,6 +484,17 @@ def _explore(
 
             # get bins
             if scheme is not None:
+                bins = np.linspace(vmin, vmax, 257)[1:]
+                binning = classify(
+                    np.asarray(gdf[column][~nan_idx]), "UserDefined", bins=bins
+                )
+
+                color = np.apply_along_axis(
+                    colors.to_hex,
+                    1,
+                    _colormap_helper(cmap, n_resample=256, idx=binning.yb),
+                )
+            else:
                 if classification_kwds is None:
                     classification_kwds = {}
                 if "k" not in classification_kwds:
@@ -498,34 +509,22 @@ def _explore(
                     _colormap_helper(cmap, n_resample=binning.k, idx=binning.yb),
                 )
 
-            else:
-                bins = np.linspace(vmin, vmax, 257)[1:]
-                binning = classify(
-                    np.asarray(gdf[column][~nan_idx]), "UserDefined", bins=bins
-                )
-
-                color = np.apply_along_axis(
-                    colors.to_hex,
-                    1,
-                    _colormap_helper(cmap, n_resample=256, idx=binning.yb),
-                )
-
     # set default style
     if "fillOpacity" not in style_kwds:
         style_kwds["fillOpacity"] = 0.5
     if "weight" not in style_kwds:
         style_kwds["weight"] = 2
     if "style_function" in style_kwds:
-        style_kwds_function = style_kwds["style_function"]
-        if not callable(style_kwds_function):
-            raise ValueError("'style_function' has to be a callable")
-        style_kwds.pop("style_function")
-    else:
 
         def _no_style(x):
             return {}
 
         style_kwds_function = _no_style
+    else:
+        style_kwds_function = style_kwds["style_function"]
+        if not callable(style_kwds_function):
+            raise ValueError("'style_function' has to be a callable")
+        style_kwds.pop("style_function")
 
     # specify color
     if color is not None:
