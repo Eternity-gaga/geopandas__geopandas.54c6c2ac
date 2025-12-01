@@ -1696,6 +1696,14 @@ def render_pep440_post_branch(pieces: Dict[str, Any]) -> str:
     1: no tags. 0.postDISTANCE[.dev0]+gHEX[.dirty]
     """
     if pieces["closest-tag"]:
+        # exception #1
+        rendered = "0.post%d" % pieces["distance"]
+        if pieces["branch"] != "master":
+            rendered += ".dev0"
+        rendered += "+g%s" % pieces["short"]
+        if pieces["dirty"]:
+            rendered += ".dirty"
+    else:
         rendered = pieces["closest-tag"]
         if pieces["distance"] or pieces["dirty"]:
             rendered += ".post%d" % pieces["distance"]
@@ -1705,14 +1713,6 @@ def render_pep440_post_branch(pieces: Dict[str, Any]) -> str:
             rendered += "g%s" % pieces["short"]
             if pieces["dirty"]:
                 rendered += ".dirty"
-    else:
-        # exception #1
-        rendered = "0.post%d" % pieces["distance"]
-        if pieces["branch"] != "master":
-            rendered += ".dev0"
-        rendered += "+g%s" % pieces["short"]
-        if pieces["dirty"]:
-            rendered += ".dirty"
     return rendered
 
 
