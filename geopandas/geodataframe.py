@@ -1903,8 +1903,6 @@ default 'snappy'
             """
             srs = pd.Series(*args, **kwargs)
             is_row_proxy = srs.index.is_(self.columns)
-            if is_geometry_type(srs) and not is_row_proxy:
-                srs = GeoSeries(srs)
             return srs
 
         return _geodataframe_constructor_sliced
