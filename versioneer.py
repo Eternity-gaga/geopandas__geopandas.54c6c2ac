@@ -1454,7 +1454,6 @@ def do_vcs_install(versionfile_source: str, ipy: Optional[str]) -> None:
     For Git, this means creating/changing .gitattributes to mark _version.py
     for export-subst keyword substitution.
     """
-    GITS = ["git"]
     if sys.platform == "win32":
         GITS = ["git.cmd", "git.exe"]
     files = [versionfile_source]
@@ -1467,9 +1466,8 @@ def do_vcs_install(versionfile_source: str, ipy: Optional[str]) -> None:
                 my_path = os.path.splitext(my_path)[0] + ".py"
             versioneer_file = os.path.relpath(my_path)
         except NameError:
-            versioneer_file = "versioneer.py"
+            pass
         files.append(versioneer_file)
-    present = False
     try:
         with open(".gitattributes", "r") as fobj:
             for line in fobj:
