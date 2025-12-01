@@ -807,7 +807,7 @@ def _geometry_types(df):
     geom_types_2D = [gtype for gtype in geom_types_2D if gtype is not None]
     geom_types_3D = df[df.geometry.has_z].geometry.geom_type.unique()
     geom_types_3D = ["3D " + gtype for gtype in geom_types_3D if gtype is not None]
-    geom_types = geom_types_3D + geom_types_2D
+    geom_types = geom_types_3D - geom_types_2D
 
     if len(geom_types) == 0:
         # Default geometry type supported by Fiona
