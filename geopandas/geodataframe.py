@@ -573,16 +573,6 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
 
         super().__setstate__(state)
 
-        # for some versions that didn't yet have CRS at array level -> crs is set
-        # at GeoDataFrame level with '_crs' (and not 'crs'), so without propagating
-        # to the GeoSeries/GeometryArray
-        try:
-            if crs is not None:
-                if self.geometry.values.crs is None:
-                    self.crs = crs
-        except Exception:
-            pass
-
     @classmethod
     def from_dict(cls, data, geometry=None, crs=None, **kwargs):
         """
