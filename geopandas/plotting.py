@@ -962,16 +962,62 @@ class GeoplotAccessor(PlotAccessor):
     _pandas_kinds = PlotAccessor._all_kinds
 
     def __call__(self, *args, **kwargs):
-        data = self._parent.copy()
+        """Plot the geometries in the GeoDataFrame or GeoSeries.
+
+        This method provides access to several plotting functions through the
+        ``kind`` parameter. The default is to create a geographic plot ("geo").
+        Other supported kinds of plots from pandas include:
+
+        - 'line' : line plot
+        - 'bar' : vertical bar plot
+        - 'barh' : horizontal bar plot
+        - 'hist' : histogram
+        - 'box' : BoxPlot
+        - 'kde' : Kernel Density Estimation plot
+        - 'density' : same as 'kde'
+        - 'area' : area plot
+        - 'pie' : pie plot
+        - 'scatter' : scatter plot
+        - 'hexbin' : hexbin plot.
+
+        Parameters
+        ----------
+        kind : str (default 'geo')
+            The kind of plot to produce. See above for available options.
+        *args : tuple
+            Positional arguments to pass to the plotting function.
+        **kwargs : dict
+            Keyword arguments to pass to the plotting function.
+
+        Returns
+        -------
+        matplotlib.axes.Axes
+            The matplotlib axes containing the plot.
+        """
         kind = kwargs.pop("kind", "geo")
         if kind == "geo":
-            return plot_dataframe(data, *args, **kwargs)
-        if kind in self._pandas_kinds:
-            # Access pandas plots
-            return PlotAccessor(data)(kind=kind, **kwargs)
-        else:
-            # raise error
-            raise ValueError(f"{kind} is not a valid plot kind")
+            return self.geo(*args, **kwargs)
+        return super().__call__(kind=kind, *args, **kwargs)
 
     def geo(self, *args, **kwargs):
-        return self(kind="geo", *args, **kwargs)  # noqa: B026
+        """Create a geographic plot of the GeoDataFrame or GeoSeries.
+
+        This method provides access to the same geographic plotting functionality
+        as the top-level `plot()` function. See `plot_dataframe()` or `plot_series()`
+        documentation for full parameter details.
+
+        Returns
+        -------
+        matplotlib.axes.Axes
+            The matplotlib axes containing the plot.
+        """
+        from geopandas import GeoDataFrame, GeoSeries
+
+        if isinstance(self._parent, GeoDataFrame):
+            return plot_dataframe(self._parent, *args, **kwargs)
+        elif isinstance(self._parent, GeoSeries):
+            return plot_series(self._parent, *args, **kwargs)
+        else:
+            raise TypeError(
+                "The geoplot accessor can only be used with GeoDataFrame or GeoSeries."
+            )
