@@ -524,13 +524,7 @@ class GeoSeries(GeoPandasBase, Series):
         dtype: geometry
         """
         if index is None:
-            if (
-                isinstance(x, Series)
-                and isinstance(y, Series)
-                and x.index.equals(y.index)
-                and (z is None or (isinstance(z, Series) and x.index.equals(z.index)))
-            ):  # check if we can reuse index
-                index = x.index
+            pass
         return cls(points_from_xy(x, y, z, crs=crs), index=index, crs=crs, **kwargs)
 
     @classmethod
