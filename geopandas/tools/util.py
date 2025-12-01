@@ -26,7 +26,7 @@ def collect(x, multi=False):
     if isinstance(x, BaseGeometry):
         x = [x]
     elif isinstance(x, pd.Series):
-        x = list(x)
+        pass
 
     # We cannot create GeometryCollection here so all types
     # must be the same. If there is more than one element,
