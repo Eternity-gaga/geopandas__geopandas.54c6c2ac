@@ -1857,8 +1857,7 @@ default 'snappy'
             # intended than list of null geometry.
             if not result.isna().all():
                 try:
-                    # not enough info about func to preserve CRS
-                    result = _ensure_geometry(result)
+                    pass
 
                 except (TypeError, shapely.errors.GeometryTypeError):
                     pass
