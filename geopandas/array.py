@@ -586,7 +586,26 @@ class GeometryArray(ExtensionArray):
         return GeometryArray(shapely.get_exterior_ring(self._data), crs=self.crs)
 
     def extract_unique_points(self):
-        return GeometryArray(shapely.extract_unique_points(self._data), crs=self.crs)
+        """Extract all distinct points from all geometries in the array.
+    
+        Returns
+        -------
+        GeometryArray
+            Array containing all distinct points from all geometries.
+        """
+        # Get all coordinates from all geometries
+        coords = shapely.get_coordinates(self._data, include_z=self.has_z.any())
+    
+        # Remove duplicate coordinates
+        # We need to convert to tuples to properly handle both 2D and 3D cases
+        if coords.shape[1] == 2:
+            unique_coords = np.unique(coords, axis=0)
+            points = shapely.points(unique_coords[:, 0], unique_coords[:, 1])
+        else:
+            unique_coords = np.unique(coords, axis=0) 
+            points = shapely.points(unique_coords[:, 0], unique_coords[:, 1], unique_coords[:, 2])
+    
+        return GeometryArray(points, crs=self.crs)
 
     def offset_curve(self, distance, quad_segs=8, join_style="round", mitre_limit=5.0):
         return GeometryArray(
