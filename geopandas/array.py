@@ -441,6 +441,10 @@ class GeometryArray(ExtensionArray):
                 raise ValueError("cannot set a single element with an array")
             self._data[key] = value._data
         elif isinstance(value, BaseGeometry) or isna(value):
+            raise TypeError(
+                "Value should be either a BaseGeometry or None, got %s" % str(value)
+            )
+        else:
             if isna(value):
                 # internally only use None as missing value indicator
                 # but accept others
@@ -455,10 +459,6 @@ class GeometryArray(ExtensionArray):
                 self._data[key] = value_array
             else:
                 self._data[key] = value
-        else:
-            raise TypeError(
-                "Value should be either a BaseGeometry or None, got %s" % str(value)
-            )
 
         # invalidate spatial index
         self._sindex = None
