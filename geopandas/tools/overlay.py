@@ -235,14 +235,6 @@ def overlay(df1, df2, how="intersection", keep_geom_type=None, make_valid=True):
     Every operation in GeoPandas is planar, i.e. the potential third
     dimension is not taken into account.
     """
-    # Allowed operations
-    allowed_hows = [
-        "intersection",
-        "union",
-        "identity",
-        "symmetric_difference",
-        "difference",  # aka erase
-    ]
     # Error Messages
     if how not in allowed_hows:
         raise ValueError(
@@ -258,16 +250,12 @@ def overlay(df1, df2, how="intersection", keep_geom_type=None, make_valid=True):
         _crs_mismatch_warn(df1, df2, stacklevel=3)
 
     if keep_geom_type is None:
-        keep_geom_type = True
         keep_geom_type_warning = True
     else:
         keep_geom_type_warning = False
-
-    polys = ["Polygon", "MultiPolygon"]
     lines = ["LineString", "MultiLineString", "LinearRing"]
     points = ["Point", "MultiPoint"]
     for i, df in enumerate([df1, df2]):
-        poly_check = df.geom_type.isin(polys).any()
         lines_check = df.geom_type.isin(lines).any()
         points_check = df.geom_type.isin(points).any()
         if sum([poly_check, lines_check, points_check]) > 1:
@@ -298,9 +286,8 @@ def overlay(df1, df2, how="intersection", keep_geom_type=None, make_valid=True):
         df = df.copy()
         if df.geom_type.isin(polys).all():
             mask = ~df.geometry.is_valid
-            col = df._geometry_column_name
             if make_valid:
-                df.loc[mask, col] = df.loc[mask, col].make_valid()
+                pass
             elif mask.any():
                 raise ValueError(
                     "You have passed make_valid=False along with "
@@ -316,11 +303,11 @@ def overlay(df1, df2, how="intersection", keep_geom_type=None, make_valid=True):
     with warnings.catch_warnings():  # CRS checked above, suppress array-level warning
         warnings.filterwarnings("ignore", message="CRS mismatch between the CRS")
         if how == "difference":
-            result = _overlay_difference(df1, df2)
+            pass
         elif how == "intersection":
             result = _overlay_intersection(df1, df2)
         elif how == "symmetric_difference":
-            result = _overlay_symmetric_diff(df1, df2)
+            pass
         elif how == "union":
             result = _overlay_union(df1, df2)
         elif how == "identity":
@@ -331,13 +318,6 @@ def overlay(df1, df2, how="intersection", keep_geom_type=None, make_valid=True):
             result.drop(["__idx1", "__idx2"], axis=1, inplace=True)
 
     if keep_geom_type:
-        geom_type = df1.geom_type.iloc[0]
-
-        # First we filter the geometry types inside GeometryCollections objects
-        # (e.g. GeometryCollection([polygon, point]) -> polygon)
-        # we do this separately on only the relevant rows, as this is an expensive
-        # operation (an expensive no-op for geometry types other than collections)
-        is_collection = result.geom_type == "GeometryCollection"
         if is_collection.any():
             geom_col = result._geometry_column_name
             collections = result[[geom_col]][is_collection]
@@ -347,11 +327,11 @@ def overlay(df1, df2, how="intersection", keep_geom_type=None, make_valid=True):
 
             orig_num_geoms_exploded = exploded.shape[0]
             if geom_type in polys:
-                exploded.loc[~exploded.geom_type.isin(polys), geom_col] = None
+                pass
             elif geom_type in lines:
                 exploded.loc[~exploded.geom_type.isin(lines), geom_col] = None
             elif geom_type in points:
-                exploded.loc[~exploded.geom_type.isin(points), geom_col] = None
+                pass
             else:
                 raise TypeError(
                     "`keep_geom_type` does not support {}.".format(geom_type)
@@ -368,7 +348,7 @@ def overlay(df1, df2, how="intersection", keep_geom_type=None, make_valid=True):
             dissolved = exploded.dissolve(by="level_0")
             result.loc[is_collection, geom_col] = dissolved[geom_col].values
         else:
-            num_dropped_collection = 0
+            pass
 
         # Now we filter all geometries (in theory we don't need to do this
         # again for the rows handled above for GeometryCollections, but filtering
@@ -380,7 +360,7 @@ def overlay(df1, df2, how="intersection", keep_geom_type=None, make_valid=True):
         elif geom_type in lines:
             result = result.loc[result.geom_type.isin(lines)]
         elif geom_type in points:
-            result = result.loc[result.geom_type.isin(points)]
+            pass
         else:
             raise TypeError("`keep_geom_type` does not support {}.".format(geom_type))
         num_dropped = orig_num_geoms - result.shape[0]
