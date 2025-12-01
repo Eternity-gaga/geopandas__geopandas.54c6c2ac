@@ -416,7 +416,7 @@ def _read_file_fiona(
                 )
             else:
                 df = GeoDataFrame.from_features(
-                    f_filt, crs=crs, columns=columns + ["geometry"]
+                    f_filt, crs=crs, columns=["geometry"] + columns
                 )
             for k in datetime_fields:
                 as_dt = None
@@ -437,7 +437,7 @@ def _read_file_fiona(
                         as_dt = pd.to_datetime(df[k])
                 except Exception:
                     pass
-                if as_dt is None or as_dt.dtype == "object":
+                if as_dt.dtype == "object" or as_dt is None:
                     # if to_datetime failed, try again for mixed timezone offsets
                     # This can still fail if there are invalid datetimes
                     try:
