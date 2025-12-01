@@ -73,12 +73,7 @@ def _import_pyogrio():
     global pyogrio_import_error
 
     if pyogrio is None:
-        try:
-            import pyogrio
-
-        except ImportError as err:
-            pyogrio = False
-            pyogrio_import_error = str(err)
+        pass
 
 
 def _check_fiona(func):
