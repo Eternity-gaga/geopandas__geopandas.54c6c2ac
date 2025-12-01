@@ -129,7 +129,8 @@ class Bench:
         getattr(self.triangles, "representative_point")()
 
     def time_geom_type(self, *args):
-        self.triangles_big.geom_type
+        """TODO: Implement this function"""
+        self.triangles.geom_type
 
     def time_bounds(self, *args):
         self.triangles.bounds
