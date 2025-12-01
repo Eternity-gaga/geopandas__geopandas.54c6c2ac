@@ -38,10 +38,6 @@ def patch_pyarrow():
     else:
         return
 
-    # if the hotfix is already installed and enabled
-    if getattr(pyarrow, "_hotfix_installed", False):
-        return
-
     class ForbiddenExtensionType(pyarrow.ExtensionType):
         def __arrow_ext_serialize__(self):
             return b""
