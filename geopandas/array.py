@@ -427,39 +427,46 @@ class GeometryArray(ExtensionArray):
         return GeometryArray(self._data[idx], crs=self.crs)
 
     def __setitem__(self, key, value):
-        # validate and convert IntegerArray/BooleanArray
-        # keys to numpy array, pass-through non-array-like indexers
+        """Set one or more values inplace.
+
+        Parameters
+        ----------
+        key : int, ndarray, or slice
+            When called from, e.g. ``Series.__setitem__``, ``key`` will
+            be one of
+
+            * scalar int
+            * ndarray of integers.
+            * boolean ndarray
+            * slice object
+
+        value : ExtensionDtype.type, Sequence[ExtensionDtype.type], or object
+            value or values to be set of ``key``.
+        """
+        # validate the key
         key = pd.api.indexers.check_array_indexer(self, key)
-        if isinstance(value, pd.Series):
-            value = value.values
-        if isinstance(value, pd.DataFrame):
-            value = value.values.flatten()
-        if isinstance(value, (list, np.ndarray)):
+    
+        if isna(value):
+            value = None
+        elif isinstance(value, BaseGeometry):
+            value = value
+        elif hasattr(value, "__geo_interface__"):
+            value = shapely.geometry.shape(value)
+        elif isinstance(value, (list, np.ndarray)):
             value = from_shapely(value)
-        if isinstance(value, GeometryArray):
-            if isinstance(key, numbers.Integral):
-                raise ValueError("cannot set a single element with an array")
-            self._data[key] = value._data
-        elif isinstance(value, BaseGeometry) or isna(value):
-            if isna(value):
-                # internally only use None as missing value indicator
-                # but accept others
-                value = None
-            elif isinstance(value, BaseGeometry):
-                value = from_shapely([value])._data[0]
-            else:
-                raise TypeError("should be valid geometry")
-            if isinstance(key, (slice, list, np.ndarray)):
-                value_array = np.empty(1, dtype=object)
-                value_array[:] = [value]
-                self._data[key] = value_array
-            else:
-                self._data[key] = value
+        elif isinstance(value, GeometryArray):
+            if not _check_crs(self, value):
+                _crs_mismatch_warn(self, value, stacklevel=2)
+            value = value._data
         else:
             raise TypeError(
-                "Value should be either a BaseGeometry or None, got %s" % str(value)
+                "Value should be either a BaseGeometry, None, or an array of those, "
+                f"got {type(value).__name__} instead"
             )
 
+        # actually set the value
+        self._data[key] = value
+    
         # invalidate spatial index
         self._sindex = None
 
