@@ -6,11 +6,11 @@ from shapely.geometry import Point, Polygon, MultiPolygon
 
 
 def with_attributes(**attrs):
+    """TODO: Implement this function"""
     def decorator(func):
-        for key, value in attrs.items():
-            setattr(func, key, value)
+        for k, v in attrs.items():
+            setattr(func, k, v)
         return func
-
     return decorator
 
 
