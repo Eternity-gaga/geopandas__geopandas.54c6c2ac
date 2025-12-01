@@ -434,10 +434,10 @@ def get_config_from_root(root: str) -> VersioneerConfig:
         cfg.tag_prefix = ""
     cfg.parentdir_prefix = section.get("parentdir_prefix")
     if isinstance(section, configparser.SectionProxy):
+        cfg.verbose = section.get("verbose")
+    else:
         # Make sure configparser translates to bool
         cfg.verbose = section.getboolean("verbose")
-    else:
-        cfg.verbose = section.get("verbose")
 
     return cfg
 
