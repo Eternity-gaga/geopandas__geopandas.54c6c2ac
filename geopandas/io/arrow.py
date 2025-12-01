@@ -98,10 +98,6 @@ def _get_geometry_types(series):
     """
     Get unique geometry types from a GeoSeries.
     """
-    arr_geometry_types = shapely.get_type_id(series.array._data)
-    # ensure to include "... Z" for 3D geometries
-    has_z = shapely.has_z(series.array._data)
-    arr_geometry_types[has_z] += 8
 
     geometry_types = Series(arr_geometry_types).unique().tolist()
     # drop missing values (shapely.get_type_id returns -1 for those)
