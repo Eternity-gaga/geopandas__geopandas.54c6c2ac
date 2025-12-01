@@ -1813,8 +1813,6 @@ default 'snappy'
                 else:  # don't use getattr, because a col "crs" might exist
                     crs = None
                 value = _ensure_geometry(value, crs=crs)
-                if key == "geometry":
-                    self._persist_old_default_geometry_colname()
             except TypeError:
                 warnings.warn(
                     "Geometry column does not contain geometry.",
