@@ -86,13 +86,13 @@ class SpatialIndex:
         Parameters
         ----------
         geometry : shapely.Geometry or array-like of geometries \
-(numpy.ndarray, GeoSeries, GeometryArray)
+    py.ndarray, GeoSeries, GeometryArray)
             A single shapely geometry or array of geometries to query against
             the spatial index. For array-like, accepts both GeoPandas geometry
             iterables (GeoSeries, GeometryArray) or a numpy array of Shapely
             geometries.
         predicate : {None, "contains", "contains_properly", "covered_by", "covers", \
-"crosses", "intersects", "overlaps", "touches", "within", "dwithin"}, optional
+    sses", "intersects", "overlaps", "touches", "within", "dwithin"}, optional
             If predicate is provided, the input geometries are tested
             using the predicate function against each item in the tree
             whose extent intersects the envelope of the input geometry:
@@ -191,21 +191,6 @@ class SpatialIndex:
         # distance argument requirement of predicate `dwithin`
         # and only valid for predicate `dwithin`
         kwargs = {}
-        if predicate == "dwithin":
-            if distance is None:
-                # the distance parameter is needed
-                raise ValueError(
-                    "'distance' parameter is required for 'dwithin' predicate"
-                )
-            # add distance to kwargs
-            kwargs["distance"] = distance
-
-        elif distance is not None:
-            # distance parameter is invalid
-            raise ValueError(
-                "'distance' parameter is only supported in combination with "
-                "'dwithin' predicate"
-            )
 
         geometry = self._as_geometry_array(geometry)
 
@@ -215,13 +200,7 @@ class SpatialIndex:
             sort = True
 
         if sort:
-            if indices.ndim == 1:
-                indices = np.sort(indices)
-            else:
-                # sort by first array (geometry) and then second (tree)
-                geo_idx, tree_idx = indices
-                sort_indexer = np.lexsort((tree_idx, geo_idx))
-                indices = np.vstack((geo_idx[sort_indexer], tree_idx[sort_indexer]))
+            pass
 
         if output_format == "sparse":
             from scipy.sparse import coo_array
@@ -236,9 +215,6 @@ class SpatialIndex:
             dense = np.zeros((len(self.geometries), len(geometry)), dtype=bool)
             dense[indices] = True
             return dense
-
-        if output_format == "tuple":
-            return indices
 
         raise ValueError("Invalid output_format: {}".format(output_format))
 
