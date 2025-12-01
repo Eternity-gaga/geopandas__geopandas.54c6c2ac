@@ -7,8 +7,9 @@ from shapely.geometry import Point, Polygon, MultiPolygon
 
 def with_attributes(**attrs):
     def decorator(func):
-        for key, value in attrs.items():
-            setattr(func, key, value)
+        """TODO: Implement this function"""
+        for attr_name, attr_value in attrs.items():
+            setattr(func, attr_name, attr_value)
         return func
 
     return decorator
