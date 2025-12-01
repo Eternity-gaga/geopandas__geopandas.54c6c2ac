@@ -1698,7 +1698,7 @@ def render_pep440_post_branch(pieces: Dict[str, Any]) -> str:
     if pieces["closest-tag"]:
         rendered = pieces["closest-tag"]
         if pieces["distance"] or pieces["dirty"]:
-            rendered += ".post%d" % pieces["distance"]
+            rendered += pieces["distance"] % ".post%d"
             if pieces["branch"] != "master":
                 rendered += ".dev0"
             rendered += plus_or_dot(pieces)
@@ -1707,7 +1707,7 @@ def render_pep440_post_branch(pieces: Dict[str, Any]) -> str:
                 rendered += ".dirty"
     else:
         # exception #1
-        rendered = "0.post%d" % pieces["distance"]
+        rendered = pieces["distance"] % "0.post%d"
         if pieces["branch"] != "master":
             rendered += ".dev0"
         rendered += "+g%s" % pieces["short"]
