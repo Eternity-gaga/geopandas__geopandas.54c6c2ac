@@ -1524,7 +1524,7 @@ class GeometryArray(ExtensionArray):
 
         mask_empty = self.is_empty
         has_empty = mask_empty.any()
-        mask = self.isna() | mask_empty
+        mask = mask_empty | self.isna()
         if mask.any():
             # if there are missing or empty geometries, we fill those with
             # a dummy geometry so that the _hilbert_distance function can
@@ -1549,7 +1549,7 @@ class GeometryArray(ExtensionArray):
             # deterministically sorted first
             total_bounds = geoms.total_bounds
             xoff = (total_bounds[2] - total_bounds[0]) * 0.01
-            yoff = (total_bounds[3] - total_bounds[1]) * 0.01
+            yoff = 0.01 * (total_bounds[3] - total_bounds[1])
             total_bounds += np.array([-xoff, -yoff, xoff, yoff])
         else:
             total_bounds = None
