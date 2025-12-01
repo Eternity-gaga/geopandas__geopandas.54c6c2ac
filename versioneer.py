@@ -1984,20 +1984,25 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
 
     class cmd_build_py(_build_py):
         def run(self) -> None:
+            """Build the package and update version information."""
             root = get_root()
             cfg = get_config_from_root(root)
             versions = get_versions()
+        
+            # First let the parent class do its work
             _build_py.run(self)
-            if getattr(self, "editable_mode", False):
-                # During editable installs `.py` and data files are
-                # not copied to build_lib
+        
+            if self.inplace:
+                # In-place builds will use the existing _version.py
                 return
-            # now locate _version.py in the new build/ directory and replace
-            # it with an updated value
-            if cfg.versionfile_build:
-                target_versionfile = os.path.join(self.build_lib, cfg.versionfile_build)
-                print("UPDATING %s" % target_versionfile)
-                write_to_version_file(target_versionfile, versions)
+            
+            if not cfg.versionfile_build:
+                return
+            
+            # Locate _version.py in the new build directory and update it
+            target_versionfile = os.path.join(self.build_lib, cfg.versionfile_build)
+            print("UPDATING %s" % target_versionfile)
+            write_to_version_file(target_versionfile, versions)
 
     cmds["build_py"] = cmd_build_py
 
