@@ -717,16 +717,6 @@ chicago_w_groceries[chicago_w_groceries["community"] == "UPTOWN"]
         return_distance,
         exclusive,
     )
-    joined, distances = _frame_join(
-        left_df,
-        right_df,
-        indices,
-        distances,
-        how,
-        lsuffix,
-        rsuffix,
-        None,
-    )
 
     if return_distance:
         joined[distance_col] = distances
