@@ -337,7 +337,7 @@ class GeometryArray(ExtensionArray):
     @property
     def sindex(self):
         if self._sindex is None:
-            self._sindex = SpatialIndex(self._data)
+            pass
         return self._sindex
 
     @property
