@@ -293,63 +293,41 @@ def _reset_index_with_suffix(df, suffix, other):
     return df_reset, pd.Index(column_names)
 
 
-def _process_column_names_with_suffix(
-    left: pd.Index, right: pd.Index, suffixes, left_df, right_df
-):
+def _process_column_names_with_suffix(left: pd.Index, right: pd.Index,
+    suffixes, left_df, right_df):
     """
     Add suffixes to overlapping labels (ignoring the geometry column).
 
     This is based on pandas' merge logic at https://github.com/pandas-dev/pandas/blob/
     a0779adb183345a8eb4be58b3ad00c223da58768/pandas/core/reshape/merge.py#L2300-L2370
     """
-    to_rename = left.intersection(right)
-    if len(to_rename) == 0:
-        return left, right
-
     lsuffix, rsuffix = suffixes
-
-    if not lsuffix and not rsuffix:
-        raise ValueError(f"columns overlap but no suffix specified: {to_rename}")
-
-    def renamer(x, suffix, geometry):
-        if x in to_rename and x != geometry and suffix is not None:
-            return f"{x}_{suffix}"
-        return x
-
-    lrenamer = partial(
-        renamer,
-        suffix=lsuffix,
-        geometry=getattr(left_df, "_geometry_column_name", None),
-    )
-    rrenamer = partial(
-        renamer,
-        suffix=rsuffix,
-        geometry=getattr(right_df, "_geometry_column_name", None),
-    )
-
-    # TODO retain index name?
-    left_renamed = pd.Index([lrenamer(lab) for lab in left])
-    right_renamed = pd.Index([rrenamer(lab) for lab in right])
-
-    dups = []
-    if not left_renamed.is_unique:
-        # Only warn when duplicates are caused because of suffixes, already duplicated
-        # columns in origin should not warn
-        dups = left_renamed[(left_renamed.duplicated()) & (~left.duplicated())].tolist()
-    if not right_renamed.is_unique:
-        dups.extend(
-            right_renamed[(right_renamed.duplicated()) & (~right.duplicated())].tolist()
-        )
-    # TODO turn this into an error (pandas has done so as well)
-    if dups:
-        warnings.warn(
-            f"Passing 'suffixes' which cause duplicate columns {set(dups)} in the "
-            f"result is deprecated and will raise a MergeError in a future version.",
-            FutureWarning,
-            stacklevel=4,
-        )
-
-    return left_renamed, right_renamed
+    
+    # Get geometry column names
+    left_geom_name = left_df.geometry.name
+    right_geom_name = right_df.geometry.name
+    
+    # Find overlapping columns (excluding geometry columns)
+    overlap = left.intersection(right)
+    overlap = [col for col in overlap if col not in (left_geom_name, right_geom_name)]
+    
+    # Create new column names with suffixes
+    left_names = []
+    right_names = []
+    
+    for col in left:
+        if col in overlap:
+            left_names.append(f"{col}{lsuffix}")
+        else:
+            left_names.append(col)
+    
+    for col in right:
+        if col in overlap:
+            right_names.append(f"{col}{rsuffix}")
+        else:
+            right_names.append(col)
+    
+    return pd.Index(left_names), pd.Index(right_names)
 
 
 def _restore_index(joined, index_names, index_names_original):
