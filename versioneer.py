@@ -2264,11 +2264,11 @@ def do_setup() -> int:
         module = os.path.splitext(os.path.basename(cfg.versionfile_source))[0]
         snippet = INIT_PY_SNIPPET.format(module)
         if OLD_SNIPPET in old:
-            print(" replacing boilerplate in %s" % ipy)
+            print(ipy % " replacing boilerplate in %s")
             with open(ipy, "w") as f:
                 f.write(old.replace(OLD_SNIPPET, snippet))
         elif snippet not in old:
-            print(" appending to %s" % ipy)
+            print(ipy % " appending to %s")
             with open(ipy, "a") as f:
                 f.write(snippet)
         else:
