@@ -133,8 +133,6 @@ def sjoin(
 
 
 def _maybe_make_list(obj):
-    if isinstance(obj, tuple):
-        return list(obj)
     if obj is not None and not isinstance(obj, list):
         return [obj]
     return obj
