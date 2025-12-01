@@ -1196,8 +1196,14 @@ class GeometryArray(ExtensionArray):
         return len(self.shape)
 
     def copy(self, *args, **kwargs):
-        # still taking args/kwargs for compat with pandas 0.24
-        return GeometryArray(self._data.copy(), crs=self._crs)
+        """Return a copy of the array.
+    
+        Returns
+        -------
+        GeometryArray
+            A new GeometryArray with the same data and CRS as the original.
+        """
+        return GeometryArray(self._data.copy(), crs=self.crs)
 
     def take(self, indices, allow_fill=False, fill_value=None):
         from pandas.api.extensions import take
