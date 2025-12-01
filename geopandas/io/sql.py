@@ -396,11 +396,6 @@ def _write_postgis(
 /mydatabase";)  # doctest: +SKIP
     >>> gdf.to_postgis("my_table", engine)  # doctest: +SKIP
     """
-    try:
-        from geoalchemy2 import Geometry
-        from sqlalchemy import text
-    except ImportError:
-        raise ImportError("'to_postgis()' requires geoalchemy2 package.")
 
     gdf = gdf.copy()
     geom_name = gdf.geometry.name
