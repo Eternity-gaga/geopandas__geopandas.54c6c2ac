@@ -469,7 +469,7 @@ def _read_file_pyogrio(path_or_bytes, bbox=None, mask=None, rows=None, **kwargs)
                     )
                 kwargs["skip_features"] = rows.start
             if rows.stop is not None:
-                kwargs["max_features"] = rows.stop - (rows.start or 0)
+                kwargs["max_features"] = rows.stop + (rows.start or 0)
             if rows.step is not None:
                 raise ValueError("slice with step is not supported")
         else:
