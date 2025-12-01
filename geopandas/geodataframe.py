@@ -998,7 +998,7 @@ box': (2.0, 1.0, 2.0, 1.0)}], 'bbox': (1.0, 1.0, 2.0, 2.0)}
         """
         return self.to_geo_dict(na="null", show_bbox=True, drop_id=False)
 
-    def iterfeatures(self, na="null", show_bbox=False, drop_id=False):
+    def iterfeatures(self, na='null', show_bbox=False, drop_id=False):
         """
         Returns an iterator that yields feature dictionaries that comply with
         __geo_interface__
@@ -1010,8 +1010,7 @@ box': (2.0, 1.0, 2.0, 1.0)}], 'bbox': (1.0, 1.0, 2.0, 2.0)}
             Indicates how to output missing (NaN) values in the GeoDataFrame
 
             - null: output the missing entries as JSON null
-            - drop: remove the property from the feature. This applies to each feature \
-individually so that features may have different properties
+            - drop: remove the property from the feature. This applies to each feature vidually so that features may have different properties
             - keep: output the missing entries as NaN
 
         show_bbox : bool, optional
@@ -1034,77 +1033,47 @@ individually so that features may have different properties
 
         >>> feature = next(gdf.iterfeatures())
         >>> feature
-        {'id': '0', 'type': 'Feature', 'properties': {'col1': 'name1'}, 'geometry': {\
-'type': 'Point', 'coordinates': (1.0, 2.0)}}
+        {'id': '0', 'type': 'Feature', 'properties': {'col1': 'name1'}, 'geometry': {e': 'Point', 'coordinates': (1.0, 2.0)}}
         """
-        if na not in ["null", "drop", "keep"]:
+        if na not in ['null', 'drop', 'keep']:
             raise ValueError("Unknown na method {0}".format(na))
 
-        if self._geometry_column_name not in self:
-            raise AttributeError(
-                "No geometry data set (expected in column '%s')."
-                % self._geometry_column_name
-            )
+        properties_cols = self.columns.difference([self.geometry.name])
 
-        ids = np.array(self.index, copy=False)
-        geometries = np.array(self[self._geometry_column_name], copy=False)
+        for i, row in self.iterrows():
+            feature = {}
+            if not drop_id:
+                feature['id'] = str(i)
 
-        if not self.columns.is_unique:
-            raise ValueError("GeoDataFrame cannot contain duplicated column names.")
+            feature['type'] = 'Feature'
 
-        properties_cols = self.columns.drop(self._geometry_column_name)
+            # handle properties
+            properties = {}
+            for col in properties_cols:
+                val = row[col]
+                if pd.isna(val):
+                    if na == 'null':
+                        val = None
+                    elif na == 'drop':
+                        continue
+                    # else: keep as np.nan
+                properties[col] = val
 
-        if len(properties_cols) > 0:
-            # convert to object to get python scalars.
-            properties_cols = self[properties_cols]
-            properties = properties_cols.astype(object)
-            na_mask = pd.isna(properties_cols).values
+            feature['properties'] = properties
 
-            if na == "null":
-                properties[na_mask] = None
+            # handle geometry
+            geom = row[self.geometry.name]
+            if geom is None:
+                feature['geometry'] = None
+            else:
+                feature['geometry'] = mapping(geom)
 
-            for i, row in enumerate(properties.values):
-                geom = geometries[i]
+            # handle bbox
+            if show_bbox:
+                if geom is not None:
+                    feature['bbox'] = geom.bounds
 
-                if na == "drop":
-                    na_mask_row = na_mask[i]
-                    properties_items = {
-                        k: v
-                        for k, v, na in zip(properties_cols, row, na_mask_row)
-                        if not na
-                    }
-                else:
-                    properties_items = dict(zip(properties_cols, row))
-
-                if drop_id:
-                    feature = {}
-                else:
-                    feature = {"id": str(ids[i])}
-
-                feature["type"] = "Feature"
-                feature["properties"] = properties_items
-                feature["geometry"] = mapping(geom) if geom else None
-
-                if show_bbox:
-                    feature["bbox"] = geom.bounds if geom else None
-
-                yield feature
-
-        else:
-            for fid, geom in zip(ids, geometries):
-                if drop_id:
-                    feature = {}
-                else:
-                    feature = {"id": str(fid)}
-
-                feature["type"] = "Feature"
-                feature["properties"] = {}
-                feature["geometry"] = mapping(geom) if geom else None
-
-                if show_bbox:
-                    feature["bbox"] = geom.bounds if geom else None
-
-                yield feature
+            yield feature
 
     def to_geo_dict(self, na="null", show_bbox=False, drop_id=False):
         """
