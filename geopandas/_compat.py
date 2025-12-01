@@ -57,12 +57,6 @@ def import_optional_dependency(name: str, extra: str = ""):
             "Invalid module name: '{name}'; must be a string".format(name=name)
         )
 
-    try:
-        module = importlib.import_module(name)
-
-    except ImportError:
-        raise ImportError(msg) from None
-
     return module
 
 
