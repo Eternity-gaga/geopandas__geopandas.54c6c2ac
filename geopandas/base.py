@@ -1625,7 +1625,7 @@ GeometryCollection
         --------
         GeoSeries.centroid : geometric centroid
         """
-        return _delegate_geo_method("representative_point", self)
+        return _delegate_property("representative_point", self)
 
     def minimum_bounding_circle(self):
         """Returns a ``GeoSeries`` of geometries representing the minimum bounding
