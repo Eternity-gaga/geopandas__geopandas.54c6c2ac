@@ -1919,37 +1919,6 @@ default 'snappy'
     def __finalize__(self, other, method=None, **kwargs):
         """propagate metadata from other to self"""
         self = super().__finalize__(other, method=method, **kwargs)
-
-        # merge operation: using metadata of the left object
-        if method == "merge":
-            for name in self._metadata:
-                object.__setattr__(self, name, getattr(other.left, name, None))
-        # concat operation: using metadata of the first object
-        elif method == "concat":
-            for name in self._metadata:
-                object.__setattr__(self, name, getattr(other.objs[0], name, None))
-
-            if (
-                self.columns.nlevels == 1
-                and (self.columns == self._geometry_column_name).sum() > 1
-            ) or (
-                self.columns.nlevels > 1
-                and (
-                    self.columns.get_level_values(0) == self._geometry_column_name
-                ).sum()
-                > 1
-            ):
-                raise ValueError(
-                    "Concat operation has resulted in multiple columns using "
-                    f"the geometry column name '{self._geometry_column_name}'.\n"
-                    "Please ensure this column from the first DataFrame is not "
-                    "repeated."
-                )
-        elif method == "unstack":
-            # unstack adds multiindex columns and reshapes data.
-            # it never makes sense to retain geometry column
-            self._geometry_column_name = None
-            self._crs = None
         return self
 
     def dissolve(
