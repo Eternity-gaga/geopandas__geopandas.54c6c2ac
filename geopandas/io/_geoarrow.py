@@ -522,8 +522,6 @@ def arrow_to_geometry_array(arr):
     pa_arr = pa.Array._import_from_c_capsule(field.__arrow_c_schema__(), array_capsule)
 
     geom_info = _get_arrow_geometry_field(field)
-    if geom_info is None:
-        raise ValueError("No GeoArrow geometry field found.")
     ext_name, ext_meta = geom_info
 
     crs = None
@@ -532,11 +530,6 @@ def arrow_to_geometry_array(arr):
 
     if ext_name == "geoarrow.wkb":
         geom_arr = from_wkb(np.array(pa_arr), crs=crs)
-    elif ext_name.split(".")[1] in GEOARROW_ENCODINGS:
-
-        geom_arr = from_shapely(construct_shapely_array(pa_arr, ext_name), crs=crs)
-    else:
-        raise ValueError(f"Unknown GeoArrow extension type: {ext_name}")
 
     return geom_arr
 
