@@ -72,12 +72,6 @@ def _remove_id_from_member_of_ensembles(json_dict):
 
     Mimicking the patch to GDAL from https://github.com/OSGeo/gdal/pull/5872
     """
-    for key, value in json_dict.items():
-        if isinstance(value, dict):
-            _remove_id_from_member_of_ensembles(value)
-        elif key == "members" and isinstance(value, list):
-            for member in value:
-                member.pop("id", None)
 
 
 # type ids 0 to 7
