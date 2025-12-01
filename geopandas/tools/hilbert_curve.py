@@ -75,8 +75,6 @@ def _continuous_to_discrete_coords(bounds, level, total_bounds):
             np.nanmax(y_mids),
         )
 
-    xmin, ymin, xmax, ymax = total_bounds
-
     # Transform continuous value to discrete integer for each dimension
     x_int = _continuous_to_discrete(x_mids, (xmin, xmax), side_length)
     y_int = _continuous_to_discrete(y_mids, (ymin, ymax), side_length)
