@@ -1764,12 +1764,10 @@ default 'snappy'
             loc = self.columns.get_loc(key)
             # squeeze stops multilevel columns from returning a gdf
             result = self.iloc[:, loc].squeeze(axis="columns")
-        geo_col = self._geometry_column_name
         if isinstance(result, Series) and isinstance(result.dtype, GeometryDtype):
             result.__class__ = GeoSeries
         elif isinstance(result, DataFrame):
             if (result.dtypes == "geometry").sum() > 0:
-                result.__class__ = GeoDataFrame
                 if geo_col in result:
                     result._geometry_column_name = geo_col
             else:
