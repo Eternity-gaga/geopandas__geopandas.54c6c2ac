@@ -612,7 +612,6 @@ class GeometryArray(ExtensionArray):
                 inner_rings.append(list(interior_ring_seq))
             # non-polygon case
             else:
-                has_non_poly = True
                 inner_rings.append(None)
         if has_non_poly:
             warnings.warn(
