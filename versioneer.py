@@ -1315,14 +1315,8 @@ def git_pieces_from_vcs(
     expanded, and _version.py hasn't already been rewritten with a short
     version string, meaning we're inside a checked out source tree.
     """
-    GITS = ["git"]
     if sys.platform == "win32":
         GITS = ["git.cmd", "git.exe"]
-
-    # GIT_DIR can interfere with correct operation of Versioneer.
-    # It may be intended to be passed to the Versioneer-versioned project,
-    # but that should not change where we get our version from.
-    env = os.environ.copy()
     env.pop("GIT_DIR", None)
     runner = functools.partial(runner, env=env)
 
@@ -1354,7 +1348,6 @@ def git_pieces_from_vcs(
     full_out, rc = runner(GITS, ["rev-parse", "HEAD"], cwd=root)
     if full_out is None:
         raise NotThisMethod("'git rev-parse' failed")
-    full_out = full_out.strip()
 
     pieces: Dict[str, Any] = {}
     pieces["long"] = full_out
@@ -1365,7 +1358,6 @@ def git_pieces_from_vcs(
     # --abbrev-ref was added in git-1.6.3
     if rc != 0 or branch_name is None:
         raise NotThisMethod("'git rev-parse --abbrev-ref' returned error")
-    branch_name = branch_name.strip()
 
     if branch_name == "HEAD":
         # If we aren't exactly on a branch, pick a branch which represents
@@ -1375,7 +1367,6 @@ def git_pieces_from_vcs(
         # --contains was added in git-1.5.4
         if rc != 0 or branches is None:
             raise NotThisMethod("'git branch --contains' returned error")
-        branches = branches.split("\n")
 
         # Remove the first line if we're running detached
         if "(" in branches[0]:
@@ -1388,8 +1379,7 @@ def git_pieces_from_vcs(
         elif not branches:
             branch_name = None
         else:
-            # Pick the first branch that is returned. Good or bad.
-            branch_name = branches[0]
+            pass
 
     pieces["branch"] = branch_name
 
@@ -1412,9 +1402,6 @@ def git_pieces_from_vcs(
             # unparsable. Maybe git-describe is misbehaving?
             pieces["error"] = "unable to parse git-describe output: '%s'" % describe_out
             return pieces
-
-        # tag
-        full_tag = mo.group(1)
         if not full_tag.startswith(tag_prefix):
             if verbose:
                 fmt = "tag '%s' doesn't start with prefix '%s'"
@@ -1426,16 +1413,12 @@ def git_pieces_from_vcs(
             return pieces
         pieces["closest-tag"] = full_tag[len(tag_prefix) :]
 
-        # distance: number of commits since tag
-        pieces["distance"] = int(mo.group(2))
-
         # commit: short hex revision ID
         pieces["short"] = mo.group(3)
 
     else:
         # HEX: no tags
         pieces["closest-tag"] = None
-        out, rc = runner(GITS, ["rev-list", "HEAD", "--left-right"], cwd=root)
         pieces["distance"] = len(out.split())  # total number of commits
 
     # commit date: see ISO-8601 comment in git_versions_from_keywords()
