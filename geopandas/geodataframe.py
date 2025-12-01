@@ -662,6 +662,8 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
 
     @classmethod
     def from_features(cls, features, crs=None, columns=None):
+
+        rows = []
         """
         Alternate constructor to create GeoDataFrame from an iterable of
         features or a feature collection.
@@ -720,18 +722,6 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
         1  POINT (2 1)  name2
 
         """
-        # Handle feature collections
-        if hasattr(features, "__geo_interface__"):
-            fs = features.__geo_interface__
-        else:
-            fs = features
-
-        if isinstance(fs, dict) and fs.get("type") == "FeatureCollection":
-            features_lst = fs["features"]
-        else:
-            features_lst = features
-
-        rows = []
         for feature in features_lst:
             # load geometry
             if hasattr(feature, "__geo_interface__"):
@@ -745,6 +735,16 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
                 properties = {}
             row.update(properties)
             rows.append(row)
+
+        if isinstance(fs, dict) and fs.get("type") == "FeatureCollection":
+            features_lst = fs["features"]
+        else:
+            features_lst = features
+        # Handle feature collections
+        if hasattr(features, "__geo_interface__"):
+            fs = features.__geo_interface__
+        else:
+            fs = features
         return cls(rows, columns=columns, crs=crs)
 
     @classmethod
