@@ -297,23 +297,6 @@ def _validate_geo_metadata(metadata):
                     "'{key}' for column '{col}'".format(key=key, col=col)
                 )
 
-        if column_metadata["encoding"] not in SUPPORTED_ENCODINGS:
-            raise ValueError(
-                "Only WKB geometry encoding or one of the native encodings "
-                f"({GEOARROW_ENCODINGS!r}) are supported, "
-                f"got: {column_metadata['encoding']}"
-            )
-
-        if column_metadata.get("edges", "planar") == "spherical":
-            warnings.warn(
-                f"The geo metadata indicate that column '{col}' has spherical edges, "
-                "but because GeoPandas currently does not support spherical "
-                "geometry, it ignores this metadata and will interpret the edges of "
-                "the geometries as planar.",
-                UserWarning,
-                stacklevel=4,
-            )
-
         if "covering" in column_metadata:
             covering = column_metadata["covering"]
             if "bbox" in covering:
