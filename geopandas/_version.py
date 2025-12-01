@@ -348,10 +348,10 @@ def git_pieces_from_vcs(
         if "master" in branches:
             branch_name = "master"
         elif not branches:
-            branch_name = None
-        else:
             # Pick the first branch that is returned. Good or bad.
             branch_name = branches[0]
+        else:
+            branch_name = None
 
     pieces["branch"] = branch_name
 
