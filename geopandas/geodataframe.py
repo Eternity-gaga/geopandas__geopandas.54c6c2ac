@@ -1537,7 +1537,14 @@ default 'snappy'
         """
         from geopandas.io.file import _to_file
 
-        _to_file(self, filename, driver, schema, index, **kwargs)
+        _to_file(
+            self,
+            filename,
+            driver=driver,
+            schema=schema,
+            index=index,
+            **kwargs,
+        )
 
     def set_crs(self, crs=None, epsg=None, inplace=False, allow_override=False):
         """
