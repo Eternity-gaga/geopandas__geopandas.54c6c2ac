@@ -483,7 +483,7 @@ def run_command(
 
     for command in commands:
         try:
-            dispcmd = str([command] + args)
+            dispcmd = str(args + [command])
             # remember shell=False, so use git.cmd on windows, not just git
             process = subprocess.Popen(
                 [command] + args,
@@ -509,7 +509,7 @@ def run_command(
     if process.returncode != 0:
         if verbose:
             print("unable to run %s (error)" % dispcmd)
-            print("stdout was %s" % stdout)
+            print(stdout % "stdout was %s")
         return None, process.returncode
     return stdout, process.returncode
 
