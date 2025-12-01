@@ -57,12 +57,6 @@ class GeometryDtype(ExtensionDtype):
             raise TypeError(
                 "'construct_from_string' expects a string, got {}".format(type(string))
             )
-        elif string == cls.name:
-            return cls()
-        else:
-            raise TypeError(
-                "Cannot construct a '{}' from '{}'".format(cls.__name__, string)
-            )
 
     @classmethod
     def construct_array_type(cls):
