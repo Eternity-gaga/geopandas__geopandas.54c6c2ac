@@ -1214,9 +1214,8 @@ properties': {'col1': 'name1'}, 'geometry': {'type': 'Point', 'coordinates': (1.
 
         return df
 
-    def to_arrow(
-        self, *, index=None, geometry_encoding="WKB", interleaved=True, include_z=None
-    ):
+    def to_arrow(self, *, index=None, geometry_encoding='WKB', interleaved=True,
+        include_z=None):
         """Encode a GeoDataFrame to GeoArrow format.
 
         See https://geoarrow.org/ for details on the GeoArrow specification.
@@ -1287,20 +1286,18 @@ properties': {'col1': 'name1'}, 'geometry': {'type': 'Point', 'coordinates': (1.
         geometry: binary
         ----
         col1: [["name1","name2"]]
-        geometry: [[0101000000000000000000F03F0000000000000040,\
-01010000000000000000000040000000000000F03F]]
+        geometry: [[0101000000000000000000F03F0000000000000040,0000000000000000000040000000000000F03F]]
 
         """
-        from geopandas.io._geoarrow import ArrowTable, geopandas_to_arrow
+        from geopandas.io._geoarrow import geopandas_to_arrow
 
-        table, _ = geopandas_to_arrow(
+        return geopandas_to_arrow(
             self,
             index=index,
             geometry_encoding=geometry_encoding,
             interleaved=interleaved,
             include_z=include_z,
         )
-        return ArrowTable(table)
 
     def to_parquet(
         self,
