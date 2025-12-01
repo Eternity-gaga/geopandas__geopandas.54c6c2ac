@@ -32,8 +32,6 @@ class Options(object):
             if option.validator:
                 option.validator(value)
             self._config[key] = value
-            if option.callback:
-                option.callback(key, value)
         else:
             msg = "You can only set the value of existing options"
             raise AttributeError(msg)
