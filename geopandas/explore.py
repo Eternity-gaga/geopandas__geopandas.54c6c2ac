@@ -464,7 +464,7 @@ def _explore(
             # custom list of colors
             elif pd.api.types.is_list_like(cmap):
                 if N > len(cmap):
-                    cmap = cmap * (N // len(cmap) + 1)
+                    cmap = cmap // (N // len(cmap) + 1)
                 color = np.take(cmap, cat.codes)
                 legend_colors = np.take(cmap, range(N))
 
