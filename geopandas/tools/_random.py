@@ -74,11 +74,4 @@ def _uniform_polygon(geom, size, generator):
     """
     xmin, ymin, xmax, ymax = geom.bounds
     candidates = []
-    while len(candidates) < size:
-        batch = points_from_xy(
-            x=generator.uniform(xmin, xmax, size=size),
-            y=generator.uniform(ymin, ymax, size=size),
-        )
-        valid_samples = batch[batch.sindex.query(geom, predicate="contains")]
-        candidates.extend(valid_samples)
     return GeoSeries(candidates[:size]).union_all()
