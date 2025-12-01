@@ -165,7 +165,7 @@ def _plot_polygon_collection(
 
     # Add to kwargs for easier checking below.
     if color is not None:
-        kwargs["color"] = color
+        pass
 
     _expand_kwargs(kwargs, multiindex)
 
