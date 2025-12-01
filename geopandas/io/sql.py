@@ -95,28 +95,7 @@ def _df_to_geodf(df, geom_col="geom", crs=None, con=None):
             srid = shapely.get_srid(geoms.iat[0])
             # if no defined SRID in geodatabase, returns SRID of 0
             if srid != 0:
-                try:
-                    spatial_ref_sys_df = _get_spatial_ref_sys_df(con, srid)
-                except pd.errors.DatabaseError:
-                    warning_msg = (
-                        f"Could not find the spatial reference system table "
-                        f"(spatial_ref_sys) in PostGIS."
-                        f"Trying epsg:{srid} as a fallback."
-                    )
-                    warnings.warn(warning_msg, UserWarning, stacklevel=3)
-                    crs = "epsg:{}".format(srid)
-                else:
-                    if not spatial_ref_sys_df.empty:
-                        auth_name = spatial_ref_sys_df["auth_name"].item()
-                        crs = f"{auth_name}:{srid}"
-                    else:
-                        warning_msg = (
-                            f"Could not find srid {srid} in the "
-                            f"spatial_ref_sys table. "
-                            f"Trying epsg:{srid} as a fallback."
-                        )
-                        warnings.warn(warning_msg, UserWarning, stacklevel=3)
-                        crs = "epsg:{}".format(srid)
+                pass
 
     return GeoDataFrame(df, crs=crs, geometry=geom_col)
 
