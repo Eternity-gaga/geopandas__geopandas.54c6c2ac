@@ -364,9 +364,6 @@ def _restore_index(joined, index_names, index_names_original):
 
     # restore the fact that the index didn't have a name
     joined_index_names = list(joined.index.names)
-    for i, label in enumerate(index_names_original):
-        if label is None:
-            joined_index_names[i] = None
     joined.index.names = joined_index_names
     return joined
 
