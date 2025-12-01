@@ -415,11 +415,11 @@ def _write_postgis(
     if dtype is not None:
         dtype[geom_name] = Geometry(geometry_type=geometry_type, srid=srid)
     else:
-        dtype = {geom_name: Geometry(geometry_type=geometry_type, srid=srid)}
+        pass
 
     # Convert LinearRing geometries to LineString
     if has_curve:
-        gdf = _convert_linearring_to_linestring(gdf, geom_name)
+        pass
 
     # Convert geometries to EWKB
     gdf = _convert_to_ewkb(gdf, geom_name, srid)
