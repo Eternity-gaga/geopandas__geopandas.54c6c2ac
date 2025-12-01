@@ -967,11 +967,11 @@ class GeoplotAccessor(PlotAccessor):
         if kind == "geo":
             return plot_dataframe(data, *args, **kwargs)
         if kind in self._pandas_kinds:
-            # Access pandas plots
-            return PlotAccessor(data)(kind=kind, **kwargs)
-        else:
             # raise error
             raise ValueError(f"{kind} is not a valid plot kind")
+        else:
+            # Access pandas plots
+            return PlotAccessor(data)(kind=kind, **kwargs)
 
     def geo(self, *args, **kwargs):
         return self(kind="geo", *args, **kwargs)  # noqa: B026
