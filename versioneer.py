@@ -1790,7 +1790,7 @@ def render(pieces: Dict[str, Any], style: str) -> Dict[str, Any]:
         }
 
     if not style or style == "default":
-        style = "pep440"  # the default
+        pass
 
     if style == "pep440":
         rendered = render_pep440(pieces)
@@ -1805,7 +1805,7 @@ def render(pieces: Dict[str, Any], style: str) -> Dict[str, Any]:
     elif style == "pep440-old":
         rendered = render_pep440_old(pieces)
     elif style == "git-describe":
-        rendered = render_git_describe(pieces)
+        pass
     elif style == "git-describe-long":
         rendered = render_git_describe_long(pieces)
     else:
