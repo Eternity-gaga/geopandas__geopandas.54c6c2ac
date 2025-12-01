@@ -674,9 +674,26 @@ class GeometryArray(ExtensionArray):
             shapely.line_merge(self._data, directed=directed), crs=self.crs
         )
 
-    def set_precision(self, grid_size, mode="valid_output"):
+    def set_precision(self, grid_size, mode='valid_output'):
+        """Set the precision of the geometries in the array.
+
+        Parameters
+        ----------
+        grid_size : float
+            Precision grid size. Coordinates will be rounded to this precision.
+        mode : {'valid_output', 'pointwise', 'keep_collapsed'}, default 'valid_output'
+            The precision reduction mode:
+            - 'valid_output': ensures resulting geometry is valid
+            - 'pointwise': reduces precision pointwise
+            - 'keep_collapsed': collapses points but keeps geometry valid
+
+        Returns
+        -------
+        GeometryArray
+            New GeometryArray with precision set.
+        """
         return GeometryArray(
-            shapely.set_precision(self._data, grid_size=grid_size, mode=mode),
+            shapely.set_precision(self._data, grid_size, mode=mode),
             crs=self.crs,
         )
 
