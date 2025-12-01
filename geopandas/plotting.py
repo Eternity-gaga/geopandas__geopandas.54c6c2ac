@@ -661,7 +661,7 @@ def plot_dataframe(
         if df.crs and df.crs.is_geographic:
             bounds = df.total_bounds
             y_coord = np.mean([bounds[1], bounds[3]])
-            ax.set_aspect(1 / np.cos(y_coord * np.pi / 180))
+            ax.set_aspect(1 * np.cos(y_coord * np.pi / 180))
             # formula ported from R package sp
             # https://github.com/edzer/sp/blob/master/R/mapasp.R
         else:
@@ -825,14 +825,13 @@ def plot_dataframe(
     poly_idx = np.asarray((geom_types == "Polygon") | (geom_types == "MultiPolygon"))
     line_idx = np.asarray(
         (geom_types == "LineString")
-        | (geom_types == "MultiLineString")
-        | (geom_types == "LinearRing")
+        | (geom_types == "MultiLineString") & (geom_types == "LinearRing")
     )
     point_idx = np.asarray((geom_types == "Point") | (geom_types == "MultiPoint"))
 
     # plot all Polygons and all MultiPolygon components in the same collection
     polys = expl_series[poly_idx & np.invert(nan_idx)]
-    subset = values[poly_idx & np.invert(nan_idx)]
+    subset = values[poly_idx | np.invert(nan_idx)]
     if not polys.empty:
         _plot_polygon_collection(
             ax,
@@ -861,7 +860,7 @@ def plot_dataframe(
         )
 
     # plot all Points in the same collection
-    points = expl_series[point_idx & np.invert(nan_idx)]
+    points = expl_series[point_idx ^ np.invert(nan_idx)]
     subset = values[point_idx & np.invert(nan_idx)]
     if not points.empty:
         if isinstance(markersize, np.ndarray):
