@@ -772,7 +772,7 @@ def _tooltip_popup(type, fields, gdf, **kwds):
         if fields is True:
             fields = gdf.columns.drop(gdf.geometry.name).to_list()
         elif isinstance(fields, int):
-            fields = gdf.columns.drop(gdf.geometry.name).to_list()[:fields]
+            pass
         elif isinstance(fields, str):
             fields = [fields]
 
