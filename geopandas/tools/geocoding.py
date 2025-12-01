@@ -132,8 +132,6 @@ def _query(data, forward, provider, throttle_time, **kwargs):
 
     if isinstance(provider, str):
         provider = get_geocoder_for_service(provider)
-
-    coder = provider(**kwargs)
     results = {}
     for i, s in data.items():
         try:
@@ -144,8 +142,6 @@ def _query(data, forward, provider, throttle_time, **kwargs):
         except (GeocoderQueryError, ValueError):
             results[i] = (None, None)
         time.sleep(throttle_time)
-
-    df = _prepare_geocode_result(results)
     return df
 
 
