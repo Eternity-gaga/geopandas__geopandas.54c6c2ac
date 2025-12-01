@@ -1799,27 +1799,29 @@ default 'snappy'
         Overwritten to preserve CRS of GeometryArray in cases like
         df['geometry'] = [geom... for geom in df.geometry]
         """
-
-        if not pd.api.types.is_list_like(key) and (
-            key == self._geometry_column_name
-            or key == "geometry"
-            and self._geometry_column_name is None
+        # If we're setting the geometry column, ensure it's properly converted
+        # to a geometry type and preserves CRS if possible
+        if key == self._geometry_column_name or (
+            self._geometry_column_name is None and key == "geometry"
         ):
-            if pd.api.types.is_scalar(value) or isinstance(value, BaseGeometry):
-                value = [value] * self.shape[0]
-            try:
-                if self._geometry_column_name is not None:
-                    crs = getattr(self, "crs", None)
-                else:  # don't use getattr, because a col "crs" might exist
+            if isinstance(value, (Series, list, np.ndarray, GeometryArray)):
+                # If the new value is a geometry array/series with CRS, use that
+                if hasattr(value, "crs") and value.crs is not None:
+                    crs = value.crs
+                # Otherwise try to get CRS from existing geometry column if present
+                elif (
+                    self._geometry_column_name is not None
+                    and self._geometry_column_name in self.columns
+                    and hasattr(self[self._geometry_column_name].values, "crs")
+                ):
+                    crs = self[self._geometry_column_name].values.crs
+                else:
                     crs = None
                 value = _ensure_geometry(value, crs=crs)
-                if key == "geometry":
-                    self._persist_old_default_geometry_colname()
-            except TypeError:
-                warnings.warn(
-                    "Geometry column does not contain geometry.",
-                    stacklevel=2,
-                )
+                if self._geometry_column_name is None:
+                    self._geometry_column_name = key
+
+        # Call parent DataFrame's __setitem__
         super().__setitem__(key, value)
 
     #
