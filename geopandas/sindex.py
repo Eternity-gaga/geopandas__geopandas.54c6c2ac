@@ -34,25 +34,6 @@ class SpatialIndex:
         # store geometries, including empty geometries for user access
         self.geometries = geometry.copy()
 
-    @property
-    def valid_query_predicates(self):
-        """Returns valid predicates for the spatial index.
-
-        Returns
-        -------
-        set
-            Set of valid predicates for this spatial index.
-
-        Examples
-        --------
-        >>> from shapely.geometry import Point
-        >>> s = geopandas.GeoSeries([Point(0, 0), Point(1, 1)])
-        >>> s.sindex.valid_query_predicates  # doctest: +SKIP
-        {None, "contains", "contains_properly", "covered_by", "covers", \
-"crosses", "dwithin", "intersects", "overlaps", "touches", "within"}
-        """
-        return PREDICATES
-
     def query(
         self, geometry, predicate=None, sort=False, distance=None, output_format="tuple"
     ):
