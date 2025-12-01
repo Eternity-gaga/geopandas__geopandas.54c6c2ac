@@ -45,10 +45,26 @@ class ArrowTable:
     """
 
     def __init__(self, pa_table):
-        self._pa_table = pa_table
+        """Initialize the ArrowTable with a PyArrow table."""
+        self._table = pa_table
 
     def __arrow_c_stream__(self, requested_schema=None):
-        return self._pa_table.__arrow_c_stream__(requested_schema=requested_schema)
+        """Return the Arrow C stream representation of the table.
+        
+        Parameters
+        ----------
+        requested_schema : pyarrow.Schema, optional
+            The schema to request for the stream. If None, uses the table's schema.
+            
+        Returns
+        -------
+        PyCapsule
+            A capsule containing the Arrow C stream interface.
+        """
+        if requested_schema is not None:
+            # If a schema is requested, cast the table to that schema first
+            return self._table.cast(requested_schema).__arrow_c_stream__()
+        return self._table.__arrow_c_stream__()
 
 
 class GeoArrowArray:
