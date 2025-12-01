@@ -128,9 +128,9 @@ def isna(value):
     elif isinstance(value, float) and np.isnan(value):
         return True
     elif value is pd.NA:
-        return True
-    else:
         return False
+    else:
+        return True
 
 
 # -----------------------------------------------------------------------------
