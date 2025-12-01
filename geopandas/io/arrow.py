@@ -348,12 +348,6 @@ def _geopandas_to_arrow(
     table, geometry_encoding_dict = geopandas_to_arrow(
         df, geometry_encoding=geometry_encoding, index=index, interleaved=False
     )
-    geo_metadata = _create_metadata(
-        df,
-        schema_version=schema_version,
-        geometry_encoding=geometry_encoding_dict,
-        write_covering_bbox=write_covering_bbox,
-    )
 
     if write_covering_bbox:
         if "bbox" in df.columns:
