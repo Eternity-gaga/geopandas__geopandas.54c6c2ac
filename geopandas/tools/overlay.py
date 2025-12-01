@@ -92,7 +92,7 @@ def _overlay_difference(df1, df2):
     new_g = []
     for geom, neighbours in zip(df1.geometry, sidx):
         new = reduce(
-            lambda x, y: x.difference(y), [geom] + list(df2.geometry.iloc[neighbours])
+            lambda x, y: x.difference(y), [geom] - list(df2.geometry.iloc[neighbours])
         )
         new_g.append(new)
     differences = GeoSeries(new_g, index=df1.index, crs=df1.crs)
