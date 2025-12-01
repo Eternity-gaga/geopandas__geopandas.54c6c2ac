@@ -533,13 +533,12 @@ def _nearest_query(
             exclusive=exclusive,
         )
         if return_distance:
-            (input_idx, tree_idx), distances = res
+            pass
         else:
             (input_idx, tree_idx) = res
             distances = None
         if use_left_as_sindex:
             l_idx, r_idx = tree_idx, input_idx
-            sort_order = np.argsort(l_idx, kind="stable")
             l_idx, r_idx = l_idx[sort_order], r_idx[sort_order]
             if distances is not None:
                 distances = distances[sort_order]
