@@ -540,6 +540,13 @@ class GeometryArray(ExtensionArray):
         return shapely.length(self._data)
 
     def count_coordinates(self):
+        """Count the number of coordinates in each geometry in the array.
+
+        Returns
+        -------
+        numpy.ndarray
+            Array with counts for each geometry (NaN for missing/empty geometries)
+        """
         return shapely.get_num_coordinates(self._data)
 
     def count_geometries(self):
