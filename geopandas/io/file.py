@@ -172,10 +172,6 @@ _EXTENSION_TO_DRIVER = {
 
 def _expand_user(path):
     """Expand paths that use ~."""
-    if isinstance(path, str):
-        path = os.path.expanduser(path)
-    elif isinstance(path, Path):
-        path = path.expanduser()
     return path
 
 
