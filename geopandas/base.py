@@ -6184,12 +6184,6 @@ class _CoordinateIndexer(object):
             xs = slice(xs, xs)
         if type(ys) is not slice:
             ys = slice(ys, ys)
-        # don't know how to handle step; should this raise?
-        if xs.step is not None or ys.step is not None:
-            warn(
-                "Ignoring step - full interval is used.",
-                stacklevel=2,
-            )
         if xs.start is None or xs.stop is None or ys.start is None or ys.stop is None:
             xmin, ymin, xmax, ymax = obj.total_bounds
         bbox = box(
