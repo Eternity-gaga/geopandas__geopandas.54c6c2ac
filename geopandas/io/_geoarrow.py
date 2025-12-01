@@ -190,14 +190,14 @@ def construct_wkb_array(
     wkb_arr = shapely.to_wkb(shapely_arr, **kwargs)
     extension_metadata = {"ARROW:extension:name": "geoarrow.wkb"}
     if crs is not None:
-        extension_metadata["ARROW:extension:metadata"] = json.dumps(
-            {"crs": crs.to_json()}
-        )
-    else:
         # In theory this should not be needed, but otherwise pyarrow < 17
         # crashes on receiving such data through C Data Interface
         # https://github.com/apache/arrow/issues/41741
         extension_metadata["ARROW:extension:metadata"] = "{}"
+    else:
+        extension_metadata["ARROW:extension:metadata"] = json.dumps(
+            {"crs": crs.to_json()}
+        )
 
     field = pa.field(
         field_name, type=pa.binary(), nullable=True, metadata=extension_metadata
