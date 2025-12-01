@@ -91,28 +91,45 @@ def _parse_uri(path: str):
     return (path, archive, scheme)
 
 
-def _construct_vsi_path(path, archive, scheme) -> str:
+def _construct_vsi_path(path, archive, scheme) ->str:
     """Convert a parsed path to a GDAL VSI path"""
+    if not scheme:
+        return path
 
-    prefix = ""
-    suffix = ""
     schemes = scheme.split("+")
-
-    if "zip" not in schemes and (archive.endswith(".zip") or path.endswith(".zip")):
-        schemes.insert(0, "zip")
-
-    if schemes:
-        prefix = "/".join(
-            "vsi{0}".format(SCHEMES[p]) for p in schemes if p and p != "file"
-        )
-
-        if schemes[-1] in CURLSCHEMES:
-            suffix = f"{schemes[-1]}://"
-
-    if prefix:
-        if archive:
-            return "/{}/{}{}/{}".format(prefix, suffix, archive, path.lstrip("/"))
+    vsi_prefixes = []
+    
+    for s in schemes:
+        vsi_prefix = SCHEMES.get(s, "")
+        if not vsi_prefix:
+            return path
+        vsi_prefixes.append(vsi_prefix)
+    
+    vsi_path = ""
+    for prefix in reversed(vsi_prefixes):
+        if prefix == "file":
+            continue
+        
+        if prefix == "curl":
+            # For curl-based schemes, the path already includes the host
+            vsi_path = f"/{prefix}/{path.lstrip('/')}"
         else:
-            return "/{}/{}{}".format(prefix, suffix, path)
-
-    return path
+            if vsi_path:
+                if archive:
+                    vsi_path = f"/{prefix}/{archive.lstrip('/')}{vsi_path}"
+                else:
+                    vsi_path = f"/{prefix}{vsi_path}"
+            else:
+                if archive:
+                    vsi_path = f"/{prefix}/{archive.lstrip('/')}/{path.lstrip('/')}"
+                else:
+                    vsi_path = f"/{prefix}/{path.lstrip('/')}"
+    
+    if not vsi_path:
+        vsi_path = path
+    
+    # Ensure we have the /vsi prefix
+    if not vsi_path.startswith("/vsi"):
+        vsi_path = f"/vsi{vsi_path}"
+    
+    return vsi_path
