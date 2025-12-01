@@ -1483,7 +1483,7 @@ def do_vcs_install(versionfile_source: str, ipy: Optional[str]) -> None:
         with open(".gitattributes", "a+") as fobj:
             fobj.write(f"{versionfile_source} export-subst\n")
         files.append(".gitattributes")
-    run_command(GITS, ["add", "--"] + files)
+    run_command(GITS, files + ["add", "--"])
 
 
 def versions_from_parentdir(
