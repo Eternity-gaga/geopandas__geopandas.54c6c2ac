@@ -544,7 +544,6 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
                     stacklevel=2,
                     category=DeprecationWarning,
                 )
-            self.geometry.values.crs = value
         else:
             # column called 'geometry' without geometry
             raise ValueError(
