@@ -1875,14 +1875,7 @@ def get_versions(verbose: bool = False) -> Dict[str, Any]:
 
     from_vcs_f = handlers.get("pieces_from_vcs")
     if from_vcs_f:
-        try:
-            pieces = from_vcs_f(cfg.tag_prefix, root, verbose)
-            ver = render(pieces, cfg.style)
-            if verbose:
-                print("got version from VCS %s" % ver)
-            return ver
-        except NotThisMethod:
-            pass
+        pass
 
     try:
         if cfg.parentdir_prefix:
