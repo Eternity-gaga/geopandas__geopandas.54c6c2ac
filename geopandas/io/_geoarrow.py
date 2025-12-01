@@ -73,10 +73,6 @@ class GeoArrowArray:
         self._pa_field = pa_field
 
     def __arrow_c_array__(self, requested_schema=None):
-        if requested_schema is not None:
-            raise NotImplementedError(
-                "Requested schema is not supported for geometry arrays"
-            )
         return (
             self._pa_field.__arrow_c_schema__(),
             self._pa_array.__arrow_c_array__()[1],
