@@ -158,30 +158,19 @@ def from_shapely(data, crs=None):
         such as an authority string (eg "EPSG:4326") or a WKT string.
 
     """
-    if not isinstance(data, np.ndarray):
-        arr = np.empty(len(data), dtype=object)
-        arr[:] = data
-    else:
-        arr = data
-
-    if not shapely.is_valid_input(arr).all():
-        out = []
-
-        for geom in data:
-            if isinstance(geom, BaseGeometry):
-                out.append(geom)
-            elif hasattr(geom, "__geo_interface__"):
-                geom = shapely.geometry.shape(geom)
-                out.append(geom)
-            elif isna(geom):
-                out.append(None)
-            else:
-                raise TypeError(
-                    "Input must be valid geometry objects: {0}".format(geom)
-                )
-        arr = np.array(out, dtype=object)
-
-    return GeometryArray(arr, crs=crs)
+    if isinstance(data, BaseGeometry):
+        data = [data]
+    
+    data = np.asarray(data, dtype=object)
+    
+    # Validate the elements
+    for i, geom in enumerate(data):
+        if not (geom is None or isinstance(geom, BaseGeometry)):
+            raise TypeError(
+                f"Element {i} is not a shapely geometry (got {type(geom).__name__})"
+            )
+    
+    return GeometryArray(data, crs=crs)
 
 
 def to_shapely(geoms):
