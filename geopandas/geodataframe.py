@@ -528,30 +528,20 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
     @crs.setter
     def crs(self, value):
         """Sets the value of the crs"""
-        if self._geometry_column_name is None:
-            raise ValueError(
-                "Assigning CRS to a GeoDataFrame without a geometry column is not "
-                "supported. Use GeoDataFrame.set_geometry to set the active "
-                "geometry column.",
+        if value is not None and not HAS_PYPROJ:
+            raise ImportError(
+                "Setting CRS of a GeoDataFrame requires the 'pyproj' package, "
+                "but it is not installed or does not import correctly. "
             )
-
-        if hasattr(self.geometry.values, "crs"):
-            if self.crs is not None:
-                warnings.warn(
-                    "Overriding the CRS of a GeoDataFrame that already has CRS. "
-                    "This unsafe behavior will be deprecated in future versions. "
-                    "Use GeoDataFrame.set_crs method instead",
-                    stacklevel=2,
-                    category=DeprecationWarning,
-                )
-            self.geometry.values.crs = value
-        else:
-            # column called 'geometry' without geometry
-            raise ValueError(
-                "Assigning CRS to a GeoDataFrame without an active geometry "
-                "column is not supported. Use GeoDataFrame.set_geometry to set "
-                "the active geometry column.",
+        try:
+            geometry = self.geometry
+        except AttributeError:
+            raise AttributeError(
+                "The CRS attribute of a GeoDataFrame without an active "
+                "geometry column is not defined. Use GeoDataFrame.set_geometry "
+                "to set the active geometry column."
             )
+        geometry.crs = value
 
     def __setstate__(self, state):
         # overriding DataFrame method for compat with older pickles (CRS handling)
