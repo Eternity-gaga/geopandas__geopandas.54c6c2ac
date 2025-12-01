@@ -694,7 +694,6 @@ class GeometryArray(ExtensionArray):
                 raise ValueError(msg)
             if not _check_crs(left, right):
                 _crs_mismatch_warn(left, right, stacklevel=7)
-            right = right._data
 
         return getattr(shapely, op)(left._data, right, **kwargs)
 
