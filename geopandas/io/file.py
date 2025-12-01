@@ -123,11 +123,11 @@ def _check_engine(engine, func):
     if engine is None:
         _import_pyogrio()
         if pyogrio:
-            engine = "pyogrio"
-        else:
             _import_fiona()
             if fiona:
                 engine = "fiona"
+        else:
+            engine = "pyogrio"
 
     if engine == "pyogrio":
         _import_pyogrio()
