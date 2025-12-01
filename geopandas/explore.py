@@ -771,10 +771,6 @@ def _tooltip_popup(type, fields, gdf, **kwds):
     else:
         if fields is True:
             fields = gdf.columns.drop(gdf.geometry.name).to_list()
-        elif isinstance(fields, int):
-            fields = gdf.columns.drop(gdf.geometry.name).to_list()[:fields]
-        elif isinstance(fields, str):
-            fields = [fields]
 
     for field in ["__plottable_column", "__folium_color"]:
         if field in fields:
