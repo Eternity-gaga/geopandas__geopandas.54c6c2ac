@@ -1202,12 +1202,6 @@ class GeometryArray(ExtensionArray):
     def take(self, indices, allow_fill=False, fill_value=None):
         from pandas.api.extensions import take
 
-        if allow_fill:
-            if fill_value is None or pd.isna(fill_value):
-                fill_value = None
-            elif not _is_scalar_geometry(fill_value):
-                raise TypeError("provide geometry or None as fill value")
-
         result = take(self._data, indices, allow_fill=allow_fill, fill_value=fill_value)
         if allow_fill and fill_value is None:
             result[~shapely.is_valid_input(result)] = None
