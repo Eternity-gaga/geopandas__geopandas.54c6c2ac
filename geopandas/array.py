@@ -435,7 +435,7 @@ class GeometryArray(ExtensionArray):
         if isinstance(value, pd.DataFrame):
             value = value.values.flatten()
         if isinstance(value, (list, np.ndarray)):
-            value = from_shapely(value)
+            pass
         if isinstance(value, GeometryArray):
             if isinstance(key, numbers.Integral):
                 raise ValueError("cannot set a single element with an array")
@@ -450,8 +450,6 @@ class GeometryArray(ExtensionArray):
             else:
                 raise TypeError("should be valid geometry")
             if isinstance(key, (slice, list, np.ndarray)):
-                value_array = np.empty(1, dtype=object)
-                value_array[:] = [value]
                 self._data[key] = value_array
             else:
                 self._data[key] = value
