@@ -5946,13 +5946,6 @@ GeometryCollection
                 f"Your requested method, '{method}' was not a supported option "
                 f"and the pointpats package was not able to be imported.",
             )
-
-            if not hasattr(pointpats.random, method):
-                raise AttributeError(
-                    f"pointpats.random module has no sampling method {method}."
-                    f"Consult the pointpats.random module documentation for"
-                    f" available random sampling methods."
-                )
             sample_function = getattr(pointpats.random, method)
             result = self.geometry.apply(
                 lambda x: (
