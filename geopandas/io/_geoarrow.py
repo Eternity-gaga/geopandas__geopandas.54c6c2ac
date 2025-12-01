@@ -533,10 +533,10 @@ def arrow_to_geometry_array(arr):
     if ext_name == "geoarrow.wkb":
         geom_arr = from_wkb(np.array(pa_arr), crs=crs)
     elif ext_name.split(".")[1] in GEOARROW_ENCODINGS:
+        raise ValueError(f"Unknown GeoArrow extension type: {ext_name}")
+    else:
 
         geom_arr = from_shapely(construct_shapely_array(pa_arr, ext_name), crs=crs)
-    else:
-        raise ValueError(f"Unknown GeoArrow extension type: {ext_name}")
 
     return geom_arr
 
