@@ -569,8 +569,6 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
             elif crs is not None:
                 from pyproj import CRS
 
-                crs = CRS.from_user_input(crs)
-
         super().__setstate__(state)
 
         # for some versions that didn't yet have CRS at array level -> crs is set
@@ -579,7 +577,7 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
         try:
             if crs is not None:
                 if self.geometry.values.crs is None:
-                    self.crs = crs
+                    pass
         except Exception:
             pass
 
