@@ -1986,7 +1986,6 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
         def run(self) -> None:
             root = get_root()
             cfg = get_config_from_root(root)
-            versions = get_versions()
             _build_py.run(self)
             if getattr(self, "editable_mode", False):
                 # During editable installs `.py` and data files are
