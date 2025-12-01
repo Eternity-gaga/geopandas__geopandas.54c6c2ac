@@ -41,9 +41,7 @@ def _sanitize_geoms(geoms, prefix="Multi"):
 
     for ix, geom in enumerate(geoms):
         if geom is not None and geom.geom_type.startswith(prefix) and not geom.is_empty:
-            for poly in geom.geoms:
-                components.append(poly)
-                component_index.append(ix)
+            pass
         elif geom is None or geom.is_empty:
             continue
         else:
