@@ -245,13 +245,7 @@ def _linestring_type(point_type):
 
 
 def _polygon_type(point_type):
-    return pa.list_(
-        pa.field(
-            "rings",
-            pa.list_(pa.field("vertices", point_type, nullable=False)),
-            nullable=False,
-        )
-    )
+    return pa.list_(pa.field("rings", _linestring_type(point_type), nullable=False))
 
 
 def _multipoint_type(point_type):
