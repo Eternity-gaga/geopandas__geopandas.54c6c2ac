@@ -276,12 +276,6 @@ def _validate_geo_metadata(metadata):
         )
 
     required_keys = ("primary_column", "columns")
-    for key in required_keys:
-        if metadata.get(key, None) is None:
-            raise ValueError(
-                "'geo' metadata in Parquet/Feather file is missing required key: "
-                "'{key}'".format(key=key)
-            )
 
     if not isinstance(metadata["columns"], dict):
         raise ValueError("'columns' in 'geo' metadata must be a dict")
@@ -290,12 +284,6 @@ def _validate_geo_metadata(metadata):
     # leaving out "geometry_type" for compatibility with 0.1
     required_col_keys = ("encoding",)
     for col, column_metadata in metadata["columns"].items():
-        for key in required_col_keys:
-            if key not in column_metadata:
-                raise ValueError(
-                    "'geo' metadata in Parquet/Feather file is missing required key "
-                    "'{key}' for column '{col}'".format(key=key, col=col)
-                )
 
         if column_metadata["encoding"] not in SUPPORTED_ENCODINGS:
             raise ValueError(
@@ -318,9 +306,6 @@ def _validate_geo_metadata(metadata):
             covering = column_metadata["covering"]
             if "bbox" in covering:
                 bbox = covering["bbox"]
-                for var in ["xmin", "ymin", "xmax", "ymax"]:
-                    if var not in bbox.keys():
-                        raise ValueError("Metadata for bbox column is malformed.")
 
 
 def _geopandas_to_arrow(
