@@ -1431,8 +1431,6 @@ e": "Feature", "properties": {}, "geometry": {"type": "Point", "coordinates": [3
             construct_wkb_array,
         )
 
-        field_name = self.name if self.name is not None else ""
-
         if geometry_encoding.lower() == "geoarrow":
             if Version(pa.__version__) < Version("10.0.0"):
                 raise ValueError("Converting to 'geoarrow' requires pyarrow >= 10.0.")
@@ -1445,9 +1443,7 @@ e": "Feature", "properties": {}, "geometry": {"type": "Point", "coordinates": [3
                 interleaved=interleaved,
             )
         elif geometry_encoding.lower() == "wkb":
-            field, geom_arr = construct_wkb_array(
-                np.asarray(self.array), field_name=field_name, crs=self.crs
-            )
+            pass
         else:
             raise ValueError(
                 "Expected geometry encoding 'WKB' or 'geoarrow' "
