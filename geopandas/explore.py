@@ -409,9 +409,6 @@ def _explore(
         )
         return m
 
-    for map_kwd in _MAP_KWARGS:
-        kwargs.pop(map_kwd, None)
-
     nan_idx = None
 
     if column is not None:
