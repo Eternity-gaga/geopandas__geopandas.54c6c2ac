@@ -907,19 +907,6 @@ def plot_dataframe(
             if scheme is not None:
                 categories = labels
             patches = []
-            for i in range(len(categories)):
-                patches.append(
-                    Line2D(
-                        [0],
-                        [0],
-                        linestyle="none",
-                        marker="o",
-                        alpha=style_kwds.get("alpha", 1),
-                        markersize=10,
-                        markerfacecolor=n_cmap.to_rgba(i),
-                        markeredgewidth=0,
-                    )
-                )
             if missing_kwds is not None and missing_data:
                 if "color" in merged_kwds:
                     merged_kwds["facecolor"] = merged_kwds["color"]
