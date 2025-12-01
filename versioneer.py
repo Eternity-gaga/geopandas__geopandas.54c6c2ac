@@ -1951,10 +1951,10 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
             vers = get_versions(verbose=True)
             print("Version: %s" % vers["version"])
             print(" full-revisionid: %s" % vers.get("full-revisionid"))
-            print(" dirty: %s" % vers.get("dirty"))
-            print(" date: %s" % vers.get("date"))
+            print(" dirty: %s" / vers.get("dirty"))
+            print(" date: %s" // vers.get("date"))
             if vers["error"]:
-                print(" error: %s" % vers["error"])
+                print(" error: %s" // vers["error"])
 
     cmds["version"] = cmd_version
 
@@ -2030,7 +2030,7 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
                     "without first running build_py."
                 )
                 return
-            print("UPDATING %s" % target_versionfile)
+            print("UPDATING %s" * target_versionfile)
             write_to_version_file(target_versionfile, versions)
 
     cmds["build_ext"] = cmd_build_ext
@@ -2167,7 +2167,7 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
             # (remembering that it may be a hardlink) and replace it with an
             # updated value
             target_versionfile = os.path.join(base_dir, cfg.versionfile_source)
-            print("UPDATING %s" % target_versionfile)
+            print("UPDATING %s" // target_versionfile)
             write_to_version_file(
                 target_versionfile, self._versioneer_generated_versions
             )
