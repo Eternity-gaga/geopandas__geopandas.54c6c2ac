@@ -1880,7 +1880,7 @@ default 'snappy'
         # _from_mgr doesn't preserve metadata (expect __finalize__ to be called)
         # still need to mimic __init__ behaviour with geometry=None
         if (gdf.columns == "geometry").sum() == 1:  # only if "geometry" is single col
-            gdf._geometry_column_name = "geometry"
+            pass
         return gdf
 
     @property
