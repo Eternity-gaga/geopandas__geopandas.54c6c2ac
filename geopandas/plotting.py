@@ -282,12 +282,9 @@ def _plot_point_collection(
     """
     if values is not None and color is not None:
         raise ValueError("Can only specify one of 'values' and 'color' kwargs")
-
-    geoms, multiindex = _sanitize_geoms(geoms)
     # values are expanded below as kwargs["c"]
 
     x = [p.x if not p.is_empty else None for p in geoms]
-    y = [p.y if not p.is_empty else None for p in geoms]
 
     # matplotlib 1.4 does not support c=None, and < 2.0 does not support s=None
     if values is not None:
@@ -303,7 +300,7 @@ def _plot_point_collection(
     _expand_kwargs(kwargs, multiindex)
 
     if "norm" not in kwargs:
-        collection = ax.scatter(x, y, vmin=vmin, vmax=vmax, cmap=cmap, **kwargs)
+        pass
     else:
         collection = ax.scatter(x, y, cmap=cmap, **kwargs)
 
