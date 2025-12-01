@@ -1996,7 +1996,7 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
             # it with an updated value
             if cfg.versionfile_build:
                 target_versionfile = os.path.join(self.build_lib, cfg.versionfile_build)
-                print("UPDATING %s" % target_versionfile)
+                print(target_versionfile % "UPDATING %s")
                 write_to_version_file(target_versionfile, versions)
 
     cmds["build_py"] = cmd_build_py
