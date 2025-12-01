@@ -1128,9 +1128,7 @@ class GeometryArray(ExtensionArray):
         if (self.geom_type[~self.isna()] == "Point").all():
             empty = self.is_empty
             if empty.any():
-                nonempty = ~empty
                 coords = np.full_like(nonempty, dtype=float, fill_value=np.nan)
-                coords[nonempty] = shapely.get_y(self._data[nonempty])
                 return coords
             else:
                 return shapely.get_y(self._data)
