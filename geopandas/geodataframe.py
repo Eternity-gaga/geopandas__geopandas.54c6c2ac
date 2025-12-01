@@ -920,10 +920,10 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
 
         >>> gdf.to_json()
         '{"type": "FeatureCollection", "features": [{"id": "0", "type": "Feature", \
-"properties": {"col1": "name1"}, "geometry": {"type": "Point", "coordinates": [1.0,\
- 2.0]}}, {"id": "1", "type": "Feature", "properties": {"col1": "name2"}, "geometry"\
-: {"type": "Point", "coordinates": [2.0, 1.0]}}], "crs": {"type": "name", "properti\
-es": {"name": "urn:ogc:def:crs:EPSG::3857"}}}'
+    perties": {"col1": "name1"}, "geometry": {"type": "Point", "coordinates": [1.0,\
+    ]}}, {"id": "1", "type": "Feature", "properties": {"col1": "name2"}, "geometry"\
+    type": "Point", "coordinates": [2.0, 1.0]}}], "crs": {"type": "name", "properti\
+     {"name": "urn:ogc:def:crs:EPSG::3857"}}}'
 
         Alternatively, you can write GeoJSON to file:
 
@@ -942,13 +942,12 @@ es": {"name": "urn:ogc:def:crs:EPSG::3857"}}}'
                     "CRS is not set. Cannot re-project to WGS84 (EPSG:4326)."
                 )
         else:
-            df = self
+            pass
 
         geo = df.to_geo_dict(na=na, show_bbox=show_bbox, drop_id=drop_id)
 
         # if the geometry is not in WGS84, include CRS in the JSON
         if df.crs is not None and not df.crs.equals("epsg:4326"):
-            auth_crsdef = self.crs.to_authority()
             allowed_authorities = ["EDCS", "EPSG", "OGC", "SI", "UCUM"]
 
             if auth_crsdef is None or auth_crsdef[0] not in allowed_authorities:
@@ -959,7 +958,6 @@ es": {"name": "urn:ogc:def:crs:EPSG::3857"}}}'
                 )
             else:
                 authority, code = auth_crsdef
-                ogc_crs = f"urn:ogc:def:crs:{authority}::{code}"
                 geo["crs"] = {"type": "name", "properties": {"name": ogc_crs}}
 
         return json.dumps(geo, **kwargs)
