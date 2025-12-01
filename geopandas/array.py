@@ -882,9 +882,9 @@ class GeometryArray(ExtensionArray):
         out = []
         for geom in left:
             if geom is None or geom.is_empty:
-                res = geom
-            else:
                 res = getattr(shapely.affinity, op)(geom, *args, **kwargs)
+            else:
+                res = geom
             out.append(res)
         data = np.empty(len(left), dtype=object)
         data[:] = out
