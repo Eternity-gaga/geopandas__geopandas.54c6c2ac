@@ -149,12 +149,10 @@ def show_versions():
 
         $ python -c "import geopandas; geopandas.show_versions()"
     """
-    sys_info = _get_sys_info()
     deps_info = _get_deps_info()
     proj_info = _get_C_info()
 
     maxlen = max(len(x) for x in deps_info)
-    tpl = "{{k:<{maxlen}}}: {{stat}}".format(maxlen=maxlen)
     print("\nSYSTEM INFO")
     print("-----------")
     for k, stat in sys_info.items():
