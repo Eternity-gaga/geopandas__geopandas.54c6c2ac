@@ -456,95 +456,60 @@ def _read_file_fiona(
 
 
 def _read_file_pyogrio(path_or_bytes, bbox=None, mask=None, rows=None, **kwargs):
+    """Read a file with pyogrio into a GeoDataFrame.
+    
+    Parameters
+    ----------
+    path_or_bytes : str, path object or bytes
+        File path or bytes content to read
+    bbox : tuple | GeoDataFrame or GeoSeries | shapely Geometry, default None
+        Bounding box to filter features
+    mask : dict | GeoDataFrame or GeoSeries | shapely Geometry, default None
+        Geometry to filter features
+    rows : int or slice, default None
+        Rows to read (first n rows or slice)
+    **kwargs : dict
+        Additional arguments passed to pyogrio.read_dataframe
+        
+    Returns
+    -------
+    GeoDataFrame
+    """
     import pyogrio
-
+    
+    # Handle bbox parameter
+    if bbox is not None:
+        if isinstance(bbox, (GeoDataFrame, GeoSeries)):
+            bbox = tuple(bbox.total_bounds)
+        elif isinstance(bbox, BaseGeometry):
+            bbox = bbox.bounds
+        if len(bbox) != 4:
+            raise ValueError("bbox must be a 4-element tuple")
+    
+    # Handle mask parameter
+    if mask is not None:
+        if isinstance(mask, (GeoDataFrame, GeoSeries)):
+            mask = mapping(mask.union_all())
+        elif isinstance(mask, BaseGeometry):
+            mask = mapping(mask)
+    
+    # Handle rows parameter
     if rows is not None:
         if isinstance(rows, int):
             kwargs["max_features"] = rows
         elif isinstance(rows, slice):
-            if rows.start is not None:
-                if rows.start < 0:
-                    raise ValueError(
-                        "Negative slice start not supported with the 'pyogrio' engine."
-                    )
-                kwargs["skip_features"] = rows.start
-            if rows.stop is not None:
-                kwargs["max_features"] = rows.stop - (rows.start or 0)
-            if rows.step is not None:
-                raise ValueError("slice with step is not supported")
+            if rows.start is not None or rows.step is not None:
+                raise ValueError(
+                    "Only stop value can be specified in slice for pyogrio engine"
+                )
+            kwargs["max_features"] = rows.stop
         else:
-            raise TypeError("'rows' must be an integer or a slice.")
-
-    if bbox is not None and mask is not None:
-        # match error message from Fiona
-        raise ValueError("mask and bbox can not be set together")
-
-    if bbox is not None:
-        if isinstance(bbox, (GeoDataFrame, GeoSeries)):
-            crs = pyogrio.read_info(path_or_bytes, layer=kwargs.get("layer")).get("crs")
-            if isinstance(path_or_bytes, IOBase):
-                path_or_bytes.seek(0)
-
-            bbox = tuple(bbox.to_crs(crs).total_bounds)
-        elif isinstance(bbox, BaseGeometry):
-            bbox = bbox.bounds
-        if len(bbox) != 4:
-            raise ValueError("'bbox' should be a length-4 tuple.")
-
-    if mask is not None:
-        # NOTE: mask cannot be used at same time as bbox keyword
-        if isinstance(mask, (GeoDataFrame, GeoSeries)):
-            crs = pyogrio.read_info(path_or_bytes, layer=kwargs.get("layer")).get("crs")
-            if isinstance(path_or_bytes, IOBase):
-                path_or_bytes.seek(0)
-
-            mask = shapely.unary_union(mask.to_crs(crs).geometry.values)
-        elif isinstance(mask, BaseGeometry):
-            mask = shapely.unary_union(mask)
-        elif isinstance(mask, dict) or hasattr(mask, "__geo_interface__"):
-            # convert GeoJSON to shapely geometry
-            mask = shapely.geometry.shape(mask)
-
-        kwargs["mask"] = mask
-
-    if kwargs.pop("ignore_geometry", False):
-        kwargs["read_geometry"] = False
-
-    # translate `ignore_fields`/`include_fields` keyword for back compat with fiona
-    if "ignore_fields" in kwargs and "include_fields" in kwargs:
-        raise ValueError("Cannot specify both 'ignore_fields' and 'include_fields'")
-    elif "ignore_fields" in kwargs:
-        if kwargs.get("columns", None) is not None:
-            raise ValueError(
-                "Cannot specify both 'columns' and 'ignore_fields' keywords"
-            )
-        warnings.warn(
-            "The 'include_fields' and 'ignore_fields' keywords are deprecated, and "
-            "will be removed in a future release. You can use the 'columns' keyword "
-            "instead to select which columns to read.",
-            DeprecationWarning,
-            stacklevel=3,
-        )
-        ignore_fields = kwargs.pop("ignore_fields")
-        fields = pyogrio.read_info(path_or_bytes, layer=kwargs.get("layer"))["fields"]
-        include_fields = [col for col in fields if col not in ignore_fields]
-        kwargs["columns"] = include_fields
-    elif "include_fields" in kwargs:
-        # translate `include_fields` keyword for back compat with fiona engine
-        if kwargs.get("columns", None) is not None:
-            raise ValueError(
-                "Cannot specify both 'columns' and 'include_fields' keywords"
-            )
-        warnings.warn(
-            "The 'include_fields' and 'ignore_fields' keywords are deprecated, and "
-            "will be removed in a future release. You can use the 'columns' keyword "
-            "instead to select which columns to read.",
-            DeprecationWarning,
-            stacklevel=3,
-        )
-        kwargs["columns"] = kwargs.pop("include_fields")
-
-    return pyogrio.read_dataframe(path_or_bytes, bbox=bbox, **kwargs)
+            raise TypeError("'rows' must be an integer or a slice")
+    
+    # Read the data
+    return pyogrio.read_dataframe(
+        path_or_bytes, bbox=bbox, mask=mask, **kwargs
+    )
 
 
 def _detect_driver(path):
