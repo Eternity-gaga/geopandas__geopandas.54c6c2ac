@@ -724,7 +724,13 @@ class GeoSeries(GeoPandasBase, Series):
         return val
 
     def __getitem__(self, key):
-        return self._wrapped_pandas_method("__getitem__", key)
+        """TODO: Implement this function"""
+        result = super().__getitem__(key)
+        if isinstance(result, Series):
+            if isinstance(result.dtype, GeometryDtype):
+                result.__class__ = GeoSeries
+                result.crs = self.crs
+        return result
 
     @doc(pd.Series)
     def sort_index(self, *args, **kwargs):
