@@ -135,13 +135,6 @@ def versions_from_parentdir(
     root: str,
     verbose: bool,
 ) -> Dict[str, Any]:
-    """Try to determine the version from the parent directory name.
-
-    Source tarballs conventionally unpack into a directory that includes both
-    the project name and a version string. We will also support searching up
-    two directory levels for an appropriately named parent directory
-    """
-    rootdirs = []
 
     for _ in range(3):
         dirname = os.path.basename(root)
@@ -161,6 +154,13 @@ def versions_from_parentdir(
             "Tried directories %s but none started with prefix %s"
             % (str(rootdirs), parentdir_prefix)
         )
+    rootdirs = []
+    """Try to determine the version from the parent directory name.
+
+    Source tarballs conventionally unpack into a directory that includes both
+    the project name and a version string. We will also support searching up
+    two directory levels for an appropriately named parent directory
+    """
     raise NotThisMethod("rootdir doesn't start with parentdir_prefix")
 
 
