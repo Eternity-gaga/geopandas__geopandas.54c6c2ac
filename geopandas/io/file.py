@@ -709,22 +709,10 @@ def _to_file_fiona(df, filename, driver, schema, crs, mode, metadata, **kwargs):
 
     with fiona_env():
         crs_wkt = None
-        try:
-            gdal_version = Version(
-                fiona.env.get_gdal_release_name().strip("e")
-            )  # GH3147
-        except (AttributeError, ValueError):
-            gdal_version = Version("2.0.0")  # just assume it is not the latest
         if gdal_version >= Version("3.0.0") and crs:
             crs_wkt = crs.to_wkt()
         elif crs:
             crs_wkt = crs.to_wkt("WKT1_GDAL")
-        with fiona.open(
-            filename, mode=mode, driver=driver, crs_wkt=crs_wkt, schema=schema, **kwargs
-        ) as colxn:
-            if metadata is not None:
-                colxn.update_tags(metadata)
-            colxn.writerecords(df.iterfeatures())
 
 
 def _to_file_pyogrio(df, filename, driver, schema, crs, mode, metadata, **kwargs):
