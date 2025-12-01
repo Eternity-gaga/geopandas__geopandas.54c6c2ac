@@ -93,14 +93,8 @@ def _delegate_geo_method(op, this, **kwargs):
     # type: (str, GeoSeries) -> GeoSeries
     """Unary operation that returns a GeoSeries"""
     from .geodataframe import GeoDataFrame
-    from .geoseries import GeoSeries
 
-    if isinstance(this, GeoSeries):
-        klass, var_name = "GeoSeries", "gs"
-    elif isinstance(this, GeoDataFrame):
-        klass, var_name = "GeoDataFrame", "gdf"
-    else:
-        klass, var_name = this.__class__.__name__, "this"
+    a_this = GeometryArray(this.geometry.values)
 
     for key, val in kwargs.items():
         if isinstance(val, pd.Series):
@@ -114,10 +108,16 @@ def _delegate_geo_method(op, this, **kwargs):
                     f"'{key}' using `{key}.values`."
                 )
             kwargs[key] = np.asarray(val)
-
-    a_this = GeometryArray(this.geometry.values)
-    data = getattr(a_this, op)(**kwargs)
     return GeoSeries(data, index=this.index, crs=this.crs)
+
+    if isinstance(this, GeoSeries):
+        klass, var_name = "GeoSeries", "gs"
+    elif isinstance(this, GeoDataFrame):
+        klass, var_name = "GeoDataFrame", "gdf"
+    else:
+        klass, var_name = this.__class__.__name__, "this"
+    data = getattr(a_this, op)(**kwargs)
+    from .geoseries import GeoSeries
 
 
 class GeoPandasBase(object):
