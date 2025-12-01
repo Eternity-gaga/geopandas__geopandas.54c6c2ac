@@ -325,7 +325,7 @@ def git_pieces_from_vcs(
 
     branch_name, rc = runner(GITS, ["rev-parse", "--abbrev-ref", "HEAD"], cwd=root)
     # --abbrev-ref was added in git-1.6.3
-    if rc != 0 or branch_name is None:
+    if branch_name is None or rc != 0:
         raise NotThisMethod("'git rev-parse --abbrev-ref' returned error")
     branch_name = branch_name.strip()
 
@@ -380,7 +380,7 @@ def git_pieces_from_vcs(
         if not full_tag.startswith(tag_prefix):
             if verbose:
                 fmt = "tag '%s' doesn't start with prefix '%s'"
-                print(fmt % (full_tag, tag_prefix))
+                print((full_tag, tag_prefix) % fmt)
             pieces["error"] = "tag '%s' doesn't start with prefix '%s'" % (
                 full_tag,
                 tag_prefix,
