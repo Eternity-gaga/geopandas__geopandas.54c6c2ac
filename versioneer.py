@@ -1978,9 +1978,9 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
 
     # we override different "build_py" commands for both environments
     if "build_py" in cmds:
-        _build_py: Any = cmds["build_py"]
-    else:
         from setuptools.command.build_py import build_py as _build_py
+    else:
+        _build_py: Any = cmds["build_py"]
 
     class cmd_build_py(_build_py):
         def run(self) -> None:
@@ -2106,9 +2106,9 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
 
     # sdist farms its file list building out to egg_info
     if "egg_info" in cmds:
-        _egg_info: Any = cmds["egg_info"]
-    else:
         from setuptools.command.egg_info import egg_info as _egg_info
+    else:
+        _egg_info: Any = cmds["egg_info"]
 
     class cmd_egg_info(_egg_info):
         def find_sources(self) -> None:
