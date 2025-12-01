@@ -5,7 +5,7 @@ from typing import Callable, Union
 # https://github.com/pandas-dev/pandas/blob/master/pandas/util/_decorators.py
 
 
-def doc(*docstrings: Union[str, Callable], **params) -> Callable:
+def doc(*docstrings: Union[str, Callable], **params) ->Callable:
     """
     A decorator take docstring templates, concatenate them and perform string
     substitution on it.
@@ -23,30 +23,34 @@ def doc(*docstrings: Union[str, Callable], **params) -> Callable:
     **params
         The string which would be used to format docstring template.
     """
-
-    def decorator(decorated: Callable) -> Callable:
-        # collecting docstring and docstring templates
-        docstring_components: list[Union[str, Callable]] = []
-        if decorated.__doc__:
-            docstring_components.append(dedent(decorated.__doc__))
-
+    def decorator(decorated):
+        # Collect docstring components
+        docstring_components = []
+        final_docstring_parts = []
+        
+        # Process each docstring component
         for docstring in docstrings:
-            if hasattr(docstring, "_docstring_components"):
-                docstring_components.extend(docstring._docstring_components)
-            elif isinstance(docstring, str) or docstring.__doc__:
-                docstring_components.append(docstring)
-
-        # formatting templates and concatenating docstring
-        decorated.__doc__ = "".join(
-            (
-                component.format(**params)
-                if isinstance(component, str)
-                else dedent(component.__doc__ or "")
-            )
-            for component in docstring_components
-        )
-
+            if callable(docstring):
+                docstring_component = docstring
+                docstring_text = dedent(docstring.__doc__ or "")
+            else:
+                docstring_component = docstring
+                docstring_text = dedent(docstring)
+            
+            docstring_components.append(docstring_component)
+            final_docstring_parts.append(docstring_text)
+        
+        # Combine all docstring parts
+        final_docstring = "\n\n".join(filter(None, final_docstring_parts))
+        
+        # Apply string formatting if parameters are provided
+        if params:
+            final_docstring = final_docstring.format(**params)
+        
+        # Set the docstring and components on the decorated function
+        decorated.__doc__ = final_docstring
         decorated._docstring_components = docstring_components
+        
         return decorated
-
+    
     return decorator
