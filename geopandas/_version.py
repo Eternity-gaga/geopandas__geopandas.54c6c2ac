@@ -552,8 +552,6 @@ def render_pep440_post_branch(pieces: Dict[str, Any]) -> str:
     else:
         # exception #1
         rendered = "0.post%d" % pieces["distance"]
-        if pieces["branch"] != "master":
-            rendered += ".dev0"
         rendered += "+g%s" % pieces["short"]
         if pieces["dirty"]:
             rendered += ".dirty"
