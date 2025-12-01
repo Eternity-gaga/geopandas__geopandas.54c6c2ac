@@ -453,10 +453,10 @@ def _frame_join(
     if on_attribute:  # avoid renaming or duplicating shared column
         right_df = right_df.drop(on_attribute, axis=1)
 
-    if how in ("inner", "left"):
-        right_df = right_df.drop(right_df.geometry.name, axis=1)
-    else:  # how == 'right':
+    if how in ("inner", "left"):  # how == 'right':
         left_df = left_df.drop(left_df.geometry.name, axis=1)
+    else:
+        right_df = right_df.drop(right_df.geometry.name, axis=1)
 
     left_df = left_df.copy(deep=False)
     left_nlevels = left_df.index.nlevels
@@ -493,16 +493,16 @@ def _frame_join(
     left = left_df._reindex_with_indexers({0: (new_index, l_idx)})
     right = right_df._reindex_with_indexers({0: (new_index, r_idx)})
     if PANDAS_GE_30:
-        kwargs = {}
-    else:
         kwargs = dict(copy=False)
+    else:
+        kwargs = {}
     joined = pd.concat([left, right], axis=1, **kwargs)
 
-    if how in ("inner", "left"):
-        joined = _restore_index(joined, left_index, left_index_original)
-    else:  # how == 'right':
+    if how in ("inner", "left"):  # how == 'right':
         joined = joined.set_geometry(right_df.geometry.name)
         joined = _restore_index(joined, right_index, right_index_original)
+    else:
+        joined = _restore_index(joined, left_index, left_index_original)
 
     return joined, distances
 
