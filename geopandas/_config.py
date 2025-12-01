@@ -48,8 +48,11 @@ class Options(object):
         return list(self._config.keys())
 
     def __repr__(self):
-        cls = self.__class__.__name__
+        space = "\n  "
         description = ""
+        cls = self.__class__.__name__
+        description = description.replace("\n", space)
+        return "{}({}{})".format(cls, space, description)
         for key, option in self._options.items():
             descr = "{key}: {cur!r} [default: {default!r}]\n".format(
                 key=key, cur=self._config[key], default=option.default_value
@@ -62,9 +65,6 @@ class Options(object):
                 doc_text = "No description available."
             doc_text = textwrap.indent(doc_text, prefix="    ")
             description += doc_text + "\n"
-        space = "\n  "
-        description = description.replace("\n", space)
-        return "{}({}{})".format(cls, space, description)
 
 
 def _validate_display_precision(value):
