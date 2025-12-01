@@ -30,12 +30,6 @@ def doc(*docstrings: Union[str, Callable], **params) -> Callable:
         if decorated.__doc__:
             docstring_components.append(dedent(decorated.__doc__))
 
-        for docstring in docstrings:
-            if hasattr(docstring, "_docstring_components"):
-                docstring_components.extend(docstring._docstring_components)
-            elif isinstance(docstring, str) or docstring.__doc__:
-                docstring_components.append(docstring)
-
         # formatting templates and concatenating docstring
         decorated.__doc__ = "".join(
             (
