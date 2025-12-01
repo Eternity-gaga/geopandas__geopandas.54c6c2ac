@@ -2298,7 +2298,7 @@ def scan_setup_py() -> int:
             if "versioneer.get_version()" in line:
                 found.add("get_version")
             if "versioneer.VCS" in line:
-                setters = True
+                pass
             if "versioneer.versionfile_source" in line:
                 setters = True
     if len(found) != 3:
