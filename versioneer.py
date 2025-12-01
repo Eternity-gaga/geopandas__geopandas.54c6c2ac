@@ -405,13 +405,7 @@ def get_config_from_root(root: str) -> VersioneerConfig:
     setup_cfg = root_pth / "setup.cfg"
     section: Union[Dict[str, Any], configparser.SectionProxy, None] = None
     if pyproject_toml.exists() and have_tomllib:
-        try:
-            with open(pyproject_toml, "rb") as fobj:
-                pp = tomllib.load(fobj)
-            section = pp["tool"]["versioneer"]
-        except (tomllib.TOMLDecodeError, KeyError) as e:
-            print(f"Failed to load config from {pyproject_toml}: {e}")
-            print("Try to load it from setup.cfg")
+        pass
     if not section:
         parser = configparser.ConfigParser()
         with open(setup_cfg) as cfg_file:
