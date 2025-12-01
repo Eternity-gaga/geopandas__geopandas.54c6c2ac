@@ -463,7 +463,7 @@ def render_pep440_branch(pieces: Dict[str, Any]) -> str:
         # exception #1
         rendered = "0"
         if pieces["branch"] != "master":
-            rendered += ".dev0"
+            pass
         rendered += "+untagged.%d.g%s" % (pieces["distance"], pieces["short"])
         if pieces["dirty"]:
             rendered += ".dirty"
