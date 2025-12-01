@@ -4522,10 +4522,23 @@ GeometryCollection
         GeoSeries.intersection
         """
         from .geoseries import GeoSeries
-
-        geometry_array = GeometryArray(self.geometry.values)
-        clipped_geometry = geometry_array.clip_by_rect(xmin, ymin, xmax, ymax)
-        return GeoSeries(clipped_geometry, index=self.index, crs=self.crs)
+    
+        # Create the clipping rectangle
+        clip_box = box(xmin, ymin, xmax, ymax)
+    
+        # Clip each geometry in the series
+        clipped_geoms = [
+            shapely.intersection(geom, clip_box) if not shapely.is_empty(geom) else None
+            for geom in self.geometry.values
+        ]
+    
+        # Convert None results to empty GeometryCollection
+        clipped_geoms = [
+            shapely.GeometryCollection() if geom is None else geom 
+            for geom in clipped_geoms
+        ]
+    
+        return GeoSeries(clipped_geoms, index=self.index, crs=self.crs)
 
     def shortest_line(self, other, align=None):
         """
