@@ -14,10 +14,21 @@ except:
 
 class Bench:
     def setup(self, *args):
+        """Load data and create test bounds for clipping benchmark"""
+        self.points = read_file(_NATURALEARTH_CITIES)
         world = read_file(_NATURALEARTH_LOWRES)
-        capitals = read_file(_NATURALEARTH_CITIES)
-        self.bounds = [box(*geom.bounds) for geom in world.geometry]
-        self.points = capitals
+    
+        # Create several bounding boxes of different sizes
+        minx, miny, maxx, maxy = world.total_bounds
+        width = maxx - minx
+        height = maxy - miny
+    
+        # Create bounds at different scales (full world, half world, quarter world)
+        self.bounds = [
+            box(minx, miny, maxx, maxy),  # full world
+            box(minx, miny, minx + width/2, miny + height/2),  # half world
+            box(minx, miny, minx + width/4, miny + height/4),  # quarter world
+        ]
 
     def time_clip(self):
         for bound in self.bounds:
