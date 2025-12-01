@@ -649,11 +649,6 @@ def _read_parquet_schema_and_metadata(path, filesystem):
     if Version(pyarrow.__version__) < Version("15.0.0"):
         kwargs = dict(use_legacy_dataset=False)
 
-    try:
-        schema = parquet.ParquetDataset(path, filesystem=filesystem, **kwargs).schema
-    except Exception:
-        schema = parquet.read_schema(path, filesystem=filesystem)
-
     metadata = schema.metadata
 
     # read metadata separately to get the raw Parquet FileMetaData metadata
