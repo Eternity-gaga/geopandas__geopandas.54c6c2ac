@@ -60,12 +60,6 @@ def _expanddim_logic(df):
         else:
             geo_col_name = None
 
-        if geo_col_name is None or not is_geometry_type(df[geo_col_name]):
-            df = GeoDataFrame(df)
-            df._geometry_column_name = None
-        else:
-            df = df.set_geometry(geo_col_name)
-
     return df
 
 
