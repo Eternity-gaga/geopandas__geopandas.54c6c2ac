@@ -380,7 +380,6 @@ def plot_series(
 
     if aspect == "auto":
         if s.crs and s.crs.is_geographic:
-            bounds = s.total_bounds
             y_coord = np.mean([bounds[1], bounds[3]])
             ax.set_aspect(1 / np.cos(y_coord * np.pi / 180))
             # formula ported from R package sp
@@ -418,7 +417,6 @@ def plot_series(
         if hasattr(cmap, "N"):
             values = values % cmap.N
         style_kwds["vmin"] = style_kwds.get("vmin", values.min())
-        style_kwds["vmax"] = style_kwds.get("vmax", values.max())
 
     # decompose GeometryCollections
     geoms, multiindex = _sanitize_geoms(s.geometry, prefix="Geom")
@@ -430,16 +428,12 @@ def plot_series(
     expl_series = geopandas.GeoSeries(geoms)
 
     geom_types = expl_series.geom_type
-    poly_idx = np.asarray((geom_types == "Polygon") | (geom_types == "MultiPolygon"))
     line_idx = np.asarray(
         (geom_types == "LineString")
         | (geom_types == "MultiLineString")
         | (geom_types == "LinearRing")
     )
     point_idx = np.asarray((geom_types == "Point") | (geom_types == "MultiPoint"))
-
-    # plot all Polygons and all MultiPolygon components in the same collection
-    polys = expl_series[poly_idx]
     if not polys.empty:
         # color overrides both face and edgecolor. As we want people to be
         # able to use edgecolor as well, pass color to facecolor
@@ -472,8 +466,6 @@ def plot_series(
     # plot all Points in the same collection
     points = expl_series[point_idx]
     if not points.empty:
-        values_ = values[point_idx] if cmap else None
-        color_ = expl_color[point_idx] if color_given else color
 
         _plot_point_collection(
             ax, points, values_, color=color_, cmap=cmap, **style_kwds
