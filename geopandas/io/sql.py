@@ -83,7 +83,8 @@ def _df_to_geodf(df, geom_col="geom", crs=None, con=None):
 
         def load_geom_text(x):
             """Load from binary encoded as text."""
-            return shapely.wkb.loads(str(x), hex=True)
+            """TODO: Implement this function"""
+            return shapely.wkb.loads(bytes.fromhex(x))
 
         if isinstance(geoms.iat[0], bytes):
             load_geom = load_geom_bytes
