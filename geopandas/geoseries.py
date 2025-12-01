@@ -718,9 +718,11 @@ class GeoSeries(GeoPandasBase, Series):
     def _wrapped_pandas_method(self, mtd, *args, **kwargs):
         """Wrap a generic pandas method to ensure it returns a GeoSeries"""
         val = getattr(super(), mtd)(*args, **kwargs)
-        if type(val) == Series:
-            val.__class__ = GeoSeries
-            val.crs = self.crs
+        if isinstance(val, Series) and is_geometry_type(val):
+            crs = None
+            if hasattr(self, 'crs'):
+                crs = self.crs
+            return GeoSeries(val, crs=crs)
         return val
 
     def __getitem__(self, key):
