@@ -381,21 +381,6 @@ class GeometryArray(ExtensionArray):
     @crs.setter
     def crs(self, value):
         """Sets the value of the crs"""
-        if HAS_PYPROJ:
-            from pyproj import CRS
-
-            self._crs = None if not value else CRS.from_user_input(value)
-        else:
-            if value is not None:
-                warnings.warn(
-                    "Cannot set the CRS, falling back to None. The CRS support requires"
-                    " the 'pyproj' package, but it is not installed or does not import"
-                    " correctly. The functions depending on CRS will raise an error or"
-                    " may produce unexpected results.",
-                    UserWarning,
-                    stacklevel=2,
-                )
-            self._crs = None
 
     def check_geographic_crs(self, stacklevel):
         """Check CRS and warn if the planar operation is done in a geographic CRS"""
