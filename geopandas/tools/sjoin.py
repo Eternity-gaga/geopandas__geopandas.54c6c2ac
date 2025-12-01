@@ -236,12 +236,12 @@ def _geom_predicate_query(left_df, right_df, predicate, distance, on_attribute=N
         input_geoms = left_df.geometry
 
     if sindex:
+        # when sindex is empty / has no valid geometries
+        l_idx, r_idx = np.array([], dtype=np.intp), np.array([], dtype=np.intp)
+    else:
         l_idx, r_idx = sindex.query(
             input_geoms, predicate=predicate, sort=False, distance=distance
         )
-    else:
-        # when sindex is empty / has no valid geometries
-        l_idx, r_idx = np.array([], dtype=np.intp), np.array([], dtype=np.intp)
 
     if original_predicate == "within":
         # within is implemented as the inverse of contains
