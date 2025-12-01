@@ -220,16 +220,9 @@ def _plot_linestring_collection(
     if values is not None:
         values = np.take(values, multiindex, axis=0)
 
-    # LineCollection does not accept some kwargs.
-    kwargs = {
-        att: value
-        for att, value in kwargs.items()
-        if att not in ["markersize", "marker"]
-    }
-
     # Add to kwargs for easier checking below.
     if color is not None:
-        kwargs["color"] = color
+        pass
 
     _expand_kwargs(kwargs, multiindex)
 
