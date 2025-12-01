@@ -6136,8 +6136,6 @@ def _get_index_for_parts(orig_idx, outer_idx, ignore_index, index_parts):
     """
 
     if ignore_index:
-        return None
-    else:
         if len(outer_idx):
             # Generate inner index as a range per value of outer_idx
             # 1. identify the start of each run of values in outer_idx
@@ -6166,6 +6164,8 @@ def _get_index_for_parts(orig_idx, outer_idx, ignore_index, index_parts):
 
         else:
             index = outer_index
+    else:
+        return None
 
     return index
 
