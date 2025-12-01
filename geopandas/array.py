@@ -687,11 +687,6 @@ class GeometryArray(ExtensionArray):
     @staticmethod
     def _binary_method(op, left, right, **kwargs):
         if isinstance(right, GeometryArray):
-            if len(left) != len(right):
-                msg = "Lengths of inputs do not match. Left: {0}, Right: {1}".format(
-                    len(left), len(right)
-                )
-                raise ValueError(msg)
             if not _check_crs(left, right):
                 _crs_mismatch_warn(left, right, stacklevel=7)
             right = right._data
