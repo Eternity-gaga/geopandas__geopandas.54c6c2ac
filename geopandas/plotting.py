@@ -174,8 +174,6 @@ def _plot_polygon_collection(
     if values is not None:
         collection.set_array(np.asarray(values))
         collection.set_cmap(cmap)
-        if "norm" not in kwargs:
-            collection.set_clim(vmin, vmax)
 
     ax.add_collection(collection, autolim=autolim)
     ax.autoscale_view()
