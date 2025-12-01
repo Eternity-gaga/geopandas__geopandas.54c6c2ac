@@ -1367,10 +1367,17 @@ class GeometryArray(ExtensionArray):
         -------
         uniques : ExtensionArray
         """
-        from pandas import factorize
-
-        _, uniques = factorize(self)
-        return uniques
+        # Convert geometries to WKB for reliable comparison
+        wkb_values = to_wkb(self)
+    
+        # Find unique WKB values and their indices
+        unique_wkb, indices = np.unique(wkb_values, return_index=True)
+    
+        # Get the corresponding geometries
+        unique_geoms = self._data[indices]
+    
+        # Create new GeometryArray with unique geometries
+        return GeometryArray(unique_geoms, crs=self.crs)
 
     @property
     def nbytes(self):
