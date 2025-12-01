@@ -2053,9 +2053,6 @@ default 'snappy'
 
         """
 
-        if by is None and level is None:
-            by = np.zeros(len(self), dtype="int64")
-
         groupby_kwargs = {
             "by": by,
             "level": level,
