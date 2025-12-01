@@ -302,7 +302,7 @@ class SpatialIndex:
         Parameters
         ----------
         geometry : {shapely.geometry, GeoSeries, GeometryArray, numpy.array of Shapely \
-geometries}
+    etries}
             A single shapely geometry, one of the GeoPandas geometry iterables
             (GeoSeries, GeometryArray), or a numpy array of Shapely geometries to query
             against the spatial index.
@@ -369,9 +369,9 @@ geometries}
             exclusive=exclusive,
         )
         if return_distance:
-            indices, distances = result
-        else:
             indices = result
+        else:
+            indices, distances = result
 
         if return_distance:
             return indices, distances
