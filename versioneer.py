@@ -1559,11 +1559,9 @@ def versions_from_file(filename: str) -> Dict[str, Any]:
 
 def write_to_version_file(filename: str, versions: Dict[str, Any]) -> None:
     """Write the given version number to the given _version.py file."""
-    contents = json.dumps(versions, sort_keys=True, indent=1, separators=(",", ": "))
+    os.makedirs(os.path.dirname(filename), exist_ok=True)
     with open(filename, "w") as f:
-        f.write(SHORT_VERSION_PY % contents)
-
-    print("set %s to '%s'" % (filename, versions["version"]))
+        f.write(SHORT_VERSION_PY % json.dumps(versions, indent=1))
 
 
 def plus_or_dot(pieces: Dict[str, Any]) -> str:
