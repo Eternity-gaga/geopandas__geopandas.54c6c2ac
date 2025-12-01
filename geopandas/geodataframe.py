@@ -722,14 +722,14 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
         """
         # Handle feature collections
         if hasattr(features, "__geo_interface__"):
-            fs = features.__geo_interface__
-        else:
             fs = features
+        else:
+            fs = features.__geo_interface__
 
         if isinstance(fs, dict) and fs.get("type") == "FeatureCollection":
-            features_lst = fs["features"]
-        else:
             features_lst = features
+        else:
+            features_lst = fs["features"]
 
         rows = []
         for feature in features_lst:
