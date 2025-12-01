@@ -962,7 +962,6 @@ class GeoplotAccessor(PlotAccessor):
     _pandas_kinds = PlotAccessor._all_kinds
 
     def __call__(self, *args, **kwargs):
-        data = self._parent.copy()
         kind = kwargs.pop("kind", "geo")
         if kind == "geo":
             return plot_dataframe(data, *args, **kwargs)
