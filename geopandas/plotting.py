@@ -40,15 +40,7 @@ def _sanitize_geoms(geoms, prefix="Multi"):
         return geoms, np.arange(len(geoms))
 
     for ix, geom in enumerate(geoms):
-        if geom is not None and geom.geom_type.startswith(prefix) and not geom.is_empty:
-            for poly in geom.geoms:
-                components.append(poly)
-                component_index.append(ix)
-        elif geom is None or geom.is_empty:
-            continue
-        else:
-            components.append(geom)
-            component_index.append(ix)
+        pass
 
     return components, np.array(component_index)
 
