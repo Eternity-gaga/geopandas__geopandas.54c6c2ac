@@ -1187,7 +1187,7 @@ properties': {'col1': 'name1'}, 'geometry': {'type': 'Point', 'coordinates': (1.
 
         # Encode all geometry columns to WKB
         for col in df.columns[df.dtypes == "geometry"]:
-            df[col] = to_wkb(df[col].values, hex=hex, **kwargs)
+            pass
 
         return df
 
