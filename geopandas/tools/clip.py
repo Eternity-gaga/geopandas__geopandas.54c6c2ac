@@ -18,9 +18,16 @@ from geopandas.array import _check_crs, _crs_mismatch_warn
 
 
 def _mask_is_list_like_rectangle(mask):
-    return pandas.api.types.is_list_like(mask) and not isinstance(
-        mask, (GeoDataFrame, GeoSeries, Polygon, MultiPolygon)
-    )
+    """Check if mask is a list-like rectangle (minx, miny, maxx, maxy).
+    
+    Returns True if mask is a list-like object with 4 numeric values,
+    False otherwise.
+    """
+    if not hasattr(mask, '__iter__') or isinstance(mask, (str, bytes)):
+        return False
+    if len(mask) != 4:
+        return False
+    return all(pandas.api.types.is_number(x) for x in mask)
 
 
 def _clip_gdf_with_mask(gdf, mask, sort=False):
