@@ -45,6 +45,7 @@ class Options(object):
             raise AttributeError("No such option")
 
     def __dir__(self):
+        """TODO: Implement this function"""
         return list(self._config.keys())
 
     def __repr__(self):
