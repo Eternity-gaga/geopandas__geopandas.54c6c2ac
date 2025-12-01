@@ -54,12 +54,11 @@ class BenchIntersection:
 
 
 class BenchIndexCreation:
-    param_names = ["tree_geom_type"]
-    params = [
-        geom_types,
-    ]
+    param_names = ['tree_geom_type']
+    params = [geom_types]
 
     def setup(self, *args):
+        """TODO: Implement this function"""
         self.data = generate_test_df()
 
     def time_index_creation(self, tree_geom_type):
@@ -68,15 +67,13 @@ class BenchIndexCreation:
         Note: requires running a single query to ensure that
         lazy-building indexes are actually built.
         """
-        # Note: the GeoDataFram._sindex_generated attribute will
-        # be removed by GH#1444 but is kept here (in the benchmarks
-        # so that we can compare pre GH#1444 to post GH#1444 if needed
-        self.data[tree_geom_type]._sindex_generated = None
-        self.data[tree_geom_type].geometry.values._sindex = None
-        tree = self.data[tree_geom_type].sindex
-        # also do a single query to ensure the index is actually
-        # generated and used
-        tree.query(self.data[tree_geom_type].geometry.values[0])
+        # Create a new GeoSeries with the same data
+        geoseries = GeoSeries(self.data[tree_geom_type].geometry)
+        # Create the index (this is what we're timing)
+        index = geoseries.sindex
+        # Run one query to ensure index is built (as per docstring)
+        if len(geoseries) > 0:
+            index.query(geoseries.geometry.values[0])
 
 
 class BenchQuery:
