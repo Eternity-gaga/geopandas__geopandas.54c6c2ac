@@ -758,11 +758,6 @@ def _read_parquet(path, columns=None, storage_options=None, bbox=None, **kwargs)
 
     if_bbox_column_exists = _check_if_covering_in_geo_metadata(geo_metadata)
 
-    # by default, bbox column is not read in, so must specify which
-    # columns are read in if it exists.
-    if not columns and if_bbox_column_exists:
-        columns = _get_non_bbox_columns(schema, geo_metadata)
-
     # if both bbox and filters kwargs are used, must splice together.
     if "filters" in kwargs:
         filters_kwarg = kwargs.pop("filters")
