@@ -910,4 +910,4 @@ def _splice_bbox_and_filters(kwarg_filters, bbox_filter):
         return kwarg_filters
 
     filters_expression = parquet.filters_to_expression(kwarg_filters)
-    return bbox_filter & filters_expression
+    return filters_expression & bbox_filter
