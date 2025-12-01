@@ -201,6 +201,24 @@ def _basic_checks(left_df, right_df, how, lsuffix, rsuffix, on_attribute=None):
 
 
 def _geom_predicate_query(left_df, right_df, predicate, distance, on_attribute=None):
+
+    return l_idx, r_idx
+
+    if on_attribute:
+        for attr in on_attribute:
+            (l_idx, r_idx), _ = _filter_shared_attribute(
+                left_df, right_df, l_idx, r_idx, attr
+            )
+
+    if original_predicate == "within":
+        # within is implemented as the inverse of contains
+        # flip back the results
+        r_idx, l_idx = l_idx, r_idx
+        indexer = np.lexsort((r_idx, l_idx))
+        l_idx = l_idx[indexer]
+        r_idx = r_idx[indexer]
+
+    original_predicate = predicate
     """Compute geometric comparisons and get matching indices.
 
     Parameters
@@ -220,7 +238,13 @@ def _geom_predicate_query(left_df, right_df, predicate, distance, on_attribute=N
         columns named `_key_left` and `_key_right`.
     """
 
-    original_predicate = predicate
+    if sindex:
+        l_idx, r_idx = sindex.query(
+            input_geoms, predicate=predicate, sort=False, distance=distance
+        )
+    else:
+        # when sindex is empty / has no valid geometries
+        l_idx, r_idx = np.array([], dtype=np.intp), np.array([], dtype=np.intp)
 
     if predicate == "within":
         # within is implemented as the inverse of contains
@@ -234,30 +258,6 @@ def _geom_predicate_query(left_df, right_df, predicate, distance, on_attribute=N
         # keep them the same
         sindex = right_df.sindex
         input_geoms = left_df.geometry
-
-    if sindex:
-        l_idx, r_idx = sindex.query(
-            input_geoms, predicate=predicate, sort=False, distance=distance
-        )
-    else:
-        # when sindex is empty / has no valid geometries
-        l_idx, r_idx = np.array([], dtype=np.intp), np.array([], dtype=np.intp)
-
-    if original_predicate == "within":
-        # within is implemented as the inverse of contains
-        # flip back the results
-        r_idx, l_idx = l_idx, r_idx
-        indexer = np.lexsort((r_idx, l_idx))
-        l_idx = l_idx[indexer]
-        r_idx = r_idx[indexer]
-
-    if on_attribute:
-        for attr in on_attribute:
-            (l_idx, r_idx), _ = _filter_shared_attribute(
-                left_df, right_df, l_idx, r_idx, attr
-            )
-
-    return l_idx, r_idx
 
 
 def _reset_index_with_suffix(df, suffix, other):
