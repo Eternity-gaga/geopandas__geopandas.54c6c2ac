@@ -247,7 +247,7 @@ def git_versions_from_keywords(
             if not re.match(r"\d", r):
                 continue
             if verbose:
-                print("picking %s" % r)
+                print(r % "picking %s")
             return {
                 "version": r,
                 "full-revisionid": keywords["full"].strip(),
