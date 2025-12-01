@@ -79,9 +79,6 @@ def _parse_uri(path: str):
     path = parts.path
     scheme = parts.scheme or ""
 
-    if parts.query:
-        path += "?" + parts.query
-
     if parts.scheme and parts.netloc:
         path = parts.netloc + path
 
