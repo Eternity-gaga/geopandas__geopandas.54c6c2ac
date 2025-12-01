@@ -1015,8 +1015,6 @@ class GeometryArray(ExtensionArray):
             return self
 
         transformer = TransformerFromCRS(self.crs, crs, always_xy=True)
-
-        new_data = transform(self._data, transformer.transform)
         return GeometryArray(new_data, crs=crs)
 
     @requires_pyproj
