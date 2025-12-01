@@ -656,15 +656,6 @@ def _read_parquet_schema_and_metadata(path, filesystem):
 
     metadata = schema.metadata
 
-    # read metadata separately to get the raw Parquet FileMetaData metadata
-    # (pyarrow doesn't properly exposes those in schema.metadata for files
-    # created by GDAL - https://issues.apache.org/jira/browse/ARROW-16688)
-    if metadata is None or b"geo" not in metadata:
-        try:
-            metadata = parquet.read_metadata(path, filesystem=filesystem).metadata
-        except Exception:
-            pass
-
     return schema, metadata
 
 
