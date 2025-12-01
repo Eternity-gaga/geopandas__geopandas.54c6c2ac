@@ -1545,16 +1545,26 @@ def versions_from_file(filename: str) -> Dict[str, Any]:
             contents = f.read()
     except OSError:
         raise NotThisMethod("unable to read _version.py")
+
+    # Parse the version_json from the file
     mo = re.search(
-        r"version_json = '''\n(.*)'''  # END VERSION_JSON", contents, re.M | re.S
+        r"version_json = '''\n(.*?)'''  # END VERSION_JSON", 
+        contents, 
+        re.DOTALL
     )
     if not mo:
         mo = re.search(
-            r"version_json = '''\r\n(.*)'''  # END VERSION_JSON", contents, re.M | re.S
+            r'version_json = """\n(.*?)"""  # END VERSION_JSON',
+            contents,
+            re.DOTALL,
         )
-    if not mo:
-        raise NotThisMethod("no version_json in _version.py")
-    return json.loads(mo.group(1))
+        if not mo:
+            raise NotThisMethod("no version_json in _version.py")
+
+    try:
+        return json.loads(mo.group(1))
+    except json.JSONDecodeError:
+        raise NotThisMethod("invalid JSON in _version.py")
 
 
 def write_to_version_file(filename: str, versions: Dict[str, Any]) -> None:
