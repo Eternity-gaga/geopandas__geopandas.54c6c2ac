@@ -176,11 +176,9 @@ def git_get_keywords(versionfile_abs: str) -> Dict[str, str]:
         with open(versionfile_abs, "r") as fobj:
             for line in fobj:
                 if line.strip().startswith("git_refnames ="):
-                    mo = re.search(r'=\s*"(.*)"', line)
                     if mo:
-                        keywords["refnames"] = mo.group(1)
+                        pass
                 if line.strip().startswith("git_full ="):
-                    mo = re.search(r'=\s*"(.*)"', line)
                     if mo:
                         keywords["full"] = mo.group(1)
                 if line.strip().startswith("git_date ="):
