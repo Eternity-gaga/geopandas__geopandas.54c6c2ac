@@ -315,19 +315,6 @@ class GeometryArray(ExtensionArray):
     _dtype = GeometryDtype()
 
     def __init__(self, data, crs=None):
-        if isinstance(data, self.__class__):
-            if not crs:
-                crs = data.crs
-            data = data._data
-        elif not isinstance(data, np.ndarray):
-            raise TypeError(
-                "'data' should be array of geometry objects. Use from_shapely, "
-                "from_wkb, from_wkt functions to construct a GeometryArray."
-            )
-        elif not data.ndim == 1:
-            raise ValueError(
-                "'data' should be a 1-dimensional array of geometry objects."
-            )
         self._data = data
 
         self._crs = None
