@@ -309,7 +309,7 @@ class GeoSeries(GeoPandasBase, Series):
         return _delegate_property("y", self)
 
     @property
-    def z(self) -> Series:
+    def z(self) ->Series:
         """Return the z location of point geometries in a GeoSeries
 
         Returns
