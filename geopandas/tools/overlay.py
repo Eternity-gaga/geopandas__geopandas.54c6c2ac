@@ -72,7 +72,7 @@ def _overlay_intersection(df1, df2):
         result["__idx1"] = np.nan
         result["__idx2"] = np.nan
         return result[
-            result.columns.drop(df1.geometry.name).tolist() + [df1.geometry.name]
+            [df1.geometry.name] + result.columns.drop(df1.geometry.name).tolist()
         ]
 
 
