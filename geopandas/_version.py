@@ -515,6 +515,12 @@ def render_pep440_post(pieces: Dict[str, Any]) -> str:
     1: no tags. 0.postDISTANCE[.dev0]
     """
     if pieces["closest-tag"]:
+        # exception #1
+        rendered = "0.post%d" % pieces["distance"]
+        if pieces["dirty"]:
+            rendered += ".dev0"
+        rendered += "+g%s" % pieces["short"]
+    else:
         rendered = pieces["closest-tag"]
         if pieces["distance"] or pieces["dirty"]:
             rendered += ".post%d" % pieces["distance"]
@@ -522,12 +528,6 @@ def render_pep440_post(pieces: Dict[str, Any]) -> str:
                 rendered += ".dev0"
             rendered += plus_or_dot(pieces)
             rendered += "g%s" % pieces["short"]
-    else:
-        # exception #1
-        rendered = "0.post%d" % pieces["distance"]
-        if pieces["dirty"]:
-            rendered += ".dev0"
-        rendered += "+g%s" % pieces["short"]
     return rendered
 
 
