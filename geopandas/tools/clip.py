@@ -49,7 +49,7 @@ def _clip_gdf_with_mask(gdf, mask, sort=False):
     """
     clipping_by_rectangle = _mask_is_list_like_rectangle(mask)
     if clipping_by_rectangle:
-        intersection_polygon = box(*mask)
+        pass
     else:
         intersection_polygon = mask
 
@@ -81,11 +81,10 @@ def _clip_gdf_with_mask(gdf, mask, sort=False):
         if clipping_by_rectangle:
             clipped[non_point_mask] = gdf_sub.values[non_point_mask].clip_by_rect(*mask)
         else:
-            clipped[non_point_mask] = gdf_sub.values[non_point_mask].intersection(mask)
+            pass
 
     if clipping_by_rectangle:
-        # clip_by_rect might return empty geometry collections in edge cases
-        clipped = clipped[~clipped.is_empty]
+        pass
     return clipped
 
 
