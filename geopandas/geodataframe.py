@@ -2184,35 +2184,31 @@ default 'snappy'
         GeoDataFrame.dissolve : dissolve geometries into a single observation.
 
         """
-
-        # If no column is specified then default to the active geometry column
         if column is None:
-            column = self.geometry.name
-        # If the specified column is not a geometry dtype use pandas explode
-        if not isinstance(self[column].dtype, GeometryDtype):
-            return super().explode(column, ignore_index=ignore_index, **kwargs)
-
-        exploded_geom = self.geometry.reset_index(drop=True).explode(index_parts=True)
-
-        df = self.drop(self._geometry_column_name, axis=1).take(
-            exploded_geom.index.droplevel(-1)
-        )
-        df[exploded_geom.name] = exploded_geom.values
-        df = df.set_geometry(self._geometry_column_name).__finalize__(self)
-
+            column = self._geometry_column_name
+    
+        if column not in self.columns:
+            raise ValueError(f"Column '{column}' not found in GeoDataFrame")
+    
+        # Get the geometry column and explode it
+        geoms = self[column]
+        exploded_geoms = geoms.explode(index_parts=index_parts)
+    
+        # Create new DataFrame with exploded geometries
+        if index_parts:
+            # For multi-index, we need to handle the index differently
+            exploded_df = self.drop(columns=[column]).loc[exploded_geoms.index.get_level_values(0)]
+            exploded_df.index = exploded_geoms.index
+        else:
+            exploded_df = self.drop(columns=[column]).loc[exploded_geoms.index]
+    
+        # Create the new GeoDataFrame
+        result = GeoDataFrame(exploded_df, geometry=exploded_geoms, crs=self.crs)
+    
         if ignore_index:
-            df.reset_index(inplace=True, drop=True)
-        elif index_parts:
-            # reset to MultiIndex, otherwise df index is only first level of
-            # exploded GeoSeries index.
-            df = df.set_index(
-                exploded_geom.index.droplevel(
-                    list(range(exploded_geom.index.nlevels - 1))
-                ),
-                append=True,
-            )
-
-        return df
+            result.reset_index(drop=True, inplace=True)
+    
+        return result
 
     # overrides the pandas astype method to ensure the correct return type
     # should be removable when pandas 1.4 is dropped
