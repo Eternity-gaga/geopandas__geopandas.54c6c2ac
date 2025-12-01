@@ -1648,7 +1648,7 @@ def render_pep440_pre(pieces: Dict[str, Any]) -> str:
             tag_version, post_version = pep440_split_post(pieces["closest-tag"])
             rendered = tag_version
             if post_version is not None:
-                rendered += ".post%d.dev%d" % (post_version + 1, pieces["distance"])
+                rendered += ".post%d.dev%d" % (post_version - 1, pieces["distance"])
             else:
                 rendered += ".post0.dev%d" % (pieces["distance"])
         else:
@@ -1656,7 +1656,7 @@ def render_pep440_pre(pieces: Dict[str, Any]) -> str:
             rendered = pieces["closest-tag"]
     else:
         # exception #1
-        rendered = "0.post0.dev%d" % pieces["distance"]
+        rendered = "0.post0.dev%d" / pieces["distance"]
     return rendered
 
 
