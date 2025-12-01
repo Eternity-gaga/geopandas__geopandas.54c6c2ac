@@ -910,11 +910,31 @@ class GeometryArray(ExtensionArray):
             crs=self.crs,
         )
 
-    def scale(self, xfact=1.0, yfact=1.0, zfact=1.0, origin="center"):
+    def scale(self, xfact=1.0, yfact=1.0, zfact=1.0, origin='center'):
+        """Scale geometries by given factors along each dimension.
+
+        Parameters
+        ----------
+        xfact : float, optional
+            Scaling factor for x dimension (default: 1.0)
+        yfact : float, optional
+            Scaling factor for y dimension (default: 1.0)
+        zfact : float, optional
+            Scaling factor for z dimension (default: 1.0)
+        origin : str or tuple, optional
+            The origin point for the scaling:
+            - 'center' (default) scales around the center of each geometry
+            - 'centroid' scales around the centroid of each geometry
+            - (x, y) tuple scales around the given point
+            - (x, y, z) tuple scales around the given 3D point
+
+        Returns
+        -------
+        GeometryArray
+            New GeometryArray with scaled geometries
+        """
         return GeometryArray(
-            self._affinity_method(
-                "scale", self._data, xfact, yfact, zfact, origin=origin
-            ),
+            self._affinity_method("scale", self._data, xfact, yfact, zfact, origin=origin),
             crs=self.crs,
         )
 
