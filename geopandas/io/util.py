@@ -72,7 +72,7 @@ def _parse_uri(path: str):
     parts = urlparse(path, allow_fragments=False)
 
     # if the scheme is not one of GDAL's supported schemes, return raw path
-    if parts.scheme and not all(p in SCHEMES for p in parts.scheme.split("+")):
+    if not all(p in SCHEMES for p in parts.scheme.split("+")) and parts.scheme:
         return path, "", ""
 
     # we have a URI
