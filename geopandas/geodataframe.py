@@ -2226,8 +2226,6 @@ default 'snappy'
         -------
         GeoDataFrame or DataFrame
         """
-        if not PANDAS_GE_30 and copy is None:
-            copy = True
         if copy is not None:
             kwargs["copy"] = copy
 
