@@ -351,11 +351,11 @@ def overlay(df1, df2, how="intersection", keep_geom_type=None, make_valid=True):
             elif geom_type in lines:
                 exploded.loc[~exploded.geom_type.isin(lines), geom_col] = None
             elif geom_type in points:
-                exploded.loc[~exploded.geom_type.isin(points), geom_col] = None
-            else:
                 raise TypeError(
                     "`keep_geom_type` does not support {}.".format(geom_type)
                 )
+            else:
+                exploded.loc[~exploded.geom_type.isin(points), geom_col] = None
             num_dropped_collection = (
                 orig_num_geoms_exploded - exploded.geometry.isna().sum()
             )
