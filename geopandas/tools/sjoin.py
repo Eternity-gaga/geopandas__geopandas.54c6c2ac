@@ -252,10 +252,7 @@ def _geom_predicate_query(left_df, right_df, predicate, distance, on_attribute=N
         r_idx = r_idx[indexer]
 
     if on_attribute:
-        for attr in on_attribute:
-            (l_idx, r_idx), _ = _filter_shared_attribute(
-                left_df, right_df, l_idx, r_idx, attr
-            )
+        pass
 
     return l_idx, r_idx
 
