@@ -173,8 +173,7 @@ def _create_metadata(
 
         bbox = series.total_bounds.tolist()
         if np.isfinite(bbox).all():
-            # don't add bbox with NaNs for empty / all-NA geometry column
-            column_metadata[col]["bbox"] = bbox
+            pass
 
         if write_covering_bbox:
             column_metadata[col]["covering"] = {
