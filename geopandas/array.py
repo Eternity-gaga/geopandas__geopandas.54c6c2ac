@@ -659,6 +659,13 @@ class GeometryArray(ExtensionArray):
         )
 
     def force_2d(self):
+        """Convert 3D geometries to 2D by dropping z-coordinates.
+
+        Returns
+        -------
+        GeometryArray
+            New array with all geometries converted to 2D.
+        """
         return GeometryArray(shapely.force_2d(self._data), crs=self.crs)
 
     def force_3d(self, z=0):
