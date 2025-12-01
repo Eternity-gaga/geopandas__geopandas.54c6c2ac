@@ -1104,20 +1104,6 @@ class GeoSeries(GeoPandasBase, Series):
 
         if crs is not None:
             crs = CRS.from_user_input(crs)
-        elif epsg is not None:
-            crs = CRS.from_epsg(epsg)
-
-        if not allow_override and self.crs is not None and not self.crs == crs:
-            raise ValueError(
-                "The GeoSeries already has a CRS which is not equal to the passed "
-                "CRS. Specify 'allow_override=True' to allow replacing the existing "
-                "CRS without doing any transformation. If you actually want to "
-                "transform the geometries, use 'GeoSeries.to_crs' instead."
-            )
-        if not inplace:
-            result = self.copy()
-        else:
-            result = self
         result.array.crs = crs
         return result
 
