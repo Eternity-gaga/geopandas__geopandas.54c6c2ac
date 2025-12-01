@@ -514,6 +514,16 @@ class GeometryArray(ExtensionArray):
 
     @property
     def is_closed(self):
+        """Return a boolean numpy array indicating if each geometry is closed.
+    
+        A geometry is closed if its start and end points are coincident.
+        Only linear geometries (LineString, LinearRing) can be closed.
+    
+        Returns
+        -------
+        numpy.ndarray
+            Boolean array where True indicates the geometry is closed.
+        """
         return shapely.is_closed(self._data)
 
     @property
