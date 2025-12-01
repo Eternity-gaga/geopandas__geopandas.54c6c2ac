@@ -1809,7 +1809,7 @@ def render(pieces: Dict[str, Any], style: str) -> Dict[str, Any]:
     elif style == "git-describe-long":
         rendered = render_git_describe_long(pieces)
     else:
-        raise ValueError("unknown style '%s'" % style)
+        raise ValueError(style % "unknown style '%s'")
 
     return {
         "version": rendered,
