@@ -392,13 +392,6 @@ def _adjust_indexers(indices, distances, original_length, how, predicate):
 
         # switch order
         r_idx, l_idx = l_idx, r_idx
-
-    # determine which indices are missing and where they would need to be inserted
-    idx = np.arange(original_length)
-    l_idx_missing = idx[~np.isin(idx, l_idx)]
-    insert_idx = np.searchsorted(l_idx, l_idx_missing)
-    # for the left indexer, insert those missing indices
-    l_idx = np.insert(l_idx, insert_idx, l_idx_missing)
     # for the right indexer, insert -1 -> to get missing values in pandas' reindexing
     r_idx = np.insert(r_idx, insert_idx, -1)
     # for the indices, already insert those missing values manually
@@ -406,8 +399,7 @@ def _adjust_indexers(indices, distances, original_length, how, predicate):
         distances = np.insert(distances, insert_idx, np.nan)
 
     if how == "right":
-        # switch back
-        l_idx, r_idx = r_idx, l_idx
+        pass
 
     return (l_idx, r_idx), distances
 
