@@ -337,49 +337,6 @@ class GeoSeries(GeoPandasBase, Series):
         return _delegate_property("z", self)
 
     @classmethod
-    def from_file(cls, filename: os.PathLike | typing.IO, **kwargs) -> GeoSeries:
-        """Alternate constructor to create a ``GeoSeries`` from a file.
-
-        Can load a ``GeoSeries`` from a file from any format recognized by
-        `pyogrio`. See http://pyogrio.readthedocs.io/ for details.
-        From a file with attributes loads only geometry column. Note that to do
-        that, GeoPandas first loads the whole GeoDataFrame.
-
-        Parameters
-        ----------
-        filename : str
-            File path or file handle to read from. Depending on which kwargs
-            are included, the content of filename may vary. See
-            :func:`pyogrio.read_dataframe` for usage details.
-        kwargs : key-word arguments
-            These arguments are passed to :func:`pyogrio.read_dataframe`, and can be
-            used to access multi-layer data, data stored within archives (zip files),
-            etc.
-
-        Examples
-        --------
-        >>> import geodatasets
-        >>> path = geodatasets.get_path('nybb')
-        >>> s = geopandas.GeoSeries.from_file(path)
-        >>> s
-        0    MULTIPOLYGON (((970217.022 145643.332, 970227....
-        1    MULTIPOLYGON (((1029606.077 156073.814, 102957...
-        2    MULTIPOLYGON (((1021176.479 151374.797, 102100...
-        3    MULTIPOLYGON (((981219.056 188655.316, 980940....
-        4    MULTIPOLYGON (((1012821.806 229228.265, 101278...
-        Name: geometry, dtype: geometry
-
-        See Also
-        --------
-        read_file : read file to GeoDataFrame
-        """
-        from geopandas import GeoDataFrame
-
-        df = GeoDataFrame.from_file(filename, **kwargs)
-
-        return GeoSeries(df.geometry, crs=df.crs)
-
-    @classmethod
     def from_wkb(
         cls, data, index=None, crs: Optional[Any] = None, on_invalid="raise", **kwargs
     ) -> GeoSeries:
@@ -476,84 +433,6 @@ class GeoSeries(GeoPandasBase, Series):
         """
         return cls._from_wkb_or_wkt(
             from_wkt, data, index=index, crs=crs, on_invalid=on_invalid, **kwargs
-        )
-
-    @classmethod
-    def from_xy(cls, x, y, z=None, index=None, crs=None, **kwargs) -> GeoSeries:
-        """
-        Alternate constructor to create a :class:`~geopandas.GeoSeries` of Point
-        geometries from lists or arrays of x, y(, z) coordinates
-
-        In case of geographic coordinates, it is assumed that longitude is captured
-        by ``x`` coordinates and latitude by ``y``.
-
-        Parameters
-        ----------
-        x, y, z : iterable
-        index : array-like or Index, optional
-            The index for the GeoSeries. If not given and all coordinate inputs
-            are Series with an equal index, that index is used.
-        crs : value, optional
-            Coordinate Reference System of the geometry objects. Can be anything
-            accepted by
-            :meth:`pyproj.CRS.from_user_input() <pyproj.crs.CRS.from_user_input>`,
-            such as an authority string (eg "EPSG:4326") or a WKT string.
-        **kwargs
-            Additional arguments passed to the Series constructor,
-            e.g. ``name``.
-
-        Returns
-        -------
-        GeoSeries
-
-        See Also
-        --------
-        GeoSeries.from_wkt
-        points_from_xy
-
-        Examples
-        --------
-
-        >>> x = [2.5, 5, -3.0]
-        >>> y = [0.5, 1, 1.5]
-        >>> s = geopandas.GeoSeries.from_xy(x, y, crs="EPSG:4326")
-        >>> s
-        0    POINT (2.5 0.5)
-        1    POINT (5 1)
-        2    POINT (-3 1.5)
-        dtype: geometry
-        """
-        if index is None:
-            if (
-                isinstance(x, Series)
-                and isinstance(y, Series)
-                and x.index.equals(y.index)
-                and (z is None or (isinstance(z, Series) and x.index.equals(z.index)))
-            ):  # check if we can reuse index
-                index = x.index
-        return cls(points_from_xy(x, y, z, crs=crs), index=index, crs=crs, **kwargs)
-
-    @classmethod
-    def _from_wkb_or_wkt(
-        cls,
-        from_wkb_or_wkt_function: Callable,
-        data,
-        index=None,
-        crs: Optional[Any] = None,
-        on_invalid: str = "raise",
-        **kwargs,
-    ) -> GeoSeries:
-        """Create a GeoSeries from either WKT or WKB values"""
-        if isinstance(data, Series):
-            if index is not None:
-                data = data.reindex(index)
-            else:
-                index = data.index
-            data = data.values
-        return cls(
-            from_wkb_or_wkt_function(data, crs=crs, on_invalid=on_invalid),
-            index=index,
-            **kwargs,
         )
 
     @classmethod
@@ -699,21 +578,9 @@ class GeoSeries(GeoPandasBase, Series):
     def _constructor(self):
         return _geoseries_constructor_with_fallback
 
-    def _constructor_from_mgr(self, mgr, axes):
-        assert isinstance(mgr, SingleBlockManager)
-
-        if not isinstance(mgr.blocks[0].dtype, GeometryDtype):
-            return Series._from_mgr(mgr, axes)
-
-        return GeoSeries._from_mgr(mgr, axes)
-
     @property
     def _constructor_expanddim(self):
         return _geoseries_expanddim
-
-    def _constructor_expanddim_from_mgr(self, mgr, axes):
-        df = pd.DataFrame._from_mgr(mgr, axes)
-        return _expanddim_logic(df)
 
     def _wrapped_pandas_method(self, mtd, *args, **kwargs):
         """Wrap a generic pandas method to ensure it returns a GeoSeries"""
@@ -731,10 +598,6 @@ class GeoSeries(GeoPandasBase, Series):
         return self._wrapped_pandas_method("sort_index", *args, **kwargs)
 
     @doc(pd.Series)
-    def take(self, *args, **kwargs):
-        return self._wrapped_pandas_method("take", *args, **kwargs)
-
-    @doc(pd.Series)
     def apply(self, func, convert_dtype: Optional[bool] = None, args=(), **kwargs):
         if convert_dtype is not None:
             kwargs["convert_dtype"] = convert_dtype
@@ -750,47 +613,6 @@ class GeoSeries(GeoPandasBase, Series):
             if self.crs is not None:
                 result.set_crs(self.crs, inplace=True)
         return result
-
-    def isna(self) -> Series:
-        """
-        Detect missing values.
-
-        Historically, NA values in a GeoSeries could be represented by
-        empty geometric objects, in addition to standard representations
-        such as None and np.nan. This behaviour is changed in version 0.6.0,
-        and now only actual missing values return True. To detect empty
-        geometries, use ``GeoSeries.is_empty`` instead.
-
-        Returns
-        -------
-        A boolean pandas Series of the same size as the GeoSeries,
-        True where a value is NA.
-
-        Examples
-        --------
-
-        >>> from shapely.geometry import Polygon
-        >>> s = geopandas.GeoSeries(
-        ...     [Polygon([(0, 0), (1, 1), (0, 1)]), None, Polygon([])]
-        ... )
-        >>> s
-        0    POLYGON ((0 0, 1 1, 0 1, 0 0))
-        1                              None
-        2                     POLYGON EMPTY
-        dtype: geometry
-
-        >>> s.isna()
-        0    False
-        1     True
-        2    False
-        dtype: bool
-
-        See Also
-        --------
-        GeoSeries.notna : inverse of isna
-        GeoSeries.is_empty : detect empty geometries
-        """
-        return super().isna()
 
     def isnull(self) -> Series:
         """Alias for `isna` method. See `isna` for more detail."""
@@ -947,73 +769,6 @@ class GeoSeries(GeoPandasBase, Series):
     @doc(plot_series)
     def plot(self, *args, **kwargs):
         return plot_series(self, *args, **kwargs)
-
-    @doc(_explore_geoseries)
-    def explore(self, *args, **kwargs):
-        """Interactive map based on folium/leaflet.js"""
-        return _explore_geoseries(self, *args, **kwargs)
-
-    def explode(self, ignore_index=False, index_parts=False) -> GeoSeries:
-        """
-        Explode multi-part geometries into multiple single geometries.
-
-        Single rows can become multiple rows.
-        This is analogous to PostGIS's ST_Dump(). The 'path' index is the
-        second level of the returned MultiIndex
-
-        Parameters
-        ----------
-        ignore_index : bool, default False
-            If True, the resulting index will be labelled 0, 1, …, n - 1,
-            ignoring `index_parts`.
-        index_parts : boolean, default False
-            If True, the resulting index will be a multi-index (original
-            index with an additional level indicating the multiple
-            geometries: a new zero-based index for each single part geometry
-            per multi-part geometry).
-
-        Returns
-        -------
-        A GeoSeries with a MultiIndex. The levels of the MultiIndex are the
-        original index and a zero-based integer index that counts the
-        number of single geometries within a multi-part geometry.
-
-        Examples
-        --------
-        >>> from shapely.geometry import MultiPoint
-        >>> s = geopandas.GeoSeries(
-        ...     [MultiPoint([(0, 0), (1, 1)]), MultiPoint([(2, 2), (3, 3), (4, 4)])]
-        ... )
-        >>> s
-        0           MULTIPOINT ((0 0), (1 1))
-        1    MULTIPOINT ((2 2), (3 3), (4 4))
-        dtype: geometry
-
-        >>> s.explode(index_parts=True)
-        0  0    POINT (0 0)
-           1    POINT (1 1)
-        1  0    POINT (2 2)
-           1    POINT (3 3)
-           2    POINT (4 4)
-        dtype: geometry
-
-        See also
-        --------
-        GeoDataFrame.explode
-
-        """
-        from .base import _get_index_for_parts
-
-        geometries, outer_idx = shapely.get_parts(self.values._data, return_index=True)
-
-        index = _get_index_for_parts(
-            self.index,
-            outer_idx,
-            ignore_index=ignore_index,
-            index_parts=index_parts,
-        )
-
-        return GeoSeries(geometries, index=index, crs=self.crs).__finalize__(self)
 
     #
     # Additional methods
