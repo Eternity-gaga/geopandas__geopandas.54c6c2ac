@@ -295,7 +295,6 @@ def overlay(df1, df2, how="intersection", keep_geom_type=None, make_valid=True):
 
     # Computations
     def _make_valid(df):
-        df = df.copy()
         if df.geom_type.isin(polys).all():
             mask = ~df.geometry.is_valid
             col = df._geometry_column_name
