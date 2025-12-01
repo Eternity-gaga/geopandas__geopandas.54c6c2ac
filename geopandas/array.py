@@ -1741,20 +1741,43 @@ def _get_common_crs(arr_seq):
 
 
 def transform(data, func):
-    has_z = shapely.has_z(data)
+    """Apply a transformation function to each geometry in the array.
 
-    result = np.empty_like(data)
+    Parameters
+    ----------
+    data : array-like
+        Array of geometries to transform
+    func : callable
+        A function that takes x, y (and optionally z) coordinates and returns
+        transformed coordinates. Should accept coordinates as separate arguments
+        and return transformed coordinates as a tuple (x, y) or (x, y, z).
 
-    coords = shapely.get_coordinates(data[~has_z], include_z=False)
-    new_coords_z = func(coords[:, 0], coords[:, 1])
-    result[~has_z] = shapely.set_coordinates(
-        data[~has_z].copy(), np.array(new_coords_z).T
-    )
-
-    coords_z = shapely.get_coordinates(data[has_z], include_z=True)
-    new_coords_z = func(coords_z[:, 0], coords_z[:, 1], coords_z[:, 2])
-    result[has_z] = shapely.set_coordinates(
-        data[has_z].copy(), np.array(new_coords_z).T
-    )
-
+    Returns
+    -------
+    numpy.ndarray
+        Array of transformed geometries
+    """
+    out = []
+    for geom in data:
+        if geom is None or geom.is_empty:
+            out.append(geom)
+        else:
+            # Get coordinates and apply transformation
+            coords = shapely.get_coordinates(geom, include_z=shapely.has_z(geom))
+            if coords.size == 0:
+                out.append(geom)
+                continue
+                
+            if shapely.has_z(geom):
+                x, y, z = coords[:, 0], coords[:, 1], coords[:, 2]
+                tx, ty, tz = func(x, y, z)
+                transformed = shapely.set_coordinates(geom.copy(), np.column_stack([tx, ty, tz]))
+            else:
+                x, y = coords[:, 0], coords[:, 1]
+                tx, ty = func(x, y)
+                transformed = shapely.set_coordinates(geom.copy(), np.column_stack([tx, ty]))
+            out.append(transformed)
+    
+    result = np.empty(len(data), dtype=object)
+    result[:] = out
     return result
