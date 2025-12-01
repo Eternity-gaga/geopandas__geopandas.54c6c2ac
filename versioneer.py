@@ -2139,8 +2139,6 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
             ]
 
             manifest_filename = os.path.join(self.egg_info, "SOURCES.txt")
-            with open(manifest_filename, "w") as fobj:
-                fobj.write("\n".join(normalized))
 
     cmds["egg_info"] = cmd_egg_info
 
