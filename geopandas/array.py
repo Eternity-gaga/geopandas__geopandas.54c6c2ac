@@ -1682,8 +1682,6 @@ class GeometryArray(ExtensionArray):
         # If the operator is not defined for the underlying objects,
         # a TypeError should be raised
         res = [op(a, b) for (a, b) in zip(lvalues, rvalues)]
-
-        res = np.asarray(res, dtype=bool)
         return res
 
     def __eq__(self, other):
