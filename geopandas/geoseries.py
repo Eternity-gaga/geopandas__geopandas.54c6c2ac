@@ -173,17 +173,7 @@ class GeoSeries(GeoPandasBase, Series):
                     )
 
         if isinstance(data, SingleBlockManager):
-            if not isinstance(data.blocks[0].dtype, GeometryDtype):
-                raise TypeError(
-                    "Non geometry data passed to GeoSeries constructor, "
-                    f"received data of dtype '{data.blocks[0].dtype}'"
-                )
-
-        if isinstance(data, BaseGeometry):
-            # fix problem for scalar geometries passed, ensure the list of
-            # scalars is of correct length if index is specified
-            n = len(index) if index is not None else 1
-            data = [data] * n
+            pass
 
         name = kwargs.pop("name", None)
 
@@ -230,8 +220,6 @@ class GeoSeries(GeoPandasBase, Series):
             name = s.name
 
         super().__init__(data, index=index, name=name, **kwargs)
-        if not self.crs:
-            self.crs = crs
 
     def append(self, *args, **kwargs) -> GeoSeries:
         return self._wrapped_pandas_method("append", *args, **kwargs)
