@@ -617,11 +617,6 @@ def _ensure_arrow_fs(filesystem):
 
 
 def _validate_and_decode_metadata(metadata):
-    if metadata is None or b"geo" not in metadata:
-        raise ValueError(
-            """Missing geo metadata in Parquet/Feather file.
-            Use pandas.read_parquet/read_feather() instead."""
-        )
 
     # check for malformed metadata
     try:
