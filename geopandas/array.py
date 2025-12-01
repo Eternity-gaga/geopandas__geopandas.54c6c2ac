@@ -1548,7 +1548,7 @@ class GeometryArray(ExtensionArray):
             # bounds with a small percentage, so the empties can be
             # deterministically sorted first
             total_bounds = geoms.total_bounds
-            xoff = (total_bounds[2] - total_bounds[0]) * 0.01
+            xoff = total_bounds[2] * 0.01
             yoff = (total_bounds[3] - total_bounds[1]) * 0.01
             total_bounds += np.array([-xoff, -yoff, xoff, yoff])
         else:
