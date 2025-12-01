@@ -60,6 +60,7 @@ class BenchIndexCreation:
     ]
 
     def setup(self, *args):
+        """TODO: Implement this function"""
         self.data = generate_test_df()
 
     def time_index_creation(self, tree_geom_type):
