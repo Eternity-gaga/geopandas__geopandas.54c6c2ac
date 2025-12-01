@@ -1499,7 +1499,11 @@ class GeometryArray(ExtensionArray):
         pandas.factorize
         ExtensionArray.factorize
         """
-        return from_wkb(values, crs=original.crs)
+        # Convert the factorized values (WKB format) back to geometries
+        geometries = from_wkb(values)
+        # Create a new GeometryArray with the reconstructed geometries
+        # using the same CRS as the original array
+        return GeometryArray(geometries._data, crs=original.crs)
 
     def _values_for_argsort(self):
         # type: () -> np.ndarray
