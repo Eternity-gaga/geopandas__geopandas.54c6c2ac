@@ -530,7 +530,14 @@ class GeometryArray(ExtensionArray):
         return geometry_type_values[np.searchsorted(geometry_type_ids, res)]
 
     @property
+    @property
     def area(self):
+        """Returns a numpy array of the area of each geometry in the array.
+    
+        The area is calculated in the units of the CRS. For geographic CRS,
+        this will give incorrect results as the calculation is done in
+        decimal degrees.
+        """
         self.check_geographic_crs(stacklevel=5)
         return shapely.area(self._data)
 
