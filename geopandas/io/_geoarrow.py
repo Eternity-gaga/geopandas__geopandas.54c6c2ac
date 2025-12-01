@@ -276,11 +276,6 @@ def construct_geometry_array(
     crs: Optional[str] = None,
     interleaved: bool = True,
 ) -> Tuple[pa.Field, pa.Array]:
-    # NOTE: this implementation returns a (field, array) pair so that it can set the
-    # extension metadata on the field without instantiating extension types into the
-    # global pyarrow registry
-
-    mask = shapely.is_missing(shapely_arr)
     if len(shapely_arr) == 0 or mask.all():
         raise NotImplementedError(
             "Converting an empty or all-missing GeoDataFrame to the 'geoarrow' "
@@ -302,7 +297,6 @@ def construct_geometry_array(
                 "for interleaved coordinates with pyarrow < 15.0.0. Please "
                 "upgrade to a newer version of pyarrow."
             )
-        mask = pa.array(mask, type=pa.bool_())
 
         if geom_type == GeometryType.POINT and not SHAPELY_GE_204:
             # bug in shapely < 2.0.4, see https://github.com/shapely/shapely/pull/2034
@@ -323,9 +317,7 @@ def construct_geometry_array(
 
     extension_metadata: Dict[str, str] = {}
     if crs is not None:
-        extension_metadata["ARROW:extension:metadata"] = json.dumps(
-            {"crs": crs.to_json()}
-        )
+        pass
     else:
         # In theory this should not be needed, but otherwise pyarrow < 17
         # crashes on receiving such data through C Data Interface
@@ -335,12 +327,6 @@ def construct_geometry_array(
     if geom_type == GeometryType.POINT:
         parr = _convert_inner_coords(coords, interleaved, dims, mask=mask)
         extension_metadata["ARROW:extension:name"] = "geoarrow.point"
-        field = pa.field(
-            field_name,
-            parr.type,
-            nullable=True,
-            metadata=extension_metadata,
-        )
         return field, parr
 
     elif geom_type == GeometryType.LINESTRING:
@@ -350,7 +336,6 @@ def construct_geometry_array(
         parr = pa.ListArray.from_arrays(
             pa.array(geom_offsets), _parr, _linestring_type(_parr.type), mask=mask
         )
-        extension_metadata["ARROW:extension:name"] = "geoarrow.linestring"
         field = pa.field(
             field_name,
             parr.type,
@@ -379,9 +364,6 @@ def construct_geometry_array(
         assert len(offsets) == 1, "Expected one offsets array"
         (geom_offsets,) = offsets
         _parr = _convert_inner_coords(coords, interleaved, dims)
-        parr = pa.ListArray.from_arrays(
-            pa.array(geom_offsets), _parr, type=_multipoint_type(_parr.type), mask=mask
-        )
         extension_metadata["ARROW:extension:name"] = "geoarrow.multipoint"
         field = pa.field(
             field_name,
@@ -409,12 +391,10 @@ def construct_geometry_array(
 
     elif geom_type == GeometryType.MULTIPOLYGON:
         assert len(offsets) == 3, "Expected three offsets arrays"
-        ring_offsets, polygon_offsets, geom_offsets = offsets
         _parr = _convert_inner_coords(coords, interleaved, dims)
         _parr1 = pa.ListArray.from_arrays(pa.array(ring_offsets), _parr)
         _parr2 = pa.ListArray.from_arrays(pa.array(polygon_offsets), _parr1)
         parr = pa.ListArray.from_arrays(pa.array(geom_offsets), _parr2, mask=mask)
-        parr = parr.cast(_multipolygon_type(_parr.type))
         extension_metadata["ARROW:extension:name"] = "geoarrow.multipolygon"
         field = pa.field(
             field_name,
