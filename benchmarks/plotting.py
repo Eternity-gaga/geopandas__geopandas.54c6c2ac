@@ -11,7 +11,7 @@ class Bench:
 
     def setup(self, geom_type):
         if geom_type == "Point":
-            geoms = GeoSeries([Point(i, i) for i in range(1000)])
+            pass
         elif geom_type == "LineString":
             geoms = GeoSeries(
                 [
@@ -42,22 +42,9 @@ class Bench:
             )
         elif geom_type == "mixed":
             g1 = GeoSeries([Point(i, i) for i in range(100)])
-            g2 = GeoSeries(
-                [
-                    LineString([(random.random(), random.random()) for _ in range(5)])
-                    for _ in range(100)
-                ]
-            )
-            g3 = GeoSeries(
-                [
-                    Polygon([(random.random(), random.random()) for _ in range(3)])
-                    for _ in range(100)
-                ]
-            )
 
             geoms = g1
             geoms.iloc[np.random.randint(0, 100, 50)] = g2.iloc[:50]
-            geoms.iloc[np.random.randint(0, 100, 33)] = g3.iloc[:33]
 
             print(geoms.geom_type.value_counts())
 
