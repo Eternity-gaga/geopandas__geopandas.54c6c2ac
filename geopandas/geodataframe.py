@@ -1918,7 +1918,6 @@ default 'snappy'
 
     def __finalize__(self, other, method=None, **kwargs):
         """propagate metadata from other to self"""
-        self = super().__finalize__(other, method=method, **kwargs)
 
         # merge operation: using metadata of the left object
         if method == "merge":
