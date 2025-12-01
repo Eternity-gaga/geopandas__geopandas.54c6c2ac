@@ -342,17 +342,8 @@ def _psql_insert_copy(tbl, conn, keys, data_iter):
             cur.copy_expert(sql, s_buf)
 
 
-def _write_postgis(
-    gdf,
-    name,
-    con,
-    schema=None,
-    if_exists="fail",
-    index=False,
-    index_label=None,
-    chunksize=None,
-    dtype=None,
-):
+def _write_postgis(gdf, name, con, schema=None, if_exists='fail', index=
+    False, index_label=None, chunksize=None, dtype=None):
     """
     Upload GeoDataFrame into PostGIS database.
 
@@ -392,70 +383,40 @@ def _write_postgis(
     --------
 
     >>> from sqlalchemy import create_engine  # doctest: +SKIP
-    >>> engine = create_engine("postgresql://myusername:mypassword@myhost:5432\
-/mydatabase";)  # doctest: +SKIP
+    >>> engine = create_engine("postgresql://myusername:mypassword@myhost:5432/mydatabase";)  # doctest: +SKIP
     >>> gdf.to_postgis("my_table", engine)  # doctest: +SKIP
     """
     try:
         from geoalchemy2 import Geometry
-        from sqlalchemy import text
+        from sqlalchemy import create_engine
     except ImportError:
-        raise ImportError("'to_postgis()' requires geoalchemy2 package.")
+        raise ImportError(
+            "The 'geoalchemy2' package is required for writing to PostGIS. "
+            "You can install it using 'pip install geoalchemy2'."
+        )
 
-    gdf = gdf.copy()
+    if schema is None:
+        schema = "public"
+
     geom_name = gdf.geometry.name
-
-    # Get srid
+    geom_type, has_curve = _get_geometry_type(gdf)
     srid = _get_srid_from_crs(gdf)
 
-    # Get geometry type and info whether data contains LinearRing.
-    geometry_type, has_curve = _get_geometry_type(gdf)
-
-    # Build dtype with Geometry
-    if dtype is not None:
-        dtype[geom_name] = Geometry(geometry_type=geometry_type, srid=srid)
-    else:
-        dtype = {geom_name: Geometry(geometry_type=geometry_type, srid=srid)}
-
-    # Convert LinearRing geometries to LineString
     if has_curve:
         gdf = _convert_linearring_to_linestring(gdf, geom_name)
 
-    # Convert geometries to EWKB
-    gdf = _convert_to_ewkb(gdf, geom_name, srid)
+    df = _convert_to_ewkb(gdf, geom_name, srid)
 
-    if schema is not None:
-        schema_name = schema
-    else:
-        schema_name = "public"
+    if dtype is None:
+        dtype = {}
 
-    if if_exists == "append":
-        # Check that the geometry srid matches with the current GeoDataFrame
-        with _get_conn(con) as connection:
-            # Only check SRID if table exists
-            if connection.dialect.has_table(connection, name, schema):
-                target_srid = connection.execute(
-                    text(
-                        "SELECT Find_SRID('{schema}', '{table}', '{geom_col}');".format(
-                            schema=schema_name, table=name, geom_col=geom_name
-                        )
-                    )
-                ).fetchone()[0]
-
-                if target_srid != srid:
-                    msg = (
-                        "The CRS of the target table (EPSG:{epsg_t}) differs from the "
-                        "CRS of current GeoDataFrame (EPSG:{epsg_src}).".format(
-                            epsg_t=target_srid, epsg_src=srid
-                        )
-                    )
-                    raise ValueError(msg)
+    dtype[geom_name] = Geometry(geometry_type=geom_type, srid=srid)
 
     with _get_conn(con) as connection:
-        gdf.to_sql(
-            name,
-            connection,
-            schema=schema_name,
+        df.to_sql(
+            name=name,
+            con=connection,
+            schema=schema,
             if_exists=if_exists,
             index=index,
             index_label=index_label,
