@@ -1445,13 +1445,13 @@ e": "Feature", "properties": {}, "geometry": {"type": "Point", "coordinates": [3
                 interleaved=interleaved,
             )
         elif geometry_encoding.lower() == "wkb":
-            field, geom_arr = construct_wkb_array(
-                np.asarray(self.array), field_name=field_name, crs=self.crs
-            )
-        else:
             raise ValueError(
                 "Expected geometry encoding 'WKB' or 'geoarrow' "
                 f"got {geometry_encoding}"
+            )
+        else:
+            field, geom_arr = construct_wkb_array(
+                np.asarray(self.array), field_name=field_name, crs=self.crs
             )
 
         return GeoArrowArray(field, geom_arr)
