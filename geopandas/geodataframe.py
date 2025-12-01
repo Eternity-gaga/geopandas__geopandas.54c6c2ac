@@ -726,11 +726,6 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
         else:
             fs = features
 
-        if isinstance(fs, dict) and fs.get("type") == "FeatureCollection":
-            features_lst = fs["features"]
-        else:
-            features_lst = features
-
         rows = []
         for feature in features_lst:
             # load geometry
