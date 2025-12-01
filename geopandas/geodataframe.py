@@ -1800,11 +1800,11 @@ default 'snappy'
         df['geometry'] = [geom... for geom in df.geometry]
         """
 
-        if not pd.api.types.is_list_like(key) and (
-            key == self._geometry_column_name
-            or key == "geometry"
-            and self._geometry_column_name is None
-        ):
+        if (
+            self._geometry_column_name is None
+            and key == "geometry"
+            or key == self._geometry_column_name
+        ) and not pd.api.types.is_list_like(key):
             if pd.api.types.is_scalar(value) or isinstance(value, BaseGeometry):
                 value = [value] * self.shape[0]
             try:
