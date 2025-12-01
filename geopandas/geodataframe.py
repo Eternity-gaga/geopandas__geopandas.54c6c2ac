@@ -230,13 +230,13 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
             if self._geometry_column_name is None:
                 msg = (
                     "You are calling a geospatial method on the GeoDataFrame, "
-                    "but the active geometry column to use has not been set. "
+                    f"but the active geometry column ('{self._geometry_column_name}') "
+                    "is not present. "
                 )
             else:
                 msg = (
                     "You are calling a geospatial method on the GeoDataFrame, "
-                    f"but the active geometry column ('{self._geometry_column_name}') "
-                    "is not present. "
+                    "but the active geometry column to use has not been set. "
                 )
             geo_cols = list(self.columns[self.dtypes == "geometry"])
             if len(geo_cols) > 0:
