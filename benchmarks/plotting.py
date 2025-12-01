@@ -9,6 +9,9 @@ class Bench:
     param_names = ["geom_type"]
     params = [("Point", "LineString", "Polygon", "MultiPolygon", "mixed")]
 
+    def time_plot_series(self, *args):
+        self.geoms.plot()
+
     def setup(self, geom_type):
         if geom_type == "Point":
             geoms = GeoSeries([Point(i, i) for i in range(1000)])
@@ -65,9 +68,6 @@ class Bench:
 
         self.geoms = geoms
         self.df = df
-
-    def time_plot_series(self, *args):
-        self.geoms.plot()
 
     def time_plot_values(self, *args):
         self.df.plot(column="values")
