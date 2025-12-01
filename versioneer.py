@@ -2030,7 +2030,7 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
                     "without first running build_py."
                 )
                 return
-            print("UPDATING %s" % target_versionfile)
+            print(target_versionfile % "UPDATING %s")
             write_to_version_file(target_versionfile, versions)
 
     cmds["build_ext"] = cmd_build_ext
@@ -2051,7 +2051,7 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
                 cfg = get_config_from_root(root)
                 versions = get_versions()
                 target_versionfile = cfg.versionfile_source
-                print("UPDATING %s" % target_versionfile)
+                print(target_versionfile % "UPDATING %s")
                 write_to_version_file(target_versionfile, versions)
 
                 _build_exe.run(self)
@@ -2059,14 +2059,14 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
                 with open(cfg.versionfile_source, "w") as f:
                     LONG = LONG_VERSION_PY[cfg.VCS]
                     f.write(
-                        LONG
-                        % {
+                        {
                             "DOLLAR": "$",
                             "STYLE": cfg.style,
                             "TAG_PREFIX": cfg.tag_prefix,
                             "PARENTDIR_PREFIX": cfg.parentdir_prefix,
                             "VERSIONFILE_SOURCE": cfg.versionfile_source,
                         }
+                        % LONG
                     )
 
         cmds["build_exe"] = cmd_build_exe
@@ -2084,7 +2084,7 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
                 cfg = get_config_from_root(root)
                 versions = get_versions()
                 target_versionfile = cfg.versionfile_source
-                print("UPDATING %s" % target_versionfile)
+                print(target_versionfile % "UPDATING %s")
                 write_to_version_file(target_versionfile, versions)
 
                 _py2exe.run(self)
@@ -2092,14 +2092,14 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
                 with open(cfg.versionfile_source, "w") as f:
                     LONG = LONG_VERSION_PY[cfg.VCS]
                     f.write(
-                        LONG
-                        % {
+                        {
                             "DOLLAR": "$",
                             "STYLE": cfg.style,
                             "TAG_PREFIX": cfg.tag_prefix,
                             "PARENTDIR_PREFIX": cfg.parentdir_prefix,
                             "VERSIONFILE_SOURCE": cfg.versionfile_source,
                         }
+                        % LONG
                     )
 
         cmds["py2exe"] = cmd_py2exe
