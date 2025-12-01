@@ -2116,7 +2116,7 @@ GeometryCollection
 
         return self.geometry.values.union_all()
 
-    def union_all(self, method="unary"):
+    def union_all(self, method='unary'):
         """Returns a geometry containing the union of all geometries in the
         ``GeoSeries``.
 
@@ -2149,7 +2149,14 @@ GeometryCollection
         >>> s.union_all()
         <POLYGON ((0 1, 0 2, 2 2, 2 0, 1 0, 0 0, 0 1))>
         """
-        return self.geometry.values.union_all(method=method)
+        if method == 'unary':
+            return self.geometry.values.union_all()
+        elif method == 'coverage':
+            if not all(self.geometry.geom_type.isin(['Polygon', 'MultiPolygon'])):
+                raise ValueError("Coverage method only works with polygon geometries")
+            return shapely.coverage_union_all(self.geometry.values._data)
+        else:
+            raise ValueError(f"Unknown method '{method}'. Use either 'unary' or 'coverage'")
 
     def intersection_all(self):
         """Returns a geometry containing the intersection of all geometries in
