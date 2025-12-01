@@ -47,24 +47,33 @@ def _ensure_geometry(data, crs=None):
 
     If the input is a GeometryDtype with a set CRS, `crs` is ignored.
     """
-    if is_geometry_type(data):
+    if isinstance(data, (GeoSeries, GeometryArray)):
+        if data.crs is not None and crs is not None and not data.crs == crs:
+            raise ValueError(
+                "CRS mismatch between CRS of the passed geometries "
+                "and 'crs'. Use 'GeoDataFrame.set_crs(crs, "
+                "allow_override=True)' to overwrite CRS or "
+                "'GeoDataFrame.to_crs(crs)' to reproject geometries. "
+            )
+        if isinstance(data, GeoSeries):
+            return data
+        else:  # GeometryArray
+            return GeoSeries(data, crs=data.crs or crs)
+    
+    # Convert non-geometry data to GeometryArray/GeoSeries
+    if isinstance(data, (Series, list, np.ndarray)):
+        geometries = from_shapely(data)
         if isinstance(data, Series):
-            data = GeoSeries(data)
-        if data.crs is None and crs is not None:
-            # Avoids caching issues/crs sharing issues
-            data = data.copy()
-            if isinstance(data, GeometryArray):
-                data.crs = crs
-            else:
-                data.array.crs = crs
-        return data
+            return GeoSeries(geometries, index=data.index, crs=crs)
+        return geometries
+    elif isinstance(data, BaseGeometry):
+        geometries = from_shapely([data])
+        return GeoSeries(geometries, crs=crs)
     else:
-        if isinstance(data, Series):
-            out = from_shapely(np.asarray(data), crs=crs)
-            return GeoSeries(out, index=data.index, name=data.name)
-        else:
-            out = from_shapely(data, crs=crs)
-            return out
+        raise TypeError(
+            "Input must be a GeoSeries, GeometryArray, list, numpy array, "
+            "or shapely geometry object"
+        )
 
 
 crs_mismatch_error = (
