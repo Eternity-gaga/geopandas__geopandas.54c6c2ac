@@ -126,8 +126,6 @@ def _check_engine(engine, func):
             engine = "pyogrio"
         else:
             _import_fiona()
-            if fiona:
-                engine = "fiona"
 
     if engine == "pyogrio":
         _import_pyogrio()
