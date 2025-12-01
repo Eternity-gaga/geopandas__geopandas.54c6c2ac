@@ -242,33 +242,98 @@ class SpatialIndex:
 
         raise ValueError("Invalid output_format: {}".format(output_format))
 
-    @staticmethod
-    def _as_geometry_array(geometry):
-        """Convert geometry into a numpy array of Shapely geometries.
+    @property
+    def size(self):
+        """Size of the spatial index
+
+        Number of leaves (input geometries) in the index.
+
+        Examples
+        --------
+        >>> from shapely.geometry import Point
+        >>> s = geopandas.GeoSeries(geopandas.points_from_xy(range(10), range(10)))
+        >>> s
+        0    POINT (0 0)
+        1    POINT (1 1)
+        2    POINT (2 2)
+        3    POINT (3 3)
+        4    POINT (4 4)
+        5    POINT (5 5)
+        6    POINT (6 6)
+        7    POINT (7 7)
+        8    POINT (8 8)
+        9    POINT (9 9)
+        dtype: geometry
+
+        >>> s.sindex.size
+        10
+        """
+        return len(self._tree)
+
+    def intersection(self, coordinates):
+        """Compatibility wrapper for rtree.index.Index.intersection,
+        use ``query`` instead.
 
         Parameters
         ----------
-        geometry
-            An array-like of Shapely geometries, a GeoPandas GeoSeries/GeometryArray,
-            shapely.geometry or list of shapely geometries.
+        coordinates : sequence or array
+            Sequence of the form (min_x, min_y, max_x, max_y)
+            to query a rectangle or (x, y) to query a point.
 
-        Returns
-        -------
-        np.ndarray
-            A numpy array of Shapely geometries.
+        Examples
+        --------
+        >>> from shapely.geometry import Point, box
+        >>> s = geopandas.GeoSeries(geopandas.points_from_xy(range(10), range(10)))
+        >>> s
+        0    POINT (0 0)
+        1    POINT (1 1)
+        2    POINT (2 2)
+        3    POINT (3 3)
+        4    POINT (4 4)
+        5    POINT (5 5)
+        6    POINT (6 6)
+        7    POINT (7 7)
+        8    POINT (8 8)
+        9    POINT (9 9)
+        dtype: geometry
+
+        >>> s.sindex.intersection(box(1, 1, 3, 3).bounds)
+        array([1, 2, 3])
+
+        Alternatively, you can use ``query``:
+
+        >>> s.sindex.query(box(1, 1, 3, 3))
+        array([1, 2, 3])
+
         """
-        if isinstance(geometry, np.ndarray):
-            return array.from_shapely(geometry)._data
-        elif isinstance(geometry, geoseries.GeoSeries):
-            return geometry.values._data
-        elif isinstance(geometry, array.GeometryArray):
-            return geometry._data
-        elif isinstance(geometry, BaseGeometry):
-            return geometry
-        elif geometry is None:
-            return None
+        # TODO: we should deprecate this
+        # convert bounds to geometry
+        # the old API uses tuples of bound, but Shapely uses geometries
+        try:
+            iter(coordinates)
+        except TypeError:
+            # likely not an iterable
+            # this is a check that rtree does, we mimic it
+            # to ensure a useful failure message
+            raise TypeError(
+                "Invalid coordinates, must be iterable in format "
+                "(minx, miny, maxx, maxy) (for bounds) or (x, y) (for points). "
+                "Got `coordinates` = {}.".format(coordinates)
+            )
+
+        # need to convert tuple of bounds to a geometry object
+        if len(coordinates) == 4:
+            indexes = self._tree.query(shapely.box(*coordinates))
+        elif len(coordinates) == 2:
+            indexes = self._tree.query(shapely.points(*coordinates))
         else:
-            return np.asarray(geometry)
+            raise TypeError(
+                "Invalid coordinates, must be iterable in format "
+                "(minx, miny, maxx, maxy) (for bounds) or (x, y) (for points). "
+                "Got `coordinates` = {}.".format(coordinates)
+            )
+
+        return indexes
 
     def nearest(
         self,
@@ -378,99 +443,6 @@ geometries}
         else:
             return indices
 
-    def intersection(self, coordinates):
-        """Compatibility wrapper for rtree.index.Index.intersection,
-        use ``query`` instead.
-
-        Parameters
-        ----------
-        coordinates : sequence or array
-            Sequence of the form (min_x, min_y, max_x, max_y)
-            to query a rectangle or (x, y) to query a point.
-
-        Examples
-        --------
-        >>> from shapely.geometry import Point, box
-        >>> s = geopandas.GeoSeries(geopandas.points_from_xy(range(10), range(10)))
-        >>> s
-        0    POINT (0 0)
-        1    POINT (1 1)
-        2    POINT (2 2)
-        3    POINT (3 3)
-        4    POINT (4 4)
-        5    POINT (5 5)
-        6    POINT (6 6)
-        7    POINT (7 7)
-        8    POINT (8 8)
-        9    POINT (9 9)
-        dtype: geometry
-
-        >>> s.sindex.intersection(box(1, 1, 3, 3).bounds)
-        array([1, 2, 3])
-
-        Alternatively, you can use ``query``:
-
-        >>> s.sindex.query(box(1, 1, 3, 3))
-        array([1, 2, 3])
-
-        """
-        # TODO: we should deprecate this
-        # convert bounds to geometry
-        # the old API uses tuples of bound, but Shapely uses geometries
-        try:
-            iter(coordinates)
-        except TypeError:
-            # likely not an iterable
-            # this is a check that rtree does, we mimic it
-            # to ensure a useful failure message
-            raise TypeError(
-                "Invalid coordinates, must be iterable in format "
-                "(minx, miny, maxx, maxy) (for bounds) or (x, y) (for points). "
-                "Got `coordinates` = {}.".format(coordinates)
-            )
-
-        # need to convert tuple of bounds to a geometry object
-        if len(coordinates) == 4:
-            indexes = self._tree.query(shapely.box(*coordinates))
-        elif len(coordinates) == 2:
-            indexes = self._tree.query(shapely.points(*coordinates))
-        else:
-            raise TypeError(
-                "Invalid coordinates, must be iterable in format "
-                "(minx, miny, maxx, maxy) (for bounds) or (x, y) (for points). "
-                "Got `coordinates` = {}.".format(coordinates)
-            )
-
-        return indexes
-
-    @property
-    def size(self):
-        """Size of the spatial index
-
-        Number of leaves (input geometries) in the index.
-
-        Examples
-        --------
-        >>> from shapely.geometry import Point
-        >>> s = geopandas.GeoSeries(geopandas.points_from_xy(range(10), range(10)))
-        >>> s
-        0    POINT (0 0)
-        1    POINT (1 1)
-        2    POINT (2 2)
-        3    POINT (3 3)
-        4    POINT (4 4)
-        5    POINT (5 5)
-        6    POINT (6 6)
-        7    POINT (7 7)
-        8    POINT (8 8)
-        9    POINT (9 9)
-        dtype: geometry
-
-        >>> s.sindex.size
-        10
-        """
-        return len(self._tree)
-
     @property
     def is_empty(self):
         """Check if the spatial index is empty
@@ -503,3 +475,31 @@ geometries}
 
     def __len__(self):
         return len(self._tree)
+
+    @staticmethod
+    def _as_geometry_array(geometry):
+        """Convert geometry into a numpy array of Shapely geometries.
+
+        Parameters
+        ----------
+        geometry
+            An array-like of Shapely geometries, a GeoPandas GeoSeries/GeometryArray,
+            shapely.geometry or list of shapely geometries.
+
+        Returns
+        -------
+        np.ndarray
+            A numpy array of Shapely geometries.
+        """
+        if isinstance(geometry, np.ndarray):
+            return array.from_shapely(geometry)._data
+        elif isinstance(geometry, geoseries.GeoSeries):
+            return geometry.values._data
+        elif isinstance(geometry, array.GeometryArray):
+            return geometry._data
+        elif isinstance(geometry, BaseGeometry):
+            return geometry
+        elif geometry is None:
+            return None
+        else:
+            return np.asarray(geometry)
