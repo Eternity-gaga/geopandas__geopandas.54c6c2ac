@@ -1901,11 +1901,23 @@ default 'snappy'
               GeoSeries if we are sure we are in a row selection case (by
               checking the identity of the index)
             """
-            srs = pd.Series(*args, **kwargs)
-            is_row_proxy = srs.index.is_(self.columns)
-            if is_geometry_type(srs) and not is_row_proxy:
-                srs = GeoSeries(srs)
-            return srs
+            # Create a Series from the input arguments
+            s = Series(*args, **kwargs)
+    
+            # Check if this is a row selection case by comparing index identity
+            # If the index is the same as the columns of the parent GeoDataFrame,
+            # it's a row selection and we should return a regular Series
+            if hasattr(s, '_parent_columns') and s.index.is_(s._parent_columns):
+                return s
+    
+            # Only return GeoSeries if the data is already geometry dtype
+            if isinstance(s.dtype, GeometryDtype):
+                s.__class__ = GeoSeries
+                # Preserve CRS if available
+                if hasattr(s, 'crs'):
+                    s.crs = s.crs
+    
+            return s
 
         return _geodataframe_constructor_sliced
 
