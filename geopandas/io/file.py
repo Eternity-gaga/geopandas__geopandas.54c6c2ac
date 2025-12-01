@@ -50,10 +50,7 @@ def _import_fiona():
             try:
                 from fiona import Env as fiona_env
             except ImportError:
-                try:
-                    from fiona import drivers as fiona_env
-                except ImportError:
-                    fiona_env = None
+                pass
 
             FIONA_GE_19 = Version(Version(fiona.__version__).base_version) >= Version(
                 "1.9.0"
