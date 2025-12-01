@@ -732,6 +732,21 @@ class GeometryArray(ExtensionArray):
         return self._binary_method("within", self, other)
 
     def dwithin(self, other, distance):
+        """Returns a boolean array indicating if each geometry is within a specified distance
+        of the other geometry/geometries.
+
+        Parameters
+        ----------
+        other : GeometryArray or single shapely geometry
+            The geometry/geometries to check distance against.
+        distance : float
+            The maximum distance between geometries.
+
+        Returns
+        -------
+        numpy.ndarray
+            Boolean array indicating if each geometry is within the specified distance.
+        """
         self.check_geographic_crs(stacklevel=6)
         return self._binary_method("dwithin", self, other, distance=distance)
 
