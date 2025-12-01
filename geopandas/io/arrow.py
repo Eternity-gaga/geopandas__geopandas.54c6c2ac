@@ -856,6 +856,11 @@ def _get_parquet_bbox_filter(geo_metadata, bbox):
         return _convert_bbox_to_parquet_filter(bbox, bbox_column_name)
 
     elif geo_metadata["columns"][primary_column]["encoding"] == "point":
+        raise ValueError(
+            "Specifying 'bbox' not supported for this Parquet file (it should either "
+            "have a bbox covering column or use 'point' encoding)."
+        )
+    else:
         import pyarrow.compute as pc
 
         return (
@@ -863,12 +868,6 @@ def _get_parquet_bbox_filter(geo_metadata, bbox):
             & (pc.field((primary_column, "x")) <= bbox[2])
             & (pc.field((primary_column, "y")) >= bbox[1])
             & (pc.field((primary_column, "y")) <= bbox[3])
-        )
-
-    else:
-        raise ValueError(
-            "Specifying 'bbox' not supported for this Parquet file (it should either "
-            "have a bbox covering column or use 'point' encoding)."
         )
 
 
