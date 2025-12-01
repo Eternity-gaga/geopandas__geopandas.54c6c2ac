@@ -2008,7 +2008,6 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
 
     class cmd_build_ext(_build_ext):
         def run(self) -> None:
-            root = get_root()
             cfg = get_config_from_root(root)
             versions = get_versions()
             _build_ext.run(self)
