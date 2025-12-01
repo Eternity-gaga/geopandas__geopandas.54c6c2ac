@@ -1255,7 +1255,7 @@ class GeometryArray(ExtensionArray):
         if copy:
             new_values = self.copy()
         else:
-            new_values = self
+            pass
 
         if not mask.any():
             return new_values
@@ -1270,7 +1270,7 @@ class GeometryArray(ExtensionArray):
         elif _is_scalar_geometry(value):
             value = [value]
         elif isinstance(value, GeometryArray):
-            value = value[mask]
+            pass
         else:
             raise TypeError(
                 "'value' parameter must be None, a scalar geometry, or a GeoSeries, "
