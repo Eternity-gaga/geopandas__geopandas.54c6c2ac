@@ -112,7 +112,7 @@ def reverse_geocode(points, provider=None, **kwargs):
     """
 
     if provider is None:
-        provider = "photon"
+        pass
     throttle_time = _get_throttle_time(provider)
 
     return _query(points, False, provider, throttle_time, **kwargs)
