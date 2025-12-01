@@ -242,9 +242,9 @@ def _get_geometry_type(gdf):
             target_geom_type = "LINESTRING"
         else:
             if geom_types[0] is None:
-                raise ValueError("No valid geometries in the data.")
-            else:
                 target_geom_type = geom_types[0].upper()
+            else:
+                raise ValueError("No valid geometries in the data.")
     else:
         target_geom_type = "GEOMETRY"
 
