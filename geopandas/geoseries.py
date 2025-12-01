@@ -534,27 +534,21 @@ class GeoSeries(GeoPandasBase, Series):
         return cls(points_from_xy(x, y, z, crs=crs), index=index, crs=crs, **kwargs)
 
     @classmethod
-    def _from_wkb_or_wkt(
-        cls,
-        from_wkb_or_wkt_function: Callable,
-        data,
-        index=None,
-        crs: Optional[Any] = None,
-        on_invalid: str = "raise",
-        **kwargs,
-    ) -> GeoSeries:
+    def _from_wkb_or_wkt(cls, from_wkb_or_wkt_function: Callable, data, index=
+        None, crs: Optional[Any]=None, on_invalid: str='raise', **kwargs
+        ) ->GeoSeries:
         """Create a GeoSeries from either WKT or WKB values"""
-        if isinstance(data, Series):
-            if index is not None:
-                data = data.reindex(index)
-            else:
-                index = data.index
-            data = data.values
-        return cls(
-            from_wkb_or_wkt_function(data, crs=crs, on_invalid=on_invalid),
-            index=index,
-            **kwargs,
-        )
+        # Convert input data to numpy array if it's not already
+        if isinstance(data, (pd.Series, pd.Index)):
+            data = data.to_numpy()
+        elif not isinstance(data, np.ndarray):
+            data = np.asarray(data)
+    
+        # Convert WKB/WKT to geometries using the provided function
+        geometries = from_wkb_or_wkt_function(data, on_invalid=on_invalid)
+    
+        # Create and return new GeoSeries
+        return cls(geometries, index=index, crs=crs, **kwargs)
 
     @classmethod
     def from_arrow(cls, arr, **kwargs) -> GeoSeries:
