@@ -735,11 +735,6 @@ def plot_dataframe(
             "The 'mapclassify' package (>= 2.4.0) is "
             "required to use the 'scheme' keyword."
         )
-        try:
-            import mapclassify
-
-        except ImportError:
-            raise ImportError(mc_err)
 
         if Version(mapclassify.__version__) < Version("2.4.0"):
             raise ImportError(mc_err)
