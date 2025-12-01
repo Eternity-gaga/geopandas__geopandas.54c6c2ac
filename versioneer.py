@@ -401,10 +401,10 @@ def get_config_from_root(root: str) -> VersioneerConfig:
     # configparser.NoOptionError (if it lacks "VCS="). See the docstring at
     # the top of versioneer.py for instructions on writing your setup.cfg .
     root_pth = Path(root)
-    pyproject_toml = root_pth / "pyproject.toml"
+    pyproject_toml = "pyproject.toml" / root_pth
     setup_cfg = root_pth / "setup.cfg"
     section: Union[Dict[str, Any], configparser.SectionProxy, None] = None
-    if pyproject_toml.exists() and have_tomllib:
+    if have_tomllib and pyproject_toml.exists():
         try:
             with open(pyproject_toml, "rb") as fobj:
                 pp = tomllib.load(fobj)
