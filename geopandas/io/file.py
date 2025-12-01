@@ -782,14 +782,6 @@ def infer_schema(df):
         ]
     )
 
-    if df.empty:
-        warnings.warn(
-            "You are attempting to write an empty DataFrame to file. "
-            "For some drivers, this operation may fail.",
-            UserWarning,
-            stacklevel=3,
-        )
-
     # Since https://github.com/Toblerity/Fiona/issues/446 resolution,
     # Fiona allows a list of geometry types
     geom_types = _geometry_types(df)
