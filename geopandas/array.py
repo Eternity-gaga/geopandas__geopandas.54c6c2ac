@@ -1328,10 +1328,7 @@ class GeometryArray(ExtensionArray):
         """
         return shapely.is_missing(self._data)
 
-    def value_counts(
-        self,
-        dropna: bool = True,
-    ):
+    def value_counts(self, dropna: bool=True):
         """
         Compute a histogram of the counts of non-null values.
 
@@ -1344,20 +1341,25 @@ class GeometryArray(ExtensionArray):
         -------
         pd.Series
         """
-
-        # note ExtensionArray usage of value_counts only specifies dropna,
-        # so sort, normalize and bins are not arguments
-        values = to_wkb(self)
-        from pandas import Index, Series
-
-        result = Series(values).value_counts(dropna=dropna)
-        # value_counts converts None to nan, need to convert back for from_wkb to work
-        # note result.index already has object dtype, not geometry
-        # Can't use fillna(None) or Index.putmask, as this gets converted back to nan
-        # for object dtypes
-        result.index = Index(
-            from_wkb(np.where(result.index.isna(), None, result.index))
-        )
+        # Convert geometries to WKB for reliable comparison
+        wkbs = to_wkb(self)
+    
+        # Get unique values and counts
+        unique, counts = np.unique(wkbs, return_counts=True)
+    
+        # Convert back to geometries for the index
+        unique_geoms = from_wkb(unique, crs=self.crs)
+    
+        # Create Series
+        result = pd.Series(counts, index=unique_geoms)
+    
+        # Handle NA values
+        if dropna:
+            result = result[~result.index.isna()]
+    
+        # Sort by count descending
+        result = result.sort_values(ascending=False)
+    
         return result
 
     def unique(self):
