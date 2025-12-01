@@ -11,7 +11,7 @@ import geopandas
 from ._decorator import doc
 
 
-def _sanitize_geoms(geoms, prefix="Multi"):
+def _sanitize_geoms(geoms, prefix='Multi'):
     """
     Returns Series like geoms and index, except that any Multi geometries
     are split into their components and indices are repeated for all component
@@ -28,28 +28,25 @@ def _sanitize_geoms(geoms, prefix="Multi"):
     component_index : index array
         indices are repeated for all components in the same Multi geometry
     """
-    # TODO(shapely) look into simplifying this with
-    # shapely.get_parts(geoms, return_index=True) from shapely 2.0
-    components, component_index = [], []
-
-    if (
-        not geoms.geom_type.str.startswith(prefix).any()
-        and not geoms.is_empty.any()
-        and not geoms.isna().any()
-    ):
-        return geoms, np.arange(len(geoms))
-
-    for ix, geom in enumerate(geoms):
-        if geom is not None and geom.geom_type.startswith(prefix) and not geom.is_empty:
-            for poly in geom.geoms:
-                components.append(poly)
-                component_index.append(ix)
-        elif geom is None or geom.is_empty:
+    components = []
+    component_index = []
+    
+    for idx, geom in enumerate(geoms):
+        if geom is None or geom.is_empty:
             continue
+            
+        geom_type = geom.geom_type
+        if geom_type.startswith(prefix):
+            # Split multi-geometry into components
+            for part in geom.geoms:
+                if not part.is_empty:
+                    components.append(part)
+                    component_index.append(idx)
         else:
+            # Single geometry
             components.append(geom)
-            component_index.append(ix)
-
+            component_index.append(idx)
+    
     return components, np.array(component_index)
 
 
