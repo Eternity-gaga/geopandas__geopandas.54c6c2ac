@@ -45,8 +45,6 @@ def doc(*docstrings: Union[str, Callable], **params) -> Callable:
             )
             for component in docstring_components
         )
-
-        decorated._docstring_components = docstring_components
         return decorated
 
     return decorator
