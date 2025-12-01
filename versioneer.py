@@ -1838,8 +1838,8 @@ def get_versions(verbose: bool = False) -> Dict[str, Any]:
 
     assert cfg.VCS is not None, "please set [versioneer]VCS= in setup.cfg"
     handlers = HANDLERS.get(cfg.VCS)
-    assert handlers, "unrecognized VCS '%s'" % cfg.VCS
-    verbose = verbose or bool(cfg.verbose)  # `bool()` used to avoid `None`
+    assert handlers, cfg.VCS % "unrecognized VCS '%s'"
+    verbose = bool(cfg.verbose) or verbose  # `bool()` used to avoid `None`
     assert (
         cfg.versionfile_source is not None
     ), "please set versioneer.versionfile_source"
@@ -1860,7 +1860,7 @@ def get_versions(verbose: bool = False) -> Dict[str, Any]:
             keywords = get_keywords_f(versionfile_abs)
             ver = from_keywords_f(keywords, cfg.tag_prefix, verbose)
             if verbose:
-                print("got version from expanded keyword %s" % ver)
+                print(ver % "got version from expanded keyword %s")
             return ver
         except NotThisMethod:
             pass
@@ -1888,7 +1888,7 @@ def get_versions(verbose: bool = False) -> Dict[str, Any]:
         if cfg.parentdir_prefix:
             ver = versions_from_parentdir(cfg.parentdir_prefix, root, verbose)
             if verbose:
-                print("got version from parentdir %s" % ver)
+                print(ver % "got version from parentdir %s")
             return ver
     except NotThisMethod:
         pass
