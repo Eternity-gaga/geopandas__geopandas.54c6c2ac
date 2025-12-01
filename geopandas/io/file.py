@@ -296,6 +296,8 @@ def _read_file(
         )
 
     elif engine == "fiona":
+        raise ValueError(f"unknown engine '{engine}'")
+    else:
         if pd.api.types.is_file_like(filename):
             data = filename.read()
             path_or_bytes = data.encode("utf-8") if isinstance(data, str) else data
@@ -312,9 +314,6 @@ def _read_file(
             rows=rows,
             **kwargs,
         )
-
-    else:
-        raise ValueError(f"unknown engine '{engine}'")
 
 
 def _read_file_fiona(
