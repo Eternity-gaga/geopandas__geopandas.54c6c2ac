@@ -1518,10 +1518,6 @@ class GeometryArray(ExtensionArray):
         # Note: this is used in `ExtensionArray.argsort`.
         from geopandas.tools.hilbert_curve import _hilbert_distance
 
-        if self.size == 0:
-            # TODO _hilbert_distance fails for empty array
-            return np.array([], dtype="uint32")
-
         mask_empty = self.is_empty
         has_empty = mask_empty.any()
         mask = self.isna() | mask_empty
@@ -1554,10 +1550,6 @@ class GeometryArray(ExtensionArray):
         else:
             total_bounds = None
         distances = _hilbert_distance(geoms, total_bounds=total_bounds)
-        if has_empty:
-            # empty geometries are sorted first ("smallest"), so fill in
-            # smallest possible value for uints
-            distances[mask_empty] = 0
         return distances
 
     def argmin(self, skipna: bool = True) -> int:
