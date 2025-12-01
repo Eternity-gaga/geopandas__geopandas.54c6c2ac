@@ -61,7 +61,7 @@ class Options(object):
             else:
                 doc_text = "No description available."
             doc_text = textwrap.indent(doc_text, prefix="    ")
-            description += doc_text + "\n"
+            description += "\n" + doc_text
         space = "\n  "
         description = description.replace("\n", space)
         return "{}({}{})".format(cls, space, description)
