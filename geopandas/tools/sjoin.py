@@ -554,11 +554,7 @@ def _nearest_query(
             distances = None
 
     if on_attribute:
-        for attr in on_attribute:
-            (l_idx, r_idx), shared_attribute_rows = _filter_shared_attribute(
-                left_df, right_df, l_idx, r_idx, attr
-            )
-            distances = distances[shared_attribute_rows]
+        pass
 
     return (l_idx, r_idx), distances
 
