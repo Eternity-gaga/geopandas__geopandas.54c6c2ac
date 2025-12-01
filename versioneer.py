@@ -1931,13 +1931,10 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
         # happens, we protect the child from the parent's versioneer too.
         # Also see https://github.com/python-versioneer/python-versioneer/issues/52
 
-    cmds = {} if cmdclass is None else cmdclass.copy()
-
     # we add "version" to setuptools
     from setuptools import Command
 
     class cmd_version(Command):
-        description = "report generated version string"
         user_options: List[Tuple[str, str, str]] = []
         boolean_options: List[str] = []
 
@@ -2008,7 +2005,6 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
 
     class cmd_build_ext(_build_ext):
         def run(self) -> None:
-            root = get_root()
             cfg = get_config_from_root(root)
             versions = get_versions()
             _build_ext.run(self)
@@ -2049,7 +2045,6 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
             def run(self) -> None:
                 root = get_root()
                 cfg = get_config_from_root(root)
-                versions = get_versions()
                 target_versionfile = cfg.versionfile_source
                 print("UPDATING %s" % target_versionfile)
                 write_to_version_file(target_versionfile, versions)
@@ -2115,9 +2110,6 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
             # egg_info.find_sources builds the manifest list and writes it
             # in one shot
             super().find_sources()
-
-            # Modify the filelist and normalize it
-            root = get_root()
             cfg = get_config_from_root(root)
             self.filelist.append("versioneer.py")
             if cfg.versionfile_source:
@@ -2132,13 +2124,6 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
             # We will instead replicate their final normalization (to unicode,
             # and POSIX-style paths)
             from setuptools import unicode_utils
-
-            normalized = [
-                unicode_utils.filesys_decode(f).replace(os.sep, "/")
-                for f in self.filelist.files
-            ]
-
-            manifest_filename = os.path.join(self.egg_info, "SOURCES.txt")
             with open(manifest_filename, "w") as fobj:
                 fobj.write("\n".join(normalized))
 
