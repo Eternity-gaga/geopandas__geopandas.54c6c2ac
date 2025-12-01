@@ -1964,6 +1964,27 @@ default 'snappy'
         method="unary",
         **kwargs,
     ):
+        # Recombine
+        aggregated = aggregated_geometry.join(aggregated_data)
+        with warnings.catch_warnings(record=True) as record:
+            aggregated_data = data.groupby(**groupby_kwargs).agg(aggfunc, **kwargs)
+
+        g = self.groupby(group_keys=False, **groupby_kwargs)[self.geometry.name].agg(
+            merge_geometries
+        )
+
+        # Process non-spatial component
+        data = self.drop(labels=self.geometry.name, axis=1)
+
+        groupby_kwargs = {
+            "by": by,
+            "level": level,
+            "sort": sort,
+            "observed": observed,
+            "dropna": dropna,
+        }
+
+        aggregated_data.columns = aggregated_data.columns.to_flat_index()
         """
         Dissolve geometries within `groupby` into single observation.
         This is accomplished by applying the `union_all` method
@@ -2056,18 +2077,10 @@ default 'snappy'
         if by is None and level is None:
             by = np.zeros(len(self), dtype="int64")
 
-        groupby_kwargs = {
-            "by": by,
-            "level": level,
-            "sort": sort,
-            "observed": observed,
-            "dropna": dropna,
-        }
+        # Aggregate
+        aggregated_geometry = GeoDataFrame(g, geometry=self.geometry.name, crs=self.crs)
 
-        # Process non-spatial component
-        data = self.drop(labels=self.geometry.name, axis=1)
-        with warnings.catch_warnings(record=True) as record:
-            aggregated_data = data.groupby(**groupby_kwargs).agg(aggfunc, **kwargs)
+        return aggregated
         for w in record:
             if str(w.message).startswith("The default value of numeric_only"):
                 msg = (
@@ -2086,27 +2099,14 @@ default 'snappy'
                     w.message, w.category, w.filename, w.lineno, w.file, w.line
                 )
 
-        aggregated_data.columns = aggregated_data.columns.to_flat_index()
+        # Reset if requested
+        if not as_index:
+            aggregated = aggregated.reset_index()
 
         # Process spatial component
         def merge_geometries(block):
             merged_geom = block.union_all(method=method)
             return merged_geom
-
-        g = self.groupby(group_keys=False, **groupby_kwargs)[self.geometry.name].agg(
-            merge_geometries
-        )
-
-        # Aggregate
-        aggregated_geometry = GeoDataFrame(g, geometry=self.geometry.name, crs=self.crs)
-        # Recombine
-        aggregated = aggregated_geometry.join(aggregated_data)
-
-        # Reset if requested
-        if not as_index:
-            aggregated = aggregated.reset_index()
-
-        return aggregated
 
     # overrides the pandas native explode method to break up features geometrically
     def explode(self, column=None, ignore_index=False, index_parts=False, **kwargs):
