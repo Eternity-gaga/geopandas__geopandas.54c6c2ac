@@ -5,24 +5,18 @@ from geopandas.tests.util import _NATURALEARTH_LOWRES
 from geopandas.tests.util import _NATURALEARTH_CITIES
 
 class Countries:
-    param_names = ["how"]
-    params = [
-        ("intersection", "union", "identity", "symmetric_difference", "difference")
-    ]
+    param_names = ['how']
+    params = [('intersection', 'union', 'identity', 'symmetric_difference',
+        'difference')]
 
     def setup(self, *args):
         world = read_file(_NATURALEARTH_LOWRES)
-        capitals = read_file(_NATURALEARTH_CITIES)
-        countries = world[["geometry", "name"]]
-        countries = countries.to_crs("+init=epsg:3395")[countries.name != "Antarctica"]
-        capitals = capitals.to_crs("+init=epsg:3395")
-        capitals["geometry"] = capitals.buffer(500000)
-
-        self.countries = countries
-        self.capitals = capitals
+        cities = read_file(_NATURALEARTH_CITIES)
+        self.df1 = world[world.continent == 'South America']
+        self.df2 = world[world.continent == 'Africa']
 
     def time_overlay(self, how):
-        overlay(self.countries, self.capitals, how=how)
+        overlay(self.df1, self.df2, how=how)
 
 
 class Small:
