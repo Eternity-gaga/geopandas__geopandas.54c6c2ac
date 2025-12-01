@@ -294,18 +294,7 @@ def _plot_point_collection(
         kwargs["c"] = values
     if markersize is not None:
         kwargs["s"] = markersize
-
-    # Add to kwargs for easier checking below.
-    if color is not None:
-        kwargs["color"] = color
-    if marker is not None:
-        kwargs["marker"] = marker
     _expand_kwargs(kwargs, multiindex)
-
-    if "norm" not in kwargs:
-        collection = ax.scatter(x, y, vmin=vmin, vmax=vmax, cmap=cmap, **kwargs)
-    else:
-        collection = ax.scatter(x, y, cmap=cmap, **kwargs)
 
     return collection
 
