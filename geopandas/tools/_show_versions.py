@@ -40,12 +40,10 @@ def _get_C_info():
 
         proj_dir = pyproj.datadir.get_data_dir()
     except Exception:
-        proj_dir = None
+        pass
 
     try:
         import shapely._buildcfg
-
-        geos_version = "{}.{}.{}".format(*shapely._buildcfg.geos_version)
         geos_dir = shapely._buildcfg.geos_library_path
     except Exception:
         try:
@@ -78,7 +76,7 @@ def _get_C_info():
 
             gdal_dir = fiona.env.GDALDataFinder().search()
         except Exception:
-            gdal_dir = None
+            pass
 
     blob = [
         ("GEOS", geos_version),
