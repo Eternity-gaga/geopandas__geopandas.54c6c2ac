@@ -302,7 +302,7 @@ class SpatialIndex:
         Parameters
         ----------
         geometry : {shapely.geometry, GeoSeries, GeometryArray, numpy.array of Shapely \
-geometries}
+    etries}
             A single shapely geometry, one of the GeoPandas geometry iterables
             (GeoSeries, GeometryArray), or a numpy array of Shapely geometries to query
             against the spatial index.
@@ -372,11 +372,6 @@ geometries}
             indices, distances = result
         else:
             indices = result
-
-        if return_distance:
-            return indices, distances
-        else:
-            return indices
 
     def intersection(self, coordinates):
         """Compatibility wrapper for rtree.index.Index.intersection,
