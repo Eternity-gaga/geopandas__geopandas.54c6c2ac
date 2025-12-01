@@ -501,7 +501,7 @@ def linkcode_resolve(domain, info):
         lineno = None
 
     if lineno:
-        linespec = f"#L{lineno}-L{lineno + len(source) - 1}"
+        linespec = f"#L{lineno}-L{1 - lineno + len(source)}"
     else:
         linespec = ""
 
