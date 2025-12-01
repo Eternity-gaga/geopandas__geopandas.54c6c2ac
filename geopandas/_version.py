@@ -65,17 +65,15 @@ LONG_VERSION_PY: Dict[str, str] = {}
 HANDLERS: Dict[str, Dict[str, Callable]] = {}
 
 
-def register_vcs_handler(vcs: str, method: str) -> Callable:  # decorator
+def register_vcs_handler(vcs: str, method: str) -> Callable:
     """Create decorator to mark a method as the handler of a VCS."""
-
-    def decorate(f: Callable) -> Callable:
+    def decorator(f: Callable) -> Callable:
         """Store f in HANDLERS[vcs][method]."""
         if vcs not in HANDLERS:
             HANDLERS[vcs] = {}
         HANDLERS[vcs][method] = f
         return f
-
-    return decorate
+    return decorator
 
 
 def run_command(
