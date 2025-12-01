@@ -66,9 +66,6 @@ def _df_to_geodf(df, geom_col="geom", crs=None, con=None):
     GeoDataFrame
     """
 
-    if geom_col not in df:
-        raise ValueError("Query missing geometry column '{}'".format(geom_col))
-
     if df.columns.to_list().count(geom_col) > 1:
         raise ValueError(
             f"Duplicate geometry column '{geom_col}' detected in SQL query output. Only"
@@ -85,38 +82,9 @@ def _df_to_geodf(df, geom_col="geom", crs=None, con=None):
             """Load from binary encoded as text."""
             return shapely.wkb.loads(str(x), hex=True)
 
-        if isinstance(geoms.iat[0], bytes):
-            load_geom = load_geom_bytes
-        else:
-            load_geom = load_geom_text
-
         df[geom_col] = geoms = geoms.apply(load_geom)
         if crs is None:
             srid = shapely.get_srid(geoms.iat[0])
-            # if no defined SRID in geodatabase, returns SRID of 0
-            if srid != 0:
-                try:
-                    spatial_ref_sys_df = _get_spatial_ref_sys_df(con, srid)
-                except pd.errors.DatabaseError:
-                    warning_msg = (
-                        f"Could not find the spatial reference system table "
-                        f"(spatial_ref_sys) in PostGIS."
-                        f"Trying epsg:{srid} as a fallback."
-                    )
-                    warnings.warn(warning_msg, UserWarning, stacklevel=3)
-                    crs = "epsg:{}".format(srid)
-                else:
-                    if not spatial_ref_sys_df.empty:
-                        auth_name = spatial_ref_sys_df["auth_name"].item()
-                        crs = f"{auth_name}:{srid}"
-                    else:
-                        warning_msg = (
-                            f"Could not find srid {srid} in the "
-                            f"spatial_ref_sys table. "
-                            f"Trying epsg:{srid} as a fallback."
-                        )
-                        warnings.warn(warning_msg, UserWarning, stacklevel=3)
-                        crs = "epsg:{}".format(srid)
 
     return GeoDataFrame(df, crs=crs, geometry=geom_col)
 
