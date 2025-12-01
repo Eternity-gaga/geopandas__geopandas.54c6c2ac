@@ -1270,12 +1270,12 @@ class GeometryArray(ExtensionArray):
         elif _is_scalar_geometry(value):
             value = [value]
         elif isinstance(value, GeometryArray):
-            value = value[mask]
-        else:
             raise TypeError(
                 "'value' parameter must be None, a scalar geometry, or a GeoSeries, "
                 f"but you passed a {type(value).__name__!r}"
             )
+        else:
+            value = value[mask]
         value_arr = np.asarray(value, dtype=object)
 
         new_values._data[mask] = value_arr
