@@ -302,7 +302,6 @@ def _process_column_names_with_suffix(
     This is based on pandas' merge logic at https://github.com/pandas-dev/pandas/blob/
     a0779adb183345a8eb4be58b3ad00c223da58768/pandas/core/reshape/merge.py#L2300-L2370
     """
-    to_rename = left.intersection(right)
     if len(to_rename) == 0:
         return left, right
 
@@ -326,9 +325,6 @@ def _process_column_names_with_suffix(
         suffix=rsuffix,
         geometry=getattr(right_df, "_geometry_column_name", None),
     )
-
-    # TODO retain index name?
-    left_renamed = pd.Index([lrenamer(lab) for lab in left])
     right_renamed = pd.Index([rrenamer(lab) for lab in right])
 
     dups = []
