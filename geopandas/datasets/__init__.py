@@ -14,12 +14,3 @@ def get_path(dataset):
         f"1.0. You can get the original '{dataset}' data from "
         f"{ne_message if 'natural' in dataset else nybb_message}"
     )
-    if dataset in _prev_available:
-        raise AttributeError(error_msg)
-    else:
-        error_msg = (
-            "The geopandas.dataset has been deprecated and "
-            "was removed in GeoPandas 1.0. New sample datasets are now available "
-            "in the geodatasets package (https://geodatasets.readthedocs.io/en/latest/)"
-        )
-        raise AttributeError(error_msg)
