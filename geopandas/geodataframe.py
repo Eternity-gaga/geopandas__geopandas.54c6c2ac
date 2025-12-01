@@ -1870,17 +1870,26 @@ default 'snappy'
         return _geodataframe_constructor_with_fallback
 
     def _constructor_from_mgr(self, mgr, axes):
-        # replicate _geodataframe_constructor_with_fallback behaviour
-        # unless safe to skip
-        if not any(isinstance(block.dtype, GeometryDtype) for block in mgr.blocks):
-            return _geodataframe_constructor_with_fallback(
-                pd.DataFrame._from_mgr(mgr, axes)
-            )
+        """Construct a GeoDataFrame from a BlockManager and axes, preserving geometry.
+
+        Parameters
+        ----------
+        mgr : BlockManager
+            The BlockManager containing the data to construct the GeoDataFrame from.
+        axes : list
+            List of axes (index and columns) for the new GeoDataFrame.
+
+        Returns
+        -------
+        GeoDataFrame
+            A new GeoDataFrame constructed from the manager and axes.
+        """
+        # Create a new GeoDataFrame from the manager
         gdf = GeoDataFrame._from_mgr(mgr, axes)
-        # _from_mgr doesn't preserve metadata (expect __finalize__ to be called)
-        # still need to mimic __init__ behaviour with geometry=None
-        if (gdf.columns == "geometry").sum() == 1:  # only if "geometry" is single col
-            gdf._geometry_column_name = "geometry"
+    
+        # Preserve the geometry column name from the original
+        gdf._geometry_column_name = self._geometry_column_name
+    
         return gdf
 
     @property
