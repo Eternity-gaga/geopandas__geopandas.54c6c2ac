@@ -1106,7 +1106,7 @@ individually so that features may have different properties
 
                 yield feature
 
-    def to_geo_dict(self, na="null", show_bbox=False, drop_id=False):
+    def to_geo_dict(self, na='null', show_bbox=False, drop_id=False):
         """
         Returns a python feature collection representation of the GeoDataFrame
         as a dictionary with a list of features based on the ``__geo_interface__``
@@ -1119,8 +1119,7 @@ individually so that features may have different properties
             Indicates how to output missing (NaN) values in the GeoDataFrame
 
             - null: output the missing entries as JSON null
-            - drop: remove the property from the feature. This applies to each feature \
-individually so that features may have different properties
+            - drop: remove the property from the feature. This applies to each feature vidually so that features may have different properties
             - keep: output the missing entries as NaN
 
         show_bbox : bool, optional
@@ -1142,27 +1141,37 @@ individually so that features may have different properties
         1  name2  POINT (2 1)
 
         >>> gdf.to_geo_dict()
-        {'type': 'FeatureCollection', 'features': [{'id': '0', 'type': 'Feature', '\
-properties': {'col1': 'name1'}, 'geometry': {'type': 'Point', 'coordinates': (1.0, \
-2.0)}}, {'id': '1', 'type': 'Feature', 'properties': {'col1': 'name2'}, 'geometry':\
- {'type': 'Point', 'coordinates': (2.0, 1.0)}}]}
+        {'type': 'FeatureCollection', 'features': [{'id': '0', 'type': 'Feature', 'erties': {'col1': 'name1'}, 'geometry': {'type': 'Point', 'coordinates': (1.0, }}, {'id': '1', 'type': 'Feature', 'properties': {'col1': 'name2'}, 'geometry':ype': 'Point', 'coordinates': (2.0, 1.0)}}]}
 
         See also
         --------
         GeoDataFrame.to_json : return a GeoDataFrame as a GeoJSON string
 
         """
-        geo = {
+        if na not in ["null", "drop", "keep"]:
+            raise ValueError("Unknown na method {0}".format(na))
+
+        features = list(self.iterfeatures(na=na, show_bbox=show_bbox, drop_id=drop_id))
+    
+        result = {
             "type": "FeatureCollection",
-            "features": list(
-                self.iterfeatures(na=na, show_bbox=show_bbox, drop_id=drop_id)
-            ),
+            "features": features
         }
-
+    
         if show_bbox:
-            geo["bbox"] = tuple(self.total_bounds)
-
-        return geo
+            # Calculate overall bbox from all features
+            bounds = []
+            for feature in features:
+                if "bbox" in feature:
+                    bounds.append(feature["bbox"])
+            if bounds:
+                minx = min(b[0] for b in bounds)
+                miny = min(b[1] for b in bounds)
+                maxx = max(b[2] for b in bounds)
+                maxy = max(b[3] for b in bounds)
+                result["bbox"] = (minx, miny, maxx, maxy)
+    
+        return result
 
     def to_wkb(self, hex=False, **kwargs):
         """
