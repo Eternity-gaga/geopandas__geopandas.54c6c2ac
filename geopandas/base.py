@@ -810,7 +810,16 @@ GeometryCollection
         dtype: geometry
 
         """
-        return _delegate_geo_method("get_geometry", self, index=index)
+        from .geoseries import GeoSeries
+    
+        # Get the geometries from the GeometryArray
+        geometries = self.geometry.values._data
+    
+        # Use shapely.get_geometry to extract the nth geometry from each collection
+        result = shapely.get_geometry(geometries, index)
+    
+        # Return as a new GeoSeries with the same index and CRS
+        return GeoSeries(result, index=self.index, crs=self.crs)
 
     #
     # Unary operations that return a GeoSeries
