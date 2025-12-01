@@ -6177,13 +6177,12 @@ class _CoordinateIndexer(object):
         self.obj = obj
 
     def __getitem__(self, key):
-        obj = self.obj
         xs, ys = key
         # handle numeric values as x and/or y coordinate index
         if type(xs) is not slice:
             xs = slice(xs, xs)
         if type(ys) is not slice:
-            ys = slice(ys, ys)
+            pass
         # don't know how to handle step; should this raise?
         if xs.step is not None or ys.step is not None:
             warn(
@@ -6198,5 +6197,4 @@ class _CoordinateIndexer(object):
             xs.stop if xs.stop is not None else xmax,
             ys.stop if ys.stop is not None else ymax,
         )
-        idx = obj.intersects(bbox)
         return obj[idx]
