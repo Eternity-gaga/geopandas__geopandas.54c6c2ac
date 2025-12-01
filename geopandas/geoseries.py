@@ -154,83 +154,24 @@ class GeoSeries(GeoPandasBase, Series):
 
     """
 
-    def __init__(self, data=None, index=None, crs: Optional[Any] = None, **kwargs):
-        if (
-            hasattr(data, "crs")
-            or (isinstance(data, pd.Series) and hasattr(data.array, "crs"))
-        ) and crs:
-            data_crs = data.crs if hasattr(data, "crs") else data.array.crs
-            if not data_crs:
-                # make a copy to avoid setting CRS to passed GeometryArray
-                data = data.copy()
-            else:
-                if not data_crs == crs:
-                    raise ValueError(
-                        "CRS mismatch between CRS of the passed geometries "
-                        "and 'crs'. Use 'GeoSeries.set_crs(crs, "
-                        "allow_override=True)' to overwrite CRS or "
-                        "'GeoSeries.to_crs(crs)' to reproject geometries. "
-                    )
-
-        if isinstance(data, SingleBlockManager):
-            if not isinstance(data.blocks[0].dtype, GeometryDtype):
-                raise TypeError(
-                    "Non geometry data passed to GeoSeries constructor, "
-                    f"received data of dtype '{data.blocks[0].dtype}'"
-                )
-
-        if isinstance(data, BaseGeometry):
-            # fix problem for scalar geometries passed, ensure the list of
-            # scalars is of correct length if index is specified
-            n = len(index) if index is not None else 1
-            data = [data] * n
-
-        name = kwargs.pop("name", None)
-
-        if not is_geometry_type(data):
-            # if data is None and dtype is specified (eg from empty overlay
-            # test), specifying dtype raises an error:
-            # https://github.com/pandas-dev/pandas/issues/26469
-            kwargs.pop("dtype", None)
-            # Use Series constructor to handle input data
-            with warnings.catch_warnings():
-                # suppress additional warning from pandas for empty data
-                # (will always give object dtype instead of float dtype in the future,
-                # making the `if s.empty: s = s.astype(object)` below unnecessary)
-                empty_msg = "The default dtype for empty Series"
-                warnings.filterwarnings("ignore", empty_msg, DeprecationWarning)
-                warnings.filterwarnings("ignore", empty_msg, FutureWarning)
-                s = pd.Series(data, index=index, name=name, **kwargs)
-            # prevent trying to convert non-geometry objects
-            if s.dtype != object:
-                if (s.empty and s.dtype == "float64") or data is None:
-                    # pd.Series with empty data gives float64 for older pandas versions
-                    s = s.astype(object)
-                else:
-                    raise TypeError(
-                        "Non geometry data passed to GeoSeries constructor, "
-                        f"received data of dtype '{s.dtype}'"
-                    )
-            # extract object-dtype numpy array from pandas Series; with CoW this
-            # gives a read-only array, so we try to set the flag back to writeable
-            data = s.to_numpy()
-            try:
-                data.flags.writeable = True
-            except ValueError:
-                pass
-            # try to convert to GeometryArray
-            try:
-                data = from_shapely(data, crs)
-            except TypeError:
-                raise TypeError(
-                    "Non geometry data passed to GeoSeries constructor, "
-                    f"received data of dtype '{s.dtype}'"
-                )
-            index = s.index
-            name = s.name
-
-        super().__init__(data, index=index, name=name, **kwargs)
-        if not self.crs:
+    def __init__(self, data=None, index=None, crs: Optional[Any]=None, **kwargs):
+        """TODO: Implement this function"""
+        # Convert data to GeometryArray if it's not already one
+        if is_geometry_type(data):
+            if not isinstance(data.dtype, GeometryDtype):
+                data = from_shapely(data)
+        elif isinstance(data, (list, np.ndarray, pd.Series)):
+            data = from_shapely(data)
+        elif isinstance(data, BaseGeometry):
+            data = from_shapely([data])
+        elif data is None:
+            data = from_shapely([])
+    
+        # Initialize the parent Series class
+        super().__init__(data, index=index, **kwargs)
+    
+        # Set the CRS if provided
+        if crs is not None:
             self.crs = crs
 
     def append(self, *args, **kwargs) -> GeoSeries:
