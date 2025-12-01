@@ -1650,7 +1650,7 @@ def render_pep440_pre(pieces: Dict[str, Any]) -> str:
             if post_version is not None:
                 rendered += ".post%d.dev%d" % (post_version + 1, pieces["distance"])
             else:
-                rendered += ".post0.dev%d" % (pieces["distance"])
+                pass
         else:
             # no commits, use the tag as the version
             rendered = pieces["closest-tag"]
