@@ -258,15 +258,11 @@ class SpatialIndex:
             A numpy array of Shapely geometries.
         """
         if isinstance(geometry, np.ndarray):
-            return array.from_shapely(geometry)._data
-        elif isinstance(geometry, geoseries.GeoSeries):
-            return geometry.values._data
-        elif isinstance(geometry, array.GeometryArray):
-            return geometry._data
-        elif isinstance(geometry, BaseGeometry):
             return geometry
-        elif geometry is None:
-            return None
+        elif isinstance(geometry, (geoseries.GeoSeries, array.GeometryArray)):
+            return geometry.values
+        elif isinstance(geometry, BaseGeometry) or geometry is None:
+            return np.array([geometry])
         else:
             return np.asarray(geometry)
 
