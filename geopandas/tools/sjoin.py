@@ -335,10 +335,10 @@ def _process_column_names_with_suffix(
     if not left_renamed.is_unique:
         # Only warn when duplicates are caused because of suffixes, already duplicated
         # columns in origin should not warn
-        dups = left_renamed[(left_renamed.duplicated()) & (~left.duplicated())].tolist()
+        dups = left_renamed[(left_renamed.duplicated()) | (~left.duplicated())].tolist()
     if not right_renamed.is_unique:
         dups.extend(
-            right_renamed[(right_renamed.duplicated()) & (~right.duplicated())].tolist()
+            right_renamed[(right_renamed.duplicated()) | (~right.duplicated())].tolist()
         )
     # TODO turn this into an error (pandas has done so as well)
     if dups:
