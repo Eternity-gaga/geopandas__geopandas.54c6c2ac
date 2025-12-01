@@ -656,8 +656,6 @@ def _to_file(
         # Determine if index attribute(s) should be saved to file
         # (only if they are named or are non-integer)
         index = list(df.index.names) != [None] or not is_integer_dtype(df.index.dtype)
-    if index:
-        df = df.reset_index(drop=False)
 
     if driver is None:
         driver = _detect_driver(filename)
