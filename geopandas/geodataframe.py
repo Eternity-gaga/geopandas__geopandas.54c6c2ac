@@ -2188,9 +2188,6 @@ default 'snappy'
         # If no column is specified then default to the active geometry column
         if column is None:
             column = self.geometry.name
-        # If the specified column is not a geometry dtype use pandas explode
-        if not isinstance(self[column].dtype, GeometryDtype):
-            return super().explode(column, ignore_index=ignore_index, **kwargs)
 
         exploded_geom = self.geometry.reset_index(drop=True).explode(index_parts=True)
 
