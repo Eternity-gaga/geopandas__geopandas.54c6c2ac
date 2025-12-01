@@ -458,38 +458,9 @@ def _read_file_fiona(
 def _read_file_pyogrio(path_or_bytes, bbox=None, mask=None, rows=None, **kwargs):
     import pyogrio
 
-    if rows is not None:
-        if isinstance(rows, int):
-            kwargs["max_features"] = rows
-        elif isinstance(rows, slice):
-            if rows.start is not None:
-                if rows.start < 0:
-                    raise ValueError(
-                        "Negative slice start not supported with the 'pyogrio' engine."
-                    )
-                kwargs["skip_features"] = rows.start
-            if rows.stop is not None:
-                kwargs["max_features"] = rows.stop - (rows.start or 0)
-            if rows.step is not None:
-                raise ValueError("slice with step is not supported")
-        else:
-            raise TypeError("'rows' must be an integer or a slice.")
-
     if bbox is not None and mask is not None:
         # match error message from Fiona
         raise ValueError("mask and bbox can not be set together")
-
-    if bbox is not None:
-        if isinstance(bbox, (GeoDataFrame, GeoSeries)):
-            crs = pyogrio.read_info(path_or_bytes, layer=kwargs.get("layer")).get("crs")
-            if isinstance(path_or_bytes, IOBase):
-                path_or_bytes.seek(0)
-
-            bbox = tuple(bbox.to_crs(crs).total_bounds)
-        elif isinstance(bbox, BaseGeometry):
-            bbox = bbox.bounds
-        if len(bbox) != 4:
-            raise ValueError("'bbox' should be a length-4 tuple.")
 
     if mask is not None:
         # NOTE: mask cannot be used at same time as bbox keyword
@@ -514,10 +485,6 @@ def _read_file_pyogrio(path_or_bytes, bbox=None, mask=None, rows=None, **kwargs)
     if "ignore_fields" in kwargs and "include_fields" in kwargs:
         raise ValueError("Cannot specify both 'ignore_fields' and 'include_fields'")
     elif "ignore_fields" in kwargs:
-        if kwargs.get("columns", None) is not None:
-            raise ValueError(
-                "Cannot specify both 'columns' and 'ignore_fields' keywords"
-            )
         warnings.warn(
             "The 'include_fields' and 'ignore_fields' keywords are deprecated, and "
             "will be removed in a future release. You can use the 'columns' keyword "
