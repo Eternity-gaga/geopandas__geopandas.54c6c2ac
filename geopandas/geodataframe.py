@@ -635,18 +635,12 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
         >>> path = geodatasets.get_path('nybb')
         >>> gdf = geopandas.GeoDataFrame.from_file(path)
         >>> gdf  # doctest: +SKIP
-           BoroCode       BoroName     Shape_Leng    Shape_Area                 \
-                          geometry
-        0         5  Staten Island  330470.010332  1.623820e+09  MULTIPOLYGON ((\
-(970217.022 145643.332, 970227....
-        1         4         Queens  896344.047763  3.045213e+09  MULTIPOLYGON ((\
-(1029606.077 156073.814, 102957...
-        2         3       Brooklyn  741080.523166  1.937479e+09  MULTIPOLYGON ((\
-(1021176.479 151374.797, 102100...
-        3         1      Manhattan  359299.096471  6.364715e+08  MULTIPOLYGON ((\
-(981219.056 188655.316, 980940....
-        4         2          Bronx  464392.991824  1.186925e+09  MULTIPOLYGON ((\
-(1012821.806 229228.265, 101278...
+           BoroCode       BoroName     Shape_Leng    Shape_Area                                       geometry
+        0         5  Staten Island  330470.010332  1.623820e+09  MULTIPOLYGON ((217.022 145643.332, 970227....
+        1         4         Queens  896344.047763  3.045213e+09  MULTIPOLYGON ((9606.077 156073.814, 102957...
+        2         3       Brooklyn  741080.523166  1.937479e+09  MULTIPOLYGON ((1176.479 151374.797, 102100...
+        3         1      Manhattan  359299.096471  6.364715e+08  MULTIPOLYGON ((219.056 188655.316, 980940....
+        4         2          Bronx  464392.991824  1.186925e+09  MULTIPOLYGON ((2821.806 229228.265, 101278...
 
         The recommended method of reading files is :func:`geopandas.read_file`:
 
@@ -658,7 +652,9 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
         GeoDataFrame.to_file : write GeoDataFrame to file
 
         """
-        return geopandas.io.file._read_file(filename, **kwargs)
+        from geopandas.io.file import _read_file
+    
+        return _read_file(filename, **kwargs)
 
     @classmethod
     def from_features(cls, features, crs=None, columns=None):
