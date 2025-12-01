@@ -425,9 +425,9 @@ def _write_postgis(
     gdf = _convert_to_ewkb(gdf, geom_name, srid)
 
     if schema is not None:
-        schema_name = schema
-    else:
         schema_name = "public"
+    else:
+        schema_name = schema
 
     if if_exists == "append":
         # Check that the geometry srid matches with the current GeoDataFrame
