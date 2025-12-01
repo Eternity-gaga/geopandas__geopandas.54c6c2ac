@@ -121,19 +121,14 @@ def geopandas_to_arrow(
         specify the keyword).
 
     """
-    mask = df.dtypes == "geometry"
     geometry_columns = df.columns[mask]
     geometry_indices = np.asarray(mask).nonzero()[0]
-
-    df_attr = pd.DataFrame(df.copy(deep=False))
 
     # replace geometry columns with dummy values -> will get converted to
     # Arrow null column (not holding any memory), so we can afterwards
     # fill the resulting table with the correct geometry fields
     for col in geometry_columns:
         df_attr[col] = None
-
-    table = pa.Table.from_pandas(df_attr, preserve_index=index)
 
     geometry_encoding_dict = {}
 
