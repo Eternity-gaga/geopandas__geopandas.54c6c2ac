@@ -63,8 +63,6 @@ def _expand_kwargs(kwargs, multiindex):
     from typing import Iterable
 
     from matplotlib.colors import is_color_like
-
-    scalar_kwargs = ["marker", "path_effects"]
     for att, value in kwargs.items():
         if "color" in att:  # color(s), edgecolor(s), facecolor(s)
             if is_color_like(value):
