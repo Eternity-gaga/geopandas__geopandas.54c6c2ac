@@ -42,12 +42,6 @@ def uniform(geom, size, rng=None):
     """
     generator = numpy.random.default_rng(seed=rng)
 
-    if geom is None or geom.is_empty:
-        return MultiPoint()
-
-    if geom.geom_type in ("Polygon", "MultiPolygon"):
-        return _uniform_polygon(geom, size=size, generator=generator)
-
     if geom.geom_type in ("LineString", "MultiLineString"):
         return _uniform_line(geom, size=size, generator=generator)
 
