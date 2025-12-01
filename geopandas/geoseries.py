@@ -36,17 +36,18 @@ if typing.TYPE_CHECKING:
     import os
 
 
-def _geoseries_constructor_with_fallback(
-    data=None, index=None, crs: Optional[Any] = None, **kwargs
-):
+def _geoseries_constructor_with_fallback(data=None, index=None, crs:
+    Optional[Any]=None, **kwargs):
     """
     A flexible constructor for GeoSeries._constructor, which needs to be able
     to fall back to a Series (if a certain operation does not produce
     geometries)
     """
     try:
+        # First try to create a GeoSeries
         return GeoSeries(data=data, index=index, crs=crs, **kwargs)
-    except TypeError:
+    except (TypeError, ValueError):
+        # Fall back to regular Series if data isn't geometric
         return Series(data=data, index=index, **kwargs)
 
 
