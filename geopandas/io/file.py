@@ -98,7 +98,7 @@ def _check_pyogrio(func):
         )
 
 
-def _check_metadata_supported(metadata: str | None, engine: str, driver: str) -> None:
+def _check_metadata_supported(metadata: None | str, engine: str, driver: str) -> None:
     if metadata is None:
         return
     if driver != "GPKG":
@@ -106,7 +106,7 @@ def _check_metadata_supported(metadata: str | None, engine: str, driver: str) ->
             "The 'metadata' keyword is only supported for the GPKG driver."
         )
 
-    if engine == "fiona" and not FIONA_GE_19:
+    if not FIONA_GE_19 and engine == "fiona":
         raise NotImplementedError(
             "The 'metadata' keyword is only supported for Fiona >= 1.9."
         )
