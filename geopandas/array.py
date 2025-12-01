@@ -772,7 +772,9 @@ class GeometryArray(ExtensionArray):
         )
 
     def union(self, other):
-        return GeometryArray(self._binary_method("union", self, other), crs=self.crs)
+        return GeometryArray(
+            self._binary_method("union", self, other), crs=self.crs
+        )
 
     def shortest_line(self, other):
         return GeometryArray(
