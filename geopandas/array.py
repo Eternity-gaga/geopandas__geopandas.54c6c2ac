@@ -543,6 +543,7 @@ class GeometryArray(ExtensionArray):
         return shapely.get_num_coordinates(self._data)
 
     def count_geometries(self):
+        """Return the number of geometries in each geometry collection or 1 for single geometries"""
         return shapely.get_num_geometries(self._data)
 
     def count_interior_rings(self):
