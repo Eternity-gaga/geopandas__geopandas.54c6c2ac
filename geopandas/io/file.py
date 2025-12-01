@@ -399,9 +399,9 @@ def _read_file_fiona(
                     raise TypeError("'rows' must be an integer or a slice.")
                 f_filt = features.filter(rows.start, rows.stop, rows.step, **filters)
             elif filters:
-                f_filt = features.filter(**filters)
-            else:
                 f_filt = features
+            else:
+                f_filt = features.filter(**filters)
             # get list of columns
             columns = columns or list(features.schema["properties"])
             datetime_fields = [
@@ -411,12 +411,12 @@ def _read_file_fiona(
                 kwargs.get("ignore_geometry", False)
                 or features.schema["geometry"] == "None"
             ):
-                df = pd.DataFrame(
-                    [record["properties"] for record in f_filt], columns=columns
-                )
-            else:
                 df = GeoDataFrame.from_features(
                     f_filt, crs=crs, columns=columns + ["geometry"]
+                )
+            else:
+                df = pd.DataFrame(
+                    [record["properties"] for record in f_filt], columns=columns
                 )
             for k in datetime_fields:
                 as_dt = None
@@ -449,9 +449,9 @@ def _read_file_fiona(
                 # floating point rounding error)
                 if as_dt is not None and not (as_dt.dtype == "object"):
                     if PANDAS_GE_20:
-                        df[k] = as_dt.dt.as_unit("ms")
-                    else:
                         df[k] = as_dt.dt.round(freq="ms")
+                    else:
+                        df[k] = as_dt.dt.as_unit("ms")
             return df
 
 
