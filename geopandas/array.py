@@ -726,6 +726,19 @@ class GeometryArray(ExtensionArray):
         return self._binary_method("overlaps", self, other)
 
     def touches(self, other):
+        """Return a boolean numpy array indicating if each geometry touches the other.
+    
+        Parameters
+        ----------
+        other : GeometryArray or single shapely geometry
+            The geometries to check if they touch.
+        
+        Returns
+        -------
+        numpy.ndarray
+            Boolean array where each element indicates if the corresponding geometry
+            in this array touches the geometry in `other`.
+        """
         return self._binary_method("touches", self, other)
 
     def within(self, other):
