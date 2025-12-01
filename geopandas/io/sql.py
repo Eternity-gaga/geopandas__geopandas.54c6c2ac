@@ -290,15 +290,31 @@ def _get_srid_from_crs(gdf):
 
 
 def _convert_linearring_to_linestring(gdf, geom_name):
-    from shapely.geometry import LineString
-
-    # Todo: Use shapely function once it's implemented:
-    # https://github.com/shapely/shapely/issues/1617
-
-    mask = gdf.geom_type == "LinearRing"
-    gdf.loc[mask, geom_name] = gdf.loc[mask, geom_name].apply(
-        lambda geom: LineString(geom)
-    )
+    """Convert LinearRing geometries in the GeoDataFrame to LineString.
+    
+    Parameters
+    ----------
+    gdf : GeoDataFrame
+        Input GeoDataFrame that may contain LinearRing geometries.
+    geom_name : str
+        Name of the geometry column to process.
+        
+    Returns
+    -------
+    GeoDataFrame
+        GeoDataFrame with LinearRings converted to LineStrings.
+    """
+    gdf = gdf.copy()
+    geoms = gdf[geom_name]
+    
+    def convert_if_linearring(geom):
+        if geom is None or geom.is_empty:
+            return geom
+        if geom.geom_type == "LinearRing":
+            return shapely.to_linestring(geom)
+        return geom
+    
+    gdf[geom_name] = geoms.apply(convert_if_linearring)
     return gdf
 
 
