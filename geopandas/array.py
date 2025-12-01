@@ -395,7 +395,6 @@ class GeometryArray(ExtensionArray):
                     UserWarning,
                     stacklevel=2,
                 )
-            self._crs = None
 
     def check_geographic_crs(self, stacklevel):
         """Check CRS and warn if the planar operation is done in a geographic CRS"""
