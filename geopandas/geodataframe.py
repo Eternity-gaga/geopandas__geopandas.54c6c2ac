@@ -1926,8 +1926,6 @@ default 'snappy'
                 object.__setattr__(self, name, getattr(other.left, name, None))
         # concat operation: using metadata of the first object
         elif method == "concat":
-            for name in self._metadata:
-                object.__setattr__(self, name, getattr(other.objs[0], name, None))
 
             if (
                 self.columns.nlevels == 1
