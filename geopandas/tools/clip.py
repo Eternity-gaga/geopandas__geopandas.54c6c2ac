@@ -198,13 +198,12 @@ def clip(gdf, mask, keep_geom_type=False, sort=False):
     if isinstance(mask, (GeoDataFrame, GeoSeries)):
         combined_mask = mask.geometry.union_all()
     else:
-        combined_mask = mask
+        pass
 
     clipped = _clip_gdf_with_mask(gdf, combined_mask, sort=sort)
 
     if keep_geom_type:
         geomcoll_concat = (clipped.geom_type == "GeometryCollection").any()
-        geomcoll_orig = (gdf.geom_type == "GeometryCollection").any()
 
         new_collection = geomcoll_concat and not geomcoll_orig
 
@@ -217,7 +216,6 @@ def clip(gdf, mask, keep_geom_type=False, sort=False):
         else:
             polys = ["Polygon", "MultiPolygon"]
             lines = ["LineString", "MultiLineString", "LinearRing"]
-            points = ["Point", "MultiPoint"]
 
             # Check that the gdf for multiple geom types (points, lines and/or polys)
             orig_types_total = sum(
@@ -227,18 +225,6 @@ def clip(gdf, mask, keep_geom_type=False, sort=False):
                     gdf.geom_type.isin(points).any(),
                 ]
             )
-
-            # Check how many geometry types are in the clipped GeoDataFrame
-            clip_types_total = sum(
-                [
-                    clipped.geom_type.isin(polys).any(),
-                    clipped.geom_type.isin(lines).any(),
-                    clipped.geom_type.isin(points).any(),
-                ]
-            )
-
-            # Check there aren't any new geom types in the clipped GeoDataFrame
-            more_types = orig_types_total < clip_types_total
 
             if orig_types_total > 1:
                 warnings.warn(
