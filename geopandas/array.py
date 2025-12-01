@@ -650,6 +650,13 @@ class GeometryArray(ExtensionArray):
         return GeometryArray(shapely.make_valid(self._data), crs=self.crs)
 
     def reverse(self):
+        """Reverse the order of coordinates in each geometry.
+    
+        Returns
+        -------
+        GeometryArray
+            New GeometryArray with reversed coordinate order in each geometry.
+        """
         return GeometryArray(shapely.reverse(self._data), crs=self.crs)
 
     def segmentize(self, max_segment_length):
