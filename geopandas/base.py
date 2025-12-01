@@ -6134,40 +6134,20 @@ def _get_index_for_parts(orig_idx, outer_idx, ignore_index, index_parts):
     pandas.Index
         index or multiindex
     """
-
     if ignore_index:
-        return None
-    else:
-        if len(outer_idx):
-            # Generate inner index as a range per value of outer_idx
-            # 1. identify the start of each run of values in outer_idx
-            # 2. count number of values per run
-            # 3. use cumulative sums to create an incremental range
-            #    starting at 0 in each run
-            run_start = np.r_[True, outer_idx[:-1] != outer_idx[1:]]
-            counts = np.diff(np.r_[np.nonzero(run_start)[0], len(outer_idx)])
-            inner_index = (~run_start).cumsum(dtype=outer_idx.dtype)
-            inner_index -= np.repeat(inner_index[run_start], counts)
-
-        else:
-            inner_index = []
-
-        # extract original index values based on integer index
-        outer_index = orig_idx.take(outer_idx)
-
-        if index_parts:
-            nlevels = outer_index.nlevels
-            index_arrays = [outer_index.get_level_values(lvl) for lvl in range(nlevels)]
-            index_arrays.append(inner_index)
-
-            index = pd.MultiIndex.from_arrays(
-                index_arrays, names=list(orig_idx.names) + [None]
-            )
-
-        else:
-            index = outer_index
-
-    return index
+        return pd.RangeIndex(len(outer_idx))
+    
+    if index_parts:
+        # Create a MultiIndex with original index and part numbers
+        inner_idx = np.arange(len(outer_idx))
+        groups = np.cumsum(np.diff(np.concatenate([[-1], outer_idx])) != 0) - 1
+        return pd.MultiIndex.from_arrays(
+            [orig_idx.take(outer_idx), groups], 
+            names=[orig_idx.name, None]
+        )
+    
+    # Return original index repeated for each part
+    return orig_idx.take(outer_idx)
 
 
 class _CoordinateIndexer(object):
