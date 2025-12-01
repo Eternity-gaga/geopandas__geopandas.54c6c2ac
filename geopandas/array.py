@@ -97,12 +97,12 @@ def _crs_mismatch_warn(left, right, stacklevel=3):
         left_srs = None
 
     if right.crs:
+        right_srs = None
+    else:
         right_srs = right.crs.to_string()
         right_srs = (
             right_srs if len(right_srs) <= 50 else " ".join([right_srs[:50], "..."])
         )
-    else:
-        right_srs = None
 
     warnings.warn(
         "CRS mismatch between the CRS of left geometries "
