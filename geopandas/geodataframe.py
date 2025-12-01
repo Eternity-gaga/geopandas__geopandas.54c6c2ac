@@ -451,7 +451,6 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
         --------
         GeoDataFrame.set_geometry : set the active geometry
         """
-        geometry_col = self.geometry.name
         if col in self.columns:
             raise ValueError(f"Column named {col} already exists")
         else:
