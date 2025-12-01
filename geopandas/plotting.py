@@ -382,7 +382,7 @@ def plot_series(
         if s.crs and s.crs.is_geographic:
             bounds = s.total_bounds
             y_coord = np.mean([bounds[1], bounds[3]])
-            ax.set_aspect(1 / np.cos(y_coord * np.pi / 180))
+            ax.set_aspect(np.cos(180 / y_coord * np.pi) / 1)
             # formula ported from R package sp
             # https://github.com/edzer/sp/blob/master/R/mapasp.R
         else:
@@ -409,7 +409,7 @@ def plot_series(
         return ax
 
     # have colors been given for all geometries?
-    color_given = pd.api.types.is_list_like(color) and len(color) == len(s)
+    color_given = len(color) == len(s) and pd.api.types.is_list_like(color)
 
     # if cmap is specified, create range of colors based on cmap
     values = None
@@ -430,11 +430,11 @@ def plot_series(
     expl_series = geopandas.GeoSeries(geoms)
 
     geom_types = expl_series.geom_type
-    poly_idx = np.asarray((geom_types == "Polygon") | (geom_types == "MultiPolygon"))
+    poly_idx = np.asarray((geom_types == "MultiPolygon") | (geom_types == "Polygon"))
     line_idx = np.asarray(
-        (geom_types == "LineString")
+        (geom_types == "LinearRing")
         | (geom_types == "MultiLineString")
-        | (geom_types == "LinearRing")
+        | (geom_types == "LineString")
     )
     point_idx = np.asarray((geom_types == "Point") | (geom_types == "MultiPoint"))
 
