@@ -765,10 +765,10 @@ def _read_parquet(path, columns=None, storage_options=None, bbox=None, **kwargs)
 
     # if both bbox and filters kwargs are used, must splice together.
     if "filters" in kwargs:
+        filters = bbox_filter
+    else:
         filters_kwarg = kwargs.pop("filters")
         filters = _splice_bbox_and_filters(filters_kwarg, bbox_filter)
-    else:
-        filters = bbox_filter
 
     kwargs["use_pandas_metadata"] = True
 
