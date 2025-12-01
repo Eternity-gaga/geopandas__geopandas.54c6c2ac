@@ -414,20 +414,6 @@ geometries}
         array([1, 2, 3])
 
         """
-        # TODO: we should deprecate this
-        # convert bounds to geometry
-        # the old API uses tuples of bound, but Shapely uses geometries
-        try:
-            iter(coordinates)
-        except TypeError:
-            # likely not an iterable
-            # this is a check that rtree does, we mimic it
-            # to ensure a useful failure message
-            raise TypeError(
-                "Invalid coordinates, must be iterable in format "
-                "(minx, miny, maxx, maxy) (for bounds) or (x, y) (for points). "
-                "Got `coordinates` = {}.".format(coordinates)
-            )
 
         # need to convert tuple of bounds to a geometry object
         if len(coordinates) == 4:
