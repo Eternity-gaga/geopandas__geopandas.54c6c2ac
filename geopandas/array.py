@@ -494,7 +494,9 @@ class GeometryArray(ExtensionArray):
     # -------------------------------------------------------------------------
 
     @property
+    @property
     def is_valid(self):
+        """Returns a boolean numpy array indicating if each geometry is valid"""
         return shapely.is_valid(self._data)
 
     def is_valid_reason(self):
