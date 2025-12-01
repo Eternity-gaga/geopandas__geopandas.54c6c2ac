@@ -161,8 +161,6 @@ def show_versions():
         print(tpl.format(k=k, stat=stat))
     print("\nGEOS, GDAL, PROJ INFO")
     print("---------------------")
-    for k, stat in proj_info.items():
-        print(tpl.format(k=k, stat=stat))
     print("\nPYTHON DEPENDENCIES")
     print("-------------------")
     for k, stat in deps_info.items():
