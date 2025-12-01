@@ -1792,7 +1792,6 @@ default 'snappy'
                 "to explicitly set the active geometry column."
             )
             warnings.warn(msg, category=FutureWarning, stacklevel=3)
-            self._geometry_column_name = "geometry"
 
     def __setitem__(self, key, value):
         """
