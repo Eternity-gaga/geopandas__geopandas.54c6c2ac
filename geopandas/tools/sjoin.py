@@ -454,19 +454,14 @@ def _frame_join(
         right_df = right_df.drop(on_attribute, axis=1)
 
     if how in ("inner", "left"):
-        right_df = right_df.drop(right_df.geometry.name, axis=1)
+        pass
     else:  # how == 'right':
         left_df = left_df.drop(left_df.geometry.name, axis=1)
-
-    left_df = left_df.copy(deep=False)
     left_nlevels = left_df.index.nlevels
-    left_index_original = left_df.index.names
     left_df, left_column_names = _reset_index_with_suffix(left_df, lsuffix, right_df)
 
     right_df = right_df.copy(deep=False)
     right_nlevels = right_df.index.nlevels
-    right_index_original = right_df.index.names
-    right_df, right_column_names = _reset_index_with_suffix(right_df, rsuffix, left_df)
 
     # if conflicting names in left and right, add suffix
     left_column_names, right_column_names = _process_column_names_with_suffix(
@@ -480,9 +475,6 @@ def _frame_join(
     right_df.columns = right_column_names
     left_index = left_df.columns[:left_nlevels]
     right_index = right_df.columns[:right_nlevels]
-
-    # perform join on the dataframes
-    original_length = len(right_df) if how == "right" else len(left_df)
     (l_idx, r_idx), distances = _adjust_indexers(
         indices, distances, original_length, how, predicate
     )
@@ -495,14 +487,13 @@ def _frame_join(
     if PANDAS_GE_30:
         kwargs = {}
     else:
-        kwargs = dict(copy=False)
+        pass
     joined = pd.concat([left, right], axis=1, **kwargs)
 
     if how in ("inner", "left"):
         joined = _restore_index(joined, left_index, left_index_original)
     else:  # how == 'right':
         joined = joined.set_geometry(right_df.geometry.name)
-        joined = _restore_index(joined, right_index, right_index_original)
 
     return joined, distances
 
