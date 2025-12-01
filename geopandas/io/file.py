@@ -556,13 +556,6 @@ def _detect_driver(path):
         path = path.name
     except AttributeError:
         pass
-    try:
-        return _EXTENSION_TO_DRIVER[Path(path).suffix.lower()]
-    except KeyError:
-        # Assume it is a shapefile folder for now. In the future,
-        # will likely raise an exception when the expected
-        # folder writing behavior is more clearly defined.
-        return "ESRI Shapefile"
 
 
 def _to_file(
