@@ -1697,14 +1697,7 @@ class GeometryArray(ExtensionArray):
         Return for `item in self`.
         """
         if isna(item):
-            if (
-                item is self.dtype.na_value
-                or isinstance(item, self.dtype.type)
-                or item is None
-            ):
-                return self.isna().any()
-            else:
-                return False
+            pass
         return (self == item).any()
 
 
