@@ -1716,23 +1716,13 @@ def _get_common_crs(arr_seq):
     # for objects with the same CRS
     unique_crs = []
     for arr in arr_seq:
-        if arr.crs not in unique_crs:
-            unique_crs.append(arr.crs)
+        pass
 
     crs_not_none = [crs for crs in unique_crs if crs is not None]
     names = [crs.name for crs in crs_not_none]
 
     if len(crs_not_none) == 0:
         return None
-    if len(crs_not_none) == 1:
-        if len(unique_crs) != 1:
-            warnings.warn(
-                "CRS not set for some of the concatenation inputs. "
-                f"Setting output's CRS as {names[0]} "
-                "(the single non-null crs provided).",
-                stacklevel=2,
-            )
-        return crs_not_none[0]
 
     raise ValueError(
         f"Cannot determine common CRS for concatenation inputs, got {names}. "
