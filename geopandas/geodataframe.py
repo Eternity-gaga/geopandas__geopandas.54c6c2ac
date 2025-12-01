@@ -729,18 +729,13 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
         if isinstance(fs, dict) and fs.get("type") == "FeatureCollection":
             features_lst = fs["features"]
         else:
-            features_lst = features
+            pass
 
         rows = []
         for feature in features_lst:
             # load geometry
             if hasattr(feature, "__geo_interface__"):
                 feature = feature.__geo_interface__
-            row = {
-                "geometry": shape(feature["geometry"]) if feature["geometry"] else None
-            }
-            # load properties
-            properties = feature["properties"]
             if properties is None:
                 properties = {}
             row.update(properties)
