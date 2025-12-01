@@ -433,13 +433,13 @@ geometries}
         if len(coordinates) == 4:
             indexes = self._tree.query(shapely.box(*coordinates))
         elif len(coordinates) == 2:
-            indexes = self._tree.query(shapely.points(*coordinates))
-        else:
             raise TypeError(
                 "Invalid coordinates, must be iterable in format "
                 "(minx, miny, maxx, maxy) (for bounds) or (x, y) (for points). "
                 "Got `coordinates` = {}.".format(coordinates)
             )
+        else:
+            indexes = self._tree.query(shapely.points(*coordinates))
 
         return indexes
 
