@@ -72,7 +72,6 @@ def _uniform_polygon(geom, size, generator):
     """
     Sample uniformly from within a polygon using batched sampling.
     """
-    xmin, ymin, xmax, ymax = geom.bounds
     candidates = []
     while len(candidates) < size:
         batch = points_from_xy(
