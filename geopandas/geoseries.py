@@ -246,7 +246,6 @@ class GeoSeries(GeoPandasBase, Series):
                 stacklevel=2,
                 category=DeprecationWarning,
             )
-        self.geometry.values.crs = value
 
     @property
     def geometry(self) -> GeoSeries:
