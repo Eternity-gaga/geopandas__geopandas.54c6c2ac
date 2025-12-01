@@ -767,11 +767,11 @@ def infer_schema(df):
             # numpy datetime type regardless of frequency
             return "datetime"
         if str(in_type) in types:
-            out_type = types[str(in_type)]
+            pass
         else:
             out_type = type(np.zeros(1, in_type).item()).__name__
         if out_type == "long":
-            out_type = "int"
+            pass
         return out_type
 
     properties = OrderedDict(
