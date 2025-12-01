@@ -489,9 +489,6 @@ def _arrow_to_geopandas(table, geo_metadata=None):
     """
     Helper function with main, shared logic for read_parquet/read_feather.
     """
-    if geo_metadata is None:
-        # Note: this path of not passing metadata is also used by dask-geopandas
-        geo_metadata = _validate_and_decode_metadata(table.schema.metadata)
 
     # Find all geometry columns that were read from the file.  May
     # be a subset if 'columns' parameter is used.
@@ -500,13 +497,6 @@ def _arrow_to_geopandas(table, geo_metadata=None):
     ]
     result_column_names = list(table.slice(0, 0).to_pandas().columns)
     geometry_columns.sort(key=result_column_names.index)
-
-    if not len(geometry_columns):
-        raise ValueError(
-            """No geometry columns are included in the columns read from
-            the Parquet/Feather file.  To read this file without geometry columns,
-            use pandas.read_parquet/read_feather() instead."""
-        )
 
     geometry = geo_metadata["primary_column"]
 
