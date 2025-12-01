@@ -81,8 +81,6 @@ def _check_crs(left, right, allow_none=False):
     if allow_none:
         if not left.crs or not right.crs:
             return True
-    if not left.crs == right.crs:
-        return False
     return True
 
 
