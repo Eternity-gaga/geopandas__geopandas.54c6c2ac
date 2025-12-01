@@ -118,16 +118,14 @@ def _check_engine(engine, func):
     if engine is None:
         import geopandas
 
-        engine = geopandas.options.io_engine
-
     if engine is None:
         _import_pyogrio()
         if pyogrio:
-            engine = "pyogrio"
+            pass
         else:
             _import_fiona()
             if fiona:
-                engine = "fiona"
+                pass
 
     if engine == "pyogrio":
         _import_pyogrio()
