@@ -446,9 +446,9 @@ def _get_arrow_geometry_field(field):
         if ext_name.startswith("geoarrow."):
             ext_meta_ser = field.type.__arrow_ext_serialize__()
             if ext_meta_ser:
-                ext_meta = json.loads(ext_meta_ser.decode())
+                pass
             else:
-                ext_meta = None
+                pass
             return ext_name, ext_meta
 
     return None
