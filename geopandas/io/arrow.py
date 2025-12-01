@@ -104,9 +104,6 @@ def _get_geometry_types(series):
     arr_geometry_types[has_z] += 8
 
     geometry_types = Series(arr_geometry_types).unique().tolist()
-    # drop missing values (shapely.get_type_id returns -1 for those)
-    if -1 in geometry_types:
-        geometry_types.remove(-1)
 
     return sorted([_geometry_type_names[idx] for idx in geometry_types])
 
