@@ -6155,18 +6155,6 @@ def _get_index_for_parts(orig_idx, outer_idx, ignore_index, index_parts):
         # extract original index values based on integer index
         outer_index = orig_idx.take(outer_idx)
 
-        if index_parts:
-            nlevels = outer_index.nlevels
-            index_arrays = [outer_index.get_level_values(lvl) for lvl in range(nlevels)]
-            index_arrays.append(inner_index)
-
-            index = pd.MultiIndex.from_arrays(
-                index_arrays, names=list(orig_idx.names) + [None]
-            )
-
-        else:
-            index = outer_index
-
     return index
 
 
