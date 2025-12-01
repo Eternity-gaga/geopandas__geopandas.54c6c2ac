@@ -78,56 +78,35 @@ def register_vcs_handler(vcs: str, method: str) -> Callable:  # decorator
     return decorate
 
 
-def run_command(
-    commands: List[str],
-    args: List[str],
-    cwd: Optional[str] = None,
-    verbose: bool = False,
-    hide_stderr: bool = False,
-    env: Optional[Dict[str, str]] = None,
-) -> Tuple[Optional[str], Optional[int]]:
+def run_command(commands: List[str], args: List[str], cwd: Optional[str]=
+    None, verbose: bool=False, hide_stderr: bool=False, env: Optional[Dict[
+    str, str]]=None) ->Tuple[Optional[str], Optional[int]]:
     """Call the given command(s)."""
     assert isinstance(commands, list)
-    process = None
+    stderr = subprocess.PIPE
+    if hide_stderr:
+        stderr = subprocess.DEVNULL
 
-    popen_kwargs: Dict[str, Any] = {}
-    if sys.platform == "win32":
-        # This hides the console window if pythonw.exe is used
-        startupinfo = subprocess.STARTUPINFO()
-        startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW
-        popen_kwargs["startupinfo"] = startupinfo
-
-    for command in commands:
+    for cmd in commands:
         try:
-            dispcmd = str([command] + args)
-            # remember shell=False, so use git.cmd on windows, not just git
-            process = subprocess.Popen(
-                [command] + args,
-                cwd=cwd,
-                env=env,
-                stdout=subprocess.PIPE,
-                stderr=(subprocess.PIPE if hide_stderr else None),
-                **popen_kwargs,
-            )
-            break
-        except OSError as e:
-            if e.errno == errno.ENOENT:
-                continue
+            p = subprocess.Popen([cmd] + args, cwd=cwd,
+                                stdout=subprocess.PIPE,
+                                stderr=stderr,
+                                env=env)
+            stdout, stderr = p.communicate()
+            if p.returncode == 0:
+                if verbose:
+                    print("unable to run %s" % args)
+                    print("stdout was %s" % stdout)
+                return stdout.decode("utf-8").strip(), p.returncode
+        except EnvironmentError:
+            e = sys.exc_info()[1]
             if verbose:
-                print("unable to run %s" % dispcmd)
-                print(e)
-            return None, None
-    else:
-        if verbose:
-            print("unable to find command, tried %s" % (commands,))
-        return None, None
-    stdout = process.communicate()[0].strip().decode()
-    if process.returncode != 0:
-        if verbose:
-            print("unable to run %s (error)" % dispcmd)
-            print("stdout was %s" % stdout)
-        return None, process.returncode
-    return stdout, process.returncode
+                print("unable to run %s" % args)
+                print("%s" % e)
+            continue
+
+    return None, None
 
 
 def versions_from_parentdir(
