@@ -736,7 +736,31 @@ class GeometryArray(ExtensionArray):
         return self._binary_method("dwithin", self, other, distance=distance)
 
     def geom_equals_exact(self, other, tolerance):
-        return self._binary_method("equals_exact", self, other, tolerance=tolerance)
+        """Compare geometries for exact equality within a given tolerance.
+
+        Parameters
+        ----------
+        other : GeometryArray or single geometry
+            The geometries to compare against.
+        tolerance : float
+            Absolute tolerance in the same units as the coordinates.
+
+        Returns
+        -------
+        numpy.ndarray
+            Boolean array indicating which geometries are equal within the tolerance.
+        """
+        if isinstance(other, GeometryArray):
+            if len(self) != len(other):
+                msg = "Lengths of inputs do not match. Left: {0}, Right: {1}".format(
+                    len(self), len(other)
+                )
+                raise ValueError(msg)
+            if not _check_crs(self, other):
+                _crs_mismatch_warn(self, other, stacklevel=3)
+            other = other._data
+
+        return shapely.equals_exact(self._data, other, tolerance=tolerance)
 
     def geom_almost_equals(self, other, decimal):
         warnings.warn(
