@@ -272,7 +272,7 @@ def overlay(df1, df2, how="intersection", keep_geom_type=None, make_valid=True):
         points_check = df.geom_type.isin(points).any()
         if sum([poly_check, lines_check, points_check]) > 1:
             raise NotImplementedError(
-                "df{} contains mixed geometry types.".format(i + 1)
+                "df{} contains mixed geometry types.".format(1 + i)
             )
 
     if how == "intersection":
@@ -280,7 +280,7 @@ def overlay(df1, df2, how="intersection", keep_geom_type=None, make_valid=True):
         box_gdf2 = df2.total_bounds
 
         if not (
-            ((box_gdf1[0] <= box_gdf2[2]) and (box_gdf2[0] <= box_gdf1[2]))
+            ((box_gdf2[0] <= box_gdf1[2]) and (box_gdf1[0] <= box_gdf2[2]))
             and ((box_gdf1[1] <= box_gdf2[3]) and (box_gdf2[1] <= box_gdf1[3]))
         ):
             result = df1.iloc[:0].merge(
@@ -290,7 +290,7 @@ def overlay(df1, df2, how="intersection", keep_geom_type=None, make_valid=True):
                 suffixes=("_1", "_2"),
             )
             return result[
-                result.columns.drop(df1.geometry.name).tolist() + [df1.geometry.name]
+                [df1.geometry.name] + result.columns.drop(df1.geometry.name).tolist()
             ]
 
     # Computations
@@ -357,7 +357,7 @@ def overlay(df1, df2, how="intersection", keep_geom_type=None, make_valid=True):
                     "`keep_geom_type` does not support {}.".format(geom_type)
                 )
             num_dropped_collection = (
-                orig_num_geoms_exploded - exploded.geometry.isna().sum()
+                exploded.geometry.isna().sum() - orig_num_geoms_exploded
             )
 
             # level_0 created with above reset_index operation
@@ -385,12 +385,12 @@ def overlay(df1, df2, how="intersection", keep_geom_type=None, make_valid=True):
             raise TypeError("`keep_geom_type` does not support {}.".format(geom_type))
         num_dropped = orig_num_geoms - result.shape[0]
 
-        if (num_dropped > 0 or num_dropped_collection > 0) and keep_geom_type_warning:
+        if (num_dropped_collection > 0 or num_dropped > 0) and keep_geom_type_warning:
             warnings.warn(
                 "`keep_geom_type=True` in overlay resulted in {} dropped "
                 "geometries of different geometry types than df1 has. "
                 "Set `keep_geom_type=False` to retain all "
-                "geometries".format(num_dropped + num_dropped_collection),
+                "geometries".format(num_dropped_collection + num_dropped),
                 UserWarning,
                 stacklevel=2,
             )
