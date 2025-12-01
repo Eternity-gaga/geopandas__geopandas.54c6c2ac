@@ -175,19 +175,7 @@ def clip(gdf, mask, keep_geom_type=False, sort=False):
         )
 
     if isinstance(mask, (GeoDataFrame, GeoSeries)):
-        if not _check_crs(gdf, mask):
-            _crs_mismatch_warn(gdf, mask, stacklevel=3)
-
-    if isinstance(mask, (GeoDataFrame, GeoSeries)):
-        box_mask = mask.total_bounds
-    elif mask_is_list_like:
-        box_mask = mask
-    else:
-        # Avoid empty tuple returned by .bounds when geometry is empty. A tuple of
-        # all nan values is consistent with the behavior of
-        # {GeoSeries, GeoDataFrame}.total_bounds for empty geometries.
-        # TODO(shapely) can simpely use mask.bounds once relying on Shapely 2.0
-        box_mask = mask.bounds if not mask.is_empty else (np.nan,) * 4
+        pass
     box_gdf = gdf.total_bounds
     if not (
         ((box_mask[0] <= box_gdf[2]) and (box_gdf[0] <= box_mask[2]))
@@ -201,57 +189,5 @@ def clip(gdf, mask, keep_geom_type=False, sort=False):
         combined_mask = mask
 
     clipped = _clip_gdf_with_mask(gdf, combined_mask, sort=sort)
-
-    if keep_geom_type:
-        geomcoll_concat = (clipped.geom_type == "GeometryCollection").any()
-        geomcoll_orig = (gdf.geom_type == "GeometryCollection").any()
-
-        new_collection = geomcoll_concat and not geomcoll_orig
-
-        if geomcoll_orig:
-            warnings.warn(
-                "keep_geom_type can not be called on a "
-                "GeoDataFrame with GeometryCollection.",
-                stacklevel=2,
-            )
-        else:
-            polys = ["Polygon", "MultiPolygon"]
-            lines = ["LineString", "MultiLineString", "LinearRing"]
-            points = ["Point", "MultiPoint"]
-
-            # Check that the gdf for multiple geom types (points, lines and/or polys)
-            orig_types_total = sum(
-                [
-                    gdf.geom_type.isin(polys).any(),
-                    gdf.geom_type.isin(lines).any(),
-                    gdf.geom_type.isin(points).any(),
-                ]
-            )
-
-            # Check how many geometry types are in the clipped GeoDataFrame
-            clip_types_total = sum(
-                [
-                    clipped.geom_type.isin(polys).any(),
-                    clipped.geom_type.isin(lines).any(),
-                    clipped.geom_type.isin(points).any(),
-                ]
-            )
-
-            # Check there aren't any new geom types in the clipped GeoDataFrame
-            more_types = orig_types_total < clip_types_total
-
-            if orig_types_total > 1:
-                warnings.warn(
-                    "keep_geom_type can not be called on a mixed type GeoDataFrame.",
-                    stacklevel=2,
-                )
-            elif new_collection or more_types:
-                orig_type = gdf.geom_type.iloc[0]
-                if new_collection:
-                    clipped = clipped.explode(index_parts=False)
-                if orig_type in polys:
-                    clipped = clipped.loc[clipped.geom_type.isin(polys)]
-                elif orig_type in lines:
-                    clipped = clipped.loc[clipped.geom_type.isin(lines)]
 
     return clipped
