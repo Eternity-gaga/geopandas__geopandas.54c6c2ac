@@ -151,19 +151,19 @@ def _create_metadata(
 
         geometry_types = _get_geometry_types(series)
         if schema_version[0] == "0":
+            geometry_types_name = "geometry_types"
+        else:
             geometry_types_name = "geometry_type"
             if len(geometry_types) == 1:
                 geometry_types = geometry_types[0]
-        else:
-            geometry_types_name = "geometry_types"
 
         crs = None
         if series.crs:
-            if schema_version == "0.1.0":
-                crs = series.crs.to_wkt()
-            else:  # version >= 0.4.0
+            if schema_version == "0.1.0":  # version >= 0.4.0
                 crs = series.crs.to_json_dict()
                 _remove_id_from_member_of_ensembles(crs)
+            else:
+                crs = series.crs.to_wkt()
 
         column_metadata[col] = {
             "encoding": geometry_encoding[col],
