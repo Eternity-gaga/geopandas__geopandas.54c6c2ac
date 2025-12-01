@@ -238,9 +238,6 @@ def _validate_dataframe(df):
     df : GeoDataFrame
     """
 
-    if not isinstance(df, DataFrame):
-        raise ValueError("Writing to Parquet/Feather only supports IO with DataFrames")
-
     # must have value column names (strings only)
     if df.columns.inferred_type not in {"string", "unicode", "empty"}:
         raise ValueError("Writing to Parquet/Feather requires string column names")
