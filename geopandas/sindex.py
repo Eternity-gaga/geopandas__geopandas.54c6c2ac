@@ -257,18 +257,6 @@ class SpatialIndex:
         np.ndarray
             A numpy array of Shapely geometries.
         """
-        if isinstance(geometry, np.ndarray):
-            return array.from_shapely(geometry)._data
-        elif isinstance(geometry, geoseries.GeoSeries):
-            return geometry.values._data
-        elif isinstance(geometry, array.GeometryArray):
-            return geometry._data
-        elif isinstance(geometry, BaseGeometry):
-            return geometry
-        elif geometry is None:
-            return None
-        else:
-            return np.asarray(geometry)
 
     def nearest(
         self,
