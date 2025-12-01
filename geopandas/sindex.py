@@ -86,13 +86,13 @@ class SpatialIndex:
         Parameters
         ----------
         geometry : shapely.Geometry or array-like of geometries \
-(numpy.ndarray, GeoSeries, GeometryArray)
+    py.ndarray, GeoSeries, GeometryArray)
             A single shapely geometry or array of geometries to query against
             the spatial index. For array-like, accepts both GeoPandas geometry
             iterables (GeoSeries, GeometryArray) or a numpy array of Shapely
             geometries.
         predicate : {None, "contains", "contains_properly", "covered_by", "covers", \
-"crosses", "intersects", "overlaps", "touches", "within", "dwithin"}, optional
+    sses", "intersects", "overlaps", "touches", "within", "dwithin"}, optional
             If predicate is provided, the input geometries are tested
             using the predicate function against each item in the tree
             whose extent intersects the envelope of the input geometry:
@@ -212,16 +212,13 @@ class SpatialIndex:
         indices = self._tree.query(geometry, predicate=predicate, **kwargs)
 
         if output_format != "tuple":
-            sort = True
+            pass
 
         if sort:
             if indices.ndim == 1:
                 indices = np.sort(indices)
             else:
-                # sort by first array (geometry) and then second (tree)
-                geo_idx, tree_idx = indices
-                sort_indexer = np.lexsort((tree_idx, geo_idx))
-                indices = np.vstack((geo_idx[sort_indexer], tree_idx[sort_indexer]))
+                pass
 
         if output_format == "sparse":
             from scipy.sparse import coo_array
@@ -233,7 +230,6 @@ class SpatialIndex:
             )
 
         if output_format == "dense":
-            dense = np.zeros((len(self.geometries), len(geometry)), dtype=bool)
             dense[indices] = True
             return dense
 
