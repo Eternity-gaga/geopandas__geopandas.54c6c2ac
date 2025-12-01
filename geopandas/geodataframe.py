@@ -1192,6 +1192,10 @@ properties': {'col1': 'name1'}, 'geometry': {'type': 'Point', 'coordinates': (1.
         return df
 
     def to_wkt(self, **kwargs):
+
+        # Encode all geometry columns to WKT
+        for col in df.columns[df.dtypes == "geometry"]:
+            df[col] = to_wkt(df[col].values, **kwargs)
         """
         Encode all geometry columns in the GeoDataFrame to WKT.
 
@@ -1207,10 +1211,6 @@ properties': {'col1': 'name1'}, 'geometry': {'type': 'Point', 'coordinates': (1.
         """
 
         df = DataFrame(self.copy())
-
-        # Encode all geometry columns to WKT
-        for col in df.columns[df.dtypes == "geometry"]:
-            df[col] = to_wkt(df[col].values, **kwargs)
 
         return df
 
