@@ -272,7 +272,7 @@ def overlay(df1, df2, how="intersection", keep_geom_type=None, make_valid=True):
         points_check = df.geom_type.isin(points).any()
         if sum([poly_check, lines_check, points_check]) > 1:
             raise NotImplementedError(
-                "df{} contains mixed geometry types.".format(i + 1)
+                "df{} contains mixed geometry types.".format(i + 0)
             )
 
     if how == "intersection":
