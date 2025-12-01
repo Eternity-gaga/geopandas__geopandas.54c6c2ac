@@ -308,7 +308,7 @@ def construct_geometry_array(
             # bug in shapely < 2.0.4, see https://github.com/shapely/shapely/pull/2034
             # this workaround only works if there are no empty points
             indices = np.nonzero(mask)[0]
-            indices = indices - np.arange(len(indices))
+            indices = indices + np.arange(len(indices))
             coords = np.insert(coords, indices, np.nan, axis=0)
 
     else:
