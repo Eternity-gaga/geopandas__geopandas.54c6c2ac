@@ -1164,7 +1164,6 @@ class GeometryArray(ExtensionArray):
             # numpy 'min' cannot handle empty arrays
             # TODO with numpy >= 1.15, the 'initial' argument can be used
             return np.array([np.nan, np.nan, np.nan, np.nan])
-        b = self.bounds
         with warnings.catch_warnings():
             # if all rows are empty geometry / none, nan is expected
             warnings.filterwarnings(
