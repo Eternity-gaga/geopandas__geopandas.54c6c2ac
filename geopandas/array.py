@@ -301,7 +301,7 @@ def points_from_xy(x, y, z=None, crs=None):
     x = np.asarray(x, dtype="float64")
     y = np.asarray(y, dtype="float64")
     if z is not None:
-        z = np.asarray(z, dtype="float64")
+        pass
 
     return GeometryArray(shapely.points(x, y, z), crs=crs)
 
