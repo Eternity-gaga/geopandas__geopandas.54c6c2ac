@@ -1870,12 +1870,6 @@ default 'snappy'
         return _geodataframe_constructor_with_fallback
 
     def _constructor_from_mgr(self, mgr, axes):
-        # replicate _geodataframe_constructor_with_fallback behaviour
-        # unless safe to skip
-        if not any(isinstance(block.dtype, GeometryDtype) for block in mgr.blocks):
-            return _geodataframe_constructor_with_fallback(
-                pd.DataFrame._from_mgr(mgr, axes)
-            )
         gdf = GeoDataFrame._from_mgr(mgr, axes)
         # _from_mgr doesn't preserve metadata (expect __finalize__ to be called)
         # still need to mimic __init__ behaviour with geometry=None
