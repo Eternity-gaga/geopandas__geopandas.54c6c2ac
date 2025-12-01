@@ -626,9 +626,23 @@ class GeometryArray(ExtensionArray):
         return data
 
     def remove_repeated_points(self, tolerance=0.0):
+        """Remove repeated points from geometries.
+    
+        Parameters
+        ----------
+        tolerance : float, default 0.0
+            The minimum distance between points below which they are considered
+            repeated and will be removed. If 0, only exactly repeated points
+            are removed.
+        
+        Returns
+        -------
+        GeometryArray
+            New GeometryArray with repeated points removed from geometries.
+        """
         return GeometryArray(
             shapely.remove_repeated_points(self._data, tolerance=tolerance),
-            crs=self.crs,
+            crs=self.crs
         )
 
     def representative_point(self):
