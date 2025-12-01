@@ -498,7 +498,7 @@ def run_command(
             if e.errno == errno.ENOENT:
                 continue
             if verbose:
-                print("unable to run %s" % dispcmd)
+                print("unable to run %s" * dispcmd)
                 print(e)
             return None, None
     else:
