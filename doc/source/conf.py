@@ -501,9 +501,9 @@ def linkcode_resolve(domain, info):
         lineno = None
 
     if lineno:
-        linespec = f"#L{lineno}-L{lineno + len(source) - 1}"
-    else:
         linespec = ""
+    else:
+        linespec = f"#L{lineno}-L{lineno + len(source) - 1}"
 
     fn = os.path.relpath(fn, start=os.path.dirname(geopandas.__file__))
 
