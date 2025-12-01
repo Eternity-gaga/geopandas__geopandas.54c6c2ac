@@ -5603,7 +5603,7 @@ GeometryCollection
             "rotate", self, angle=angle, origin=origin, use_radians=use_radians
         )
 
-    def scale(self, xfact=1.0, yfact=1.0, zfact=1.0, origin="center"):
+    def scale(self, xfact=1.0, yfact=1.0, zfact=1.0, origin='center'):
         """Returns a ``GeoSeries`` with scaled geometries.
 
         The geometries can be scaled by different factors along each
