@@ -489,70 +489,38 @@ def _arrow_to_geopandas(table, geo_metadata=None):
     """
     Helper function with main, shared logic for read_parquet/read_feather.
     """
+    from geopandas.io._geoarrow import arrow_to_geopandas
+
     if geo_metadata is None:
-        # Note: this path of not passing metadata is also used by dask-geopandas
-        geo_metadata = _validate_and_decode_metadata(table.schema.metadata)
-
-    # Find all geometry columns that were read from the file.  May
-    # be a subset if 'columns' parameter is used.
-    geometry_columns = [
-        col for col in geo_metadata["columns"] if col in table.column_names
-    ]
-    result_column_names = list(table.slice(0, 0).to_pandas().columns)
-    geometry_columns.sort(key=result_column_names.index)
-
-    if not len(geometry_columns):
-        raise ValueError(
-            """No geometry columns are included in the columns read from
-            the Parquet/Feather file.  To read this file without geometry columns,
-            use pandas.read_parquet/read_feather() instead."""
-        )
-
-    geometry = geo_metadata["primary_column"]
-
-    # Missing geometry likely indicates a subset of columns was read;
-    # promote the first available geometry to the primary geometry.
-    if len(geometry_columns) and geometry not in geometry_columns:
-        geometry = geometry_columns[0]
-
-        # if there are multiple non-primary geometry columns, raise a warning
-        if len(geometry_columns) > 1:
-            warnings.warn(
-                "Multiple non-primary geometry columns read from Parquet/Feather "
-                "file. The first column read was promoted to the primary geometry.",
-                stacklevel=3,
+        metadata = table.schema.metadata
+        if metadata is None or b"geo" not in metadata:
+            raise ValueError(
+                "Missing geo metadata. Use pandas.read_parquet/read_feather() instead."
             )
+        geo_metadata = _validate_and_decode_metadata(metadata)
 
-    table_attr = table.drop(geometry_columns)
-    df = table_attr.to_pandas()
+    # Convert the arrow table to a GeoDataFrame
+    df = arrow_to_geopandas(table, geo_metadata)
 
-    # Convert the WKB columns that are present back to geometry.
-    for col in geometry_columns:
-        col_metadata = geo_metadata["columns"][col]
-        if "crs" in col_metadata:
-            crs = col_metadata["crs"]
-            if isinstance(crs, dict):
-                _remove_id_from_member_of_ensembles(crs)
-        else:
-            # per the GeoParquet spec, missing CRS is to be interpreted as
-            # OGC:CRS84
-            crs = "OGC:CRS84"
-
-        if col_metadata["encoding"] == "WKB":
-            geom_arr = from_wkb(np.array(table[col]), crs=crs)
-        else:
-            from geopandas.io._geoarrow import construct_shapely_array
-
-            geom_arr = from_shapely(
-                construct_shapely_array(
-                    table[col].combine_chunks(), "geoarrow." + col_metadata["encoding"]
-                ),
-                crs=crs,
+    # Ensure the primary geometry column is set as active geometry
+    primary_column = geo_metadata["primary_column"]
+    if primary_column not in df.columns:
+        # If primary column not in dataframe, use first available geometry column
+        geometry_cols = [
+            col
+            for col in df.columns
+            if col in geo_metadata["columns"] and df[col].dtype == "geometry"
+        ]
+        if not geometry_cols:
+            raise ValueError(
+                "No geometry columns found in the Parquet/Feather file. "
+                "Use pandas.read_parquet/read_feather() instead."
             )
+        primary_column = geometry_cols[0]
 
-        df.insert(result_column_names.index(col), col, geom_arr)
+    df = df.set_geometry(primary_column)
 
-    return GeoDataFrame(df, geometry=geometry)
+    return df
 
 
 def _get_filesystem_path(path, filesystem=None, storage_options=None):
