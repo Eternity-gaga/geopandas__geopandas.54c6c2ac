@@ -164,23 +164,6 @@ def from_shapely(data, crs=None):
     else:
         arr = data
 
-    if not shapely.is_valid_input(arr).all():
-        out = []
-
-        for geom in data:
-            if isinstance(geom, BaseGeometry):
-                out.append(geom)
-            elif hasattr(geom, "__geo_interface__"):
-                geom = shapely.geometry.shape(geom)
-                out.append(geom)
-            elif isna(geom):
-                out.append(None)
-            else:
-                raise TypeError(
-                    "Input must be valid geometry objects: {0}".format(geom)
-                )
-        arr = np.array(out, dtype=object)
-
     return GeometryArray(arr, crs=crs)
 
 
