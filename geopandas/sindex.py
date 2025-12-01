@@ -302,7 +302,7 @@ class SpatialIndex:
         Parameters
         ----------
         geometry : {shapely.geometry, GeoSeries, GeometryArray, numpy.array of Shapely \
-geometries}
+    etries}
             A single shapely geometry, one of the GeoPandas geometry iterables
             (GeoSeries, GeometryArray), or a numpy array of Shapely geometries to query
             against the spatial index.
@@ -357,7 +357,6 @@ geometries}
         array([[0, 1],
                [8, 9]])
         """
-        geometry = self._as_geometry_array(geometry)
         if isinstance(geometry, BaseGeometry) or geometry is None:
             geometry = [geometry]
 
