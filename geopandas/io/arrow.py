@@ -111,9 +111,8 @@ def _get_geometry_types(series):
     return sorted([_geometry_type_names[idx] for idx in geometry_types])
 
 
-def _create_metadata(
-    df, schema_version=None, geometry_encoding=None, write_covering_bbox=False
-):
+def _create_metadata(df, schema_version=None, geometry_encoding=None,
+    write_covering_bbox=False):
     """Create and encode geo metadata dict.
 
     Parameters
@@ -132,66 +131,60 @@ def _create_metadata(
     dict
     """
     if schema_version is None:
-        if geometry_encoding and any(
-            encoding != "WKB" for encoding in geometry_encoding.values()
-        ):
-            schema_version = "1.1.0"
-        else:
-            schema_version = METADATA_VERSION
+        schema_version = SUPPORTED_VERSIONS[-1]
+    elif schema_version not in SUPPORTED_VERSIONS:
+        raise ValueError(f"schema_version must be one of: {SUPPORTED_VERSIONS}")
 
-    if schema_version not in SUPPORTED_VERSIONS:
-        raise ValueError(
-            f"schema_version must be one of: {', '.join(SUPPORTED_VERSIONS)}"
-        )
+    if geometry_encoding is None:
+        geometry_encoding = {}
 
-    # Construct metadata for each geometry
-    column_metadata = {}
+    # Create metadata for each geometry column
+    columns_metadata = {}
     for col in df.columns[df.dtypes == "geometry"]:
         series = df[col]
-
-        geometry_types = _get_geometry_types(series)
-        if schema_version[0] == "0":
-            geometry_types_name = "geometry_type"
-            if len(geometry_types) == 1:
-                geometry_types = geometry_types[0]
-        else:
-            geometry_types_name = "geometry_types"
-
-        crs = None
-        if series.crs:
-            if schema_version == "0.1.0":
-                crs = series.crs.to_wkt()
-            else:  # version >= 0.4.0
-                crs = series.crs.to_json_dict()
-                _remove_id_from_member_of_ensembles(crs)
-
-        column_metadata[col] = {
-            "encoding": geometry_encoding[col],
-            "crs": crs,
-            geometry_types_name: geometry_types,
+        col_metadata = {
+            "encoding": geometry_encoding.get(col, "WKB"),
+            "geometry_types": _get_geometry_types(series),
+            "edges": "planar",
         }
 
-        bbox = series.total_bounds.tolist()
-        if np.isfinite(bbox).all():
-            # don't add bbox with NaNs for empty / all-NA geometry column
-            column_metadata[col]["bbox"] = bbox
+        # Add CRS if present
+        if series.crs is not None:
+            if hasattr(series.crs, "to_json"):
+                crs_json = series.crs.to_json()
+                _remove_id_from_member_of_ensembles(crs_json)
+                col_metadata["crs"] = crs_json
+            else:
+                col_metadata["crs"] = str(series.crs)
 
+        # Add bbox if requested
         if write_covering_bbox:
-            column_metadata[col]["covering"] = {
-                "bbox": {
-                    "xmin": ["bbox", "xmin"],
-                    "ymin": ["bbox", "ymin"],
-                    "xmax": ["bbox", "xmax"],
-                    "ymax": ["bbox", "ymax"],
-                },
-            }
+            bounds = series.total_bounds
+            if bounds is not None:
+                col_metadata["bbox"] = [float(x) for x in bounds]
 
-    return {
-        "primary_column": df._geometry_column_name,
-        "columns": column_metadata,
-        "version": schema_version,
-        "creator": {"library": "geopandas", "version": geopandas.__version__},
+        columns_metadata[col] = col_metadata
+
+    # Determine primary column (default to active geometry column)
+    primary_column = df._geometry_column_name
+
+    metadata = {
+        "geo": {
+            "columns": columns_metadata,
+            "primary_column": primary_column,
+            "version": schema_version,
+            "creator": {
+                "library": "geopandas",
+                "version": geopandas.__version__,
+            },
+        }
     }
+
+    # For schema_version < 1.0.0, use 'schema_version' instead of 'version'
+    if Version(schema_version) < Version("1.0.0"):
+        metadata["geo"]["schema_version"] = metadata["geo"].pop("version")
+
+    return metadata
 
 
 def _encode_metadata(metadata):
