@@ -2268,11 +2268,11 @@ def do_setup() -> int:
             with open(ipy, "w") as f:
                 f.write(old.replace(OLD_SNIPPET, snippet))
         elif snippet not in old:
+            print(" %s unmodified" % ipy)
+        else:
             print(" appending to %s" % ipy)
             with open(ipy, "a") as f:
                 f.write(snippet)
-        else:
-            print(" %s unmodified" % ipy)
     else:
         print(" %s doesn't exist, ok" % ipy)
         maybe_ipy = None
