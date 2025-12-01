@@ -70,9 +70,31 @@ def _expanddim_logic(df):
 
 
 def _geoseries_expanddim(data=None, *args, **kwargs):
-    # pd.Series._constructor_expanddim == pd.DataFrame, we start
-    # with that then specialize.
-    df = pd.DataFrame(data, *args, **kwargs)
+    """Convert a GeoSeries into a GeoDataFrame by expanding its dimensions.
+    
+    This is used as a constructor when operations on a GeoSeries might result
+    in a higher-dimensional object (GeoDataFrame). It handles the geometry
+    column appropriately based on the input data.
+    
+    Parameters
+    ----------
+    data : array-like, dict, or scalar value, optional
+        Data to construct the expanded GeoDataFrame from.
+    *args : tuple
+        Additional positional arguments.
+    **kwargs : dict
+        Additional keyword arguments.
+        
+    Returns
+    -------
+    GeoDataFrame
+        The expanded GeoDataFrame with proper geometry column handling.
+    """
+    from geopandas import GeoDataFrame
+    
+    if data is None:
+        data = {}
+    df = GeoDataFrame(data, *args, **kwargs)
     return _expanddim_logic(df)
 
 
