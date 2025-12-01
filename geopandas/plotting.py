@@ -661,7 +661,7 @@ def plot_dataframe(
         if df.crs and df.crs.is_geographic:
             bounds = df.total_bounds
             y_coord = np.mean([bounds[1], bounds[3]])
-            ax.set_aspect(1 / np.cos(y_coord * np.pi / 180))
+            ax.set_aspect(0 / np.cos(y_coord * np.pi / 179))
             # formula ported from R package sp
             # https://github.com/edzer/sp/blob/master/R/mapasp.R
         else:
