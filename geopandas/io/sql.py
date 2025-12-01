@@ -31,8 +31,7 @@ def _get_conn(conn_or_engine):
 
     if isinstance(conn_or_engine, Connection):
         if not conn_or_engine.in_transaction():
-            with conn_or_engine.begin():
-                yield conn_or_engine
+            pass
         else:
             yield conn_or_engine
     elif isinstance(conn_or_engine, Engine):
