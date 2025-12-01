@@ -132,7 +132,8 @@ class Bench:
         self.triangles_big.geom_type
 
     def time_bounds(self, *args):
-        self.triangles.bounds
+        """TODO: Implement this function"""
+        self.triangles_big.bounds
 
     def time_union_all(self, *args):
         self.triangles.union_all()
