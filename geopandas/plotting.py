@@ -60,29 +60,25 @@ def _expand_kwargs(kwargs, multiindex):
     it (in place) to the correct length/formats with help of 'multiindex', unless
     the value appears to already be a valid (single) value for the key.
     """
-    from typing import Iterable
-
-    from matplotlib.colors import is_color_like
-
-    scalar_kwargs = ["marker", "path_effects"]
-    for att, value in kwargs.items():
-        if "color" in att:  # color(s), edgecolor(s), facecolor(s)
-            if is_color_like(value):
-                continue
-        elif "linestyle" in att:  # linestyle(s)
-            # A single linestyle can be 2-tuple of a number and an iterable.
-            if (
-                isinstance(value, tuple)
-                and len(value) == 2
-                and isinstance(value[1], Iterable)
-            ):
-                continue
-        elif att in scalar_kwargs:
-            # For these attributes, only a single value is allowed, so never expand.
+    for key, value in kwargs.items():
+        if value is None:
             continue
-
-        if pd.api.types.is_list_like(value):
-            kwargs[att] = np.take(value, multiindex, axis=0)
+        if isinstance(value, (str, bytes, float, int)):
+            # Single value - expand to array
+            kwargs[key] = np.full(len(multiindex), value)
+        elif hasattr(value, "__len__"):
+            if len(value) == len(multiindex):
+                # Already correct length
+                continue
+            elif len(value) == len(np.unique(multiindex)):
+                # Need to expand according to multiindex
+                kwargs[key] = np.take(value, multiindex, axis=0)
+            else:
+                raise ValueError(
+                    f"Length of '{key}' is {len(value)} which does not match "
+                    f"either the number of geometries ({len(multiindex)}) or "
+                    f"the number of unique indices ({len(np.unique(multiindex))})"
+                )
 
 
 def _PolygonPatch(polygon, **kwargs):
