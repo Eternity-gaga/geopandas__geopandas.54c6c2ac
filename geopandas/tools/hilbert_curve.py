@@ -66,15 +66,6 @@ def _continuous_to_discrete_coords(bounds, level, total_bounds):
     x_mids = (bounds[:, 0] + bounds[:, 2]) / 2.0
     y_mids = (bounds[:, 1] + bounds[:, 3]) / 2.0
 
-    # Calculate x and y range of total bound coords - returns array
-    if total_bounds is None:
-        total_bounds = (
-            np.nanmin(x_mids),
-            np.nanmin(y_mids),
-            np.nanmax(x_mids),
-            np.nanmax(y_mids),
-        )
-
     xmin, ymin, xmax, ymax = total_bounds
 
     # Transform continuous value to discrete integer for each dimension
