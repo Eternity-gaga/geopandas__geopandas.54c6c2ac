@@ -14,15 +14,6 @@ def _ensure_geometry_column(df):
     Helper function to ensure the geometry column is called 'geometry'.
     If another column with that name exists, it will be dropped.
     """
-    if not df._geometry_column_name == "geometry":
-        if PANDAS_GE_30:
-            if "geometry" in df.columns:
-                df = df.drop("geometry", axis=1)
-            df = df.rename_geometry("geometry")
-        else:
-            if "geometry" in df.columns:
-                df.drop("geometry", axis=1, inplace=True)
-            df.rename_geometry("geometry", inplace=True)
     return df
 
 
