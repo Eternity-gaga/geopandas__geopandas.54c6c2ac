@@ -377,39 +377,39 @@ def _adjust_indexers(indices, distances, original_length, how, predicate):
     For a left or right join, we need to adjust them to include the rows
     that would not be present in an inner join.
     """
-    # the indices represent an inner join, no adjustment needed
-    if how == "inner":
-        return indices, distances
-
     l_idx, r_idx = indices
-
-    if how == "right":
-        # re-sort so it is sorted by the right indexer
-        indexer = np.lexsort((l_idx, r_idx))
-        l_idx, r_idx = l_idx[indexer], r_idx[indexer]
+    
+    if how == "inner":
+        return (l_idx, r_idx), distances
+    
+    # Create arrays of -1 (no match) with length equal to original df
+    if how == "left":
+        new_l_idx = np.arange(original_length)
+        new_r_idx = np.full(original_length, -1, dtype=np.intp)
+        
+        # For rows that have matches, fill in the right indices
+        if len(l_idx) > 0:
+            new_r_idx[l_idx] = r_idx
+            
         if distances is not None:
-            distances = distances[indexer]
-
-        # switch order
-        r_idx, l_idx = l_idx, r_idx
-
-    # determine which indices are missing and where they would need to be inserted
-    idx = np.arange(original_length)
-    l_idx_missing = idx[~np.isin(idx, l_idx)]
-    insert_idx = np.searchsorted(l_idx, l_idx_missing)
-    # for the left indexer, insert those missing indices
-    l_idx = np.insert(l_idx, insert_idx, l_idx_missing)
-    # for the right indexer, insert -1 -> to get missing values in pandas' reindexing
-    r_idx = np.insert(r_idx, insert_idx, -1)
-    # for the indices, already insert those missing values manually
-    if distances is not None:
-        distances = np.insert(distances, insert_idx, np.nan)
-
-    if how == "right":
-        # switch back
-        l_idx, r_idx = r_idx, l_idx
-
-    return (l_idx, r_idx), distances
+            new_distances = np.full(original_length, np.nan, dtype=np.float64)
+            new_distances[l_idx] = distances
+            distances = new_distances
+            
+    elif how == "right":
+        new_r_idx = np.arange(original_length)
+        new_l_idx = np.full(original_length, -1, dtype=np.intp)
+        
+        # For rows that have matches, fill in the left indices
+        if len(r_idx) > 0:
+            new_l_idx[r_idx] = l_idx
+            
+        if distances is not None:
+            new_distances = np.full(original_length, np.nan, dtype=np.float64)
+            new_distances[r_idx] = distances
+            distances = new_distances
+            
+    return (new_l_idx, new_r_idx), distances
 
 
 def _frame_join(
