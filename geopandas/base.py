@@ -5105,9 +5105,12 @@ GeometryCollection
         1              LINESTRING (0 0, 0 20)
         dtype: geometry
         """
-        return _delegate_geo_method(
-            "simplify", self, tolerance=tolerance, preserve_topology=preserve_topology
+        from .geoseries import GeoSeries
+
+        geoms = self.geometry.values.simplify(
+            tolerance=tolerance, preserve_topology=preserve_topology
         )
+        return GeoSeries(geoms, index=self.index, crs=self.crs)
 
     def relate(self, other, align=None):
         """
