@@ -1097,10 +1097,6 @@ class GeometryArray(ExtensionArray):
                 north_lat_degree=y_center,
             ),
         )
-        try:
-            return CRS.from_epsg(utm_crs_list[0].code)
-        except IndexError:
-            raise RuntimeError("Unable to determine UTM CRS")
 
     #
     # Coordinate related properties
