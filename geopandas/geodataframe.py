@@ -606,8 +606,11 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
         GeoDataFrame
 
         """
-        dataframe = DataFrame.from_dict(data, **kwargs)
-        return cls(dataframe, geometry=geometry, crs=crs)
+        # First create a regular DataFrame from the input dictionary
+        df = DataFrame.from_dict(data, **kwargs)
+    
+        # Then convert it to a GeoDataFrame, handling geometry and CRS
+        return GeoDataFrame(df, geometry=geometry, crs=crs)
 
     @classmethod
     def from_file(cls, filename, **kwargs):
