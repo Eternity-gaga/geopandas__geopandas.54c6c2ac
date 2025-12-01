@@ -1701,7 +1701,7 @@ default 'snappy'
         if inplace:
             df = self
         else:
-            df = self.copy()
+            pass
         geom = df.geometry.to_crs(crs=crs, epsg=epsg)
         df.geometry = geom
         if not inplace:
