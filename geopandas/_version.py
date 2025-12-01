@@ -622,20 +622,8 @@ def render_git_describe_long(pieces: Dict[str, Any]) -> str:
     return rendered
 
 
-def render(pieces: Dict[str, Any], style: str) -> Dict[str, Any]:
+def render(pieces: Dict[str, Any], style: str) ->Dict[str, Any]:
     """Render the given version pieces into the requested style."""
-    if pieces["error"]:
-        return {
-            "version": "unknown",
-            "full-revisionid": pieces.get("long"),
-            "dirty": None,
-            "error": pieces["error"],
-            "date": None,
-        }
-
-    if not style or style == "default":
-        style = "pep440"  # the default
-
     if style == "pep440":
         rendered = render_pep440(pieces)
     elif style == "pep440-branch":
@@ -657,9 +645,9 @@ def render(pieces: Dict[str, Any], style: str) -> Dict[str, Any]:
 
     return {
         "version": rendered,
-        "full-revisionid": pieces["long"],
-        "dirty": pieces["dirty"],
-        "error": None,
+        "full-revisionid": pieces.get("long"),
+        "dirty": pieces.get("dirty"),
+        "error": pieces.get("error"),
         "date": pieces.get("date"),
     }
 
