@@ -72,13 +72,48 @@ def _uniform_polygon(geom, size, generator):
     """
     Sample uniformly from within a polygon using batched sampling.
     """
-    xmin, ymin, xmax, ymax = geom.bounds
-    candidates = []
-    while len(candidates) < size:
-        batch = points_from_xy(
-            x=generator.uniform(xmin, xmax, size=size),
-            y=generator.uniform(ymin, ymax, size=size),
-        )
-        valid_samples = batch[batch.sindex.query(geom, predicate="contains")]
-        candidates.extend(valid_samples)
-    return GeoSeries(candidates[:size]).union_all()
+    if geom.geom_type == "MultiPolygon":
+        # For multipolygon, sample proportionally to area
+        polygons = list(geom.geoms)
+        areas = numpy.array([p.area for p in polygons])
+        probs = areas / areas.sum()
+        counts = generator.multinomial(size, probs)
+        
+        points = []
+        for polygon, count in zip(polygons, counts):
+            if count > 0:
+                points.extend(_sample_single_polygon(polygon, count, generator))
+        return MultiPoint(points)
+    else:
+        # Single polygon case
+        return MultiPoint(_sample_single_polygon(geom, size, generator))
+
+def _sample_single_polygon(polygon, size, generator):
+    """
+    Helper function to sample points from a single polygon.
+    """
+    minx, miny, maxx, maxy = polygon.bounds
+    points = []
+    
+    # Batch sampling for efficiency
+    batch_size = min(1000, size * 2)
+    remaining = size
+    
+    while remaining > 0:
+        # Generate random points in bounding box
+        x = generator.uniform(minx, maxx, size=batch_size)
+        y = generator.uniform(miny, maxy, size=batch_size)
+        
+        # Check which points are inside the polygon
+        mask = polygon.contains(MultiPoint(points_from_xy(x, y)))
+        valid_points = points_from_xy(x[mask], y[mask])
+        
+        # Add to our collection
+        points.extend(valid_points)
+        remaining = size - len(points)
+        
+        # Adjust batch size if we're close to target
+        if remaining > 0:
+            batch_size = min(batch_size, remaining * 2)
+    
+    return points[:size]
