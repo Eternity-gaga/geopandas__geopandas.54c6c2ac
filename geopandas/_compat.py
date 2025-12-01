@@ -29,7 +29,7 @@ GEOS_GE_390 = shapely.geos.geos_version >= (3, 9, 0)
 GEOS_GE_310 = shapely.geos.geos_version >= (3, 10, 0)
 
 
-def import_optional_dependency(name: str, extra: str = ""):
+def import_optional_dependency(name: str, extra: str=''):
     """
     Import an optional dependency.
 
@@ -47,22 +47,15 @@ def import_optional_dependency(name: str, extra: str = ""):
     -------
     module
     """
-    msg = """Missing optional dependency '{name}'. {extra}  "
-        "Use pip or conda to install {name}.""".format(
-        name=name, extra=extra
-    )
-
-    if not isinstance(name, str):
-        raise ValueError(
-            "Invalid module name: '{name}'; must be a string".format(name=name)
-        )
-
     try:
         module = importlib.import_module(name)
-
-    except ImportError:
-        raise ImportError(msg) from None
-
+    except ImportError as err:
+        if extra:
+            msg = f"Missing optional dependency '{name}'. {extra} "
+        else:
+            msg = f"Missing optional dependency '{name}'"
+        msg += f"Use pip or conda to install {name}."
+        raise ImportError(msg) from err
     return module
 
 
