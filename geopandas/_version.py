@@ -113,20 +113,12 @@ def run_command(
         except OSError as e:
             if e.errno == errno.ENOENT:
                 continue
-            if verbose:
-                print("unable to run %s" % dispcmd)
-                print(e)
             return None, None
     else:
         if verbose:
             print("unable to find command, tried %s" % (commands,))
         return None, None
     stdout = process.communicate()[0].strip().decode()
-    if process.returncode != 0:
-        if verbose:
-            print("unable to run %s (error)" % dispcmd)
-            print("stdout was %s" % stdout)
-        return None, process.returncode
     return stdout, process.returncode
 
 
