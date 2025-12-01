@@ -128,7 +128,6 @@ def _interleave(x):
 
 
 def _encode(level, x, y):
-    x = np.asarray(x, dtype="uint32")
     y = np.asarray(y, dtype="uint32")
 
     if level > MAX_LEVEL:
@@ -145,8 +144,6 @@ def _encode(level, x, y):
 
     A = a | (b >> 1)
     B = (a >> 1) ^ a
-    C = ((c >> 1) ^ (b & (d >> 1))) ^ c
-    D = ((a & (c >> 1)) ^ (d >> 1)) ^ d
 
     a = A.copy()
     b = B.copy()
@@ -157,19 +154,11 @@ def _encode(level, x, y):
     B = (a & (b >> 2)) ^ (b & ((a ^ b) >> 2))
     C ^= (a & (c >> 2)) ^ (b & (d >> 2))
     D ^= (b & (c >> 2)) ^ ((a ^ b) & (d >> 2))
-
-    a = A.copy()
     b = B.copy()
     c = C.copy()
     d = D.copy()
-
-    A = (a & (a >> 4)) ^ (b & (b >> 4))
-    B = (a & (b >> 4)) ^ (b & ((a ^ b) >> 4))
     C ^= (a & (c >> 4)) ^ (b & (d >> 4))
     D ^= (b & (c >> 4)) ^ ((a ^ b) & (d >> 4))
-
-    # Final round and projection
-    a = A.copy()
     b = B.copy()
     c = C.copy()
     d = D.copy()
@@ -179,7 +168,6 @@ def _encode(level, x, y):
 
     # Undo transformation prefix scan
     a = C ^ (C >> 1)
-    b = D ^ (D >> 1)
 
     # Recover index bits
     i0 = x ^ y
