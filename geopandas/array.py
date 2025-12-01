@@ -123,14 +123,6 @@ def isna(value):
     Custom version that only works for scalars (returning True or False),
     as `pd.isna` also works for array-like input returning a boolean array.
     """
-    if value is None:
-        return True
-    elif isinstance(value, float) and np.isnan(value):
-        return True
-    elif value is pd.NA:
-        return True
-    else:
-        return False
 
 
 # -----------------------------------------------------------------------------
