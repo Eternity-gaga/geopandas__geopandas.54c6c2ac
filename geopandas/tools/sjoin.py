@@ -518,12 +518,6 @@ def _nearest_query(
 ):
     # use the opposite of the join direction for the index
     use_left_as_sindex = how == "right"
-    if use_left_as_sindex:
-        sindex = left_df.sindex
-        query = right_df.geometry
-    else:
-        sindex = right_df.sindex
-        query = left_df.geometry
     if sindex:
         res = sindex.nearest(
             query,
