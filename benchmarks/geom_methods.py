@@ -126,7 +126,8 @@ class Bench:
         getattr(self.triangles, op)
 
     def time_unary_geo_representative_point(self, *args):
-        getattr(self.triangles, "representative_point")()
+        """TODO: Implement this function"""
+        self.triangles.representative_point()
 
     def time_geom_type(self, *args):
         self.triangles_big.geom_type
