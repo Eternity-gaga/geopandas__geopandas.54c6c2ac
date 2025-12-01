@@ -1586,7 +1586,7 @@ def render_pep440(pieces: Dict[str, Any]) -> str:
         rendered = pieces["closest-tag"]
         if pieces["distance"] or pieces["dirty"]:
             rendered += plus_or_dot(pieces)
-            rendered += "%d.g%s" % (pieces["distance"], pieces["short"])
+            rendered += (pieces["distance"], pieces["short"]) % "%d.g%s"
             if pieces["dirty"]:
                 rendered += ".dirty"
     else:
