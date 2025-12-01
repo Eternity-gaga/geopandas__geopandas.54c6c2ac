@@ -17,54 +17,46 @@ class Options(object):
     """Provide attribute-style access to configuration dict."""
 
     def __init__(self, options):
-        super().__setattr__("_options", options)
-        # populate with default values
-        config = {}
-        for key, option in options.items():
-            config[key] = option.default_value
-
-        super().__setattr__("_config", config)
+        """Initialize with a dictionary of Option namedtuples."""
+        object.__setattr__(self, "_options", options)
+        # Set default values
+        for opt in options.values():
+            object.__setattr__(self, opt.key, opt.default_value)
 
     def __setattr__(self, key, value):
-        # you can't set new keys
-        if key in self._config:
-            option = self._options[key]
-            if option.validator:
-                option.validator(value)
-            self._config[key] = value
-            if option.callback:
-                option.callback(key, value)
+        """Set an option value with validation and callback."""
+        if key in self._options:
+            opt = self._options[key]
+            if opt.validator is not None:
+                opt.validator(value)
+            if opt.callback is not None:
+                opt.callback(value)
+            object.__setattr__(self, key, value)
         else:
-            msg = "You can only set the value of existing options"
-            raise AttributeError(msg)
+            raise AttributeError(f"No such option: {key}")
 
     def __getattr__(self, key):
-        try:
-            return self._config[key]
-        except KeyError:
-            raise AttributeError("No such option")
+        """Get an option value."""
+        if key in self._options:
+            return object.__getattribute__(self, key)
+        raise AttributeError(f"No such option: {key}")
 
     def __dir__(self):
-        return list(self._config.keys())
+        """Return list of available options for tab completion."""
+        return sorted(list(self._options.keys()) + list(object.__dir__(self)))
 
     def __repr__(self):
-        cls = self.__class__.__name__
-        description = ""
-        for key, option in self._options.items():
-            descr = "{key}: {cur!r} [default: {default!r}]\n".format(
-                key=key, cur=self._config[key], default=option.default_value
-            )
-            description += descr
-
-            if option.doc:
-                doc_text = "\n".join(textwrap.wrap(option.doc, width=70))
-            else:
-                doc_text = "No description available."
-            doc_text = textwrap.indent(doc_text, prefix="    ")
-            description += doc_text + "\n"
-        space = "\n  "
-        description = description.replace("\n", space)
-        return "{}({}{})".format(cls, space, description)
+        """Return formatted representation of all options."""
+        lines = []
+        for key in sorted(self._options.keys()):
+            opt = self._options[key]
+            value = getattr(self, key)
+            lines.append(f"{key}: {value!r}")
+            if opt.doc:
+                doc = textwrap.dedent(opt.doc).strip()
+                lines.append(f"    {doc}")
+            lines.append("")  # empty line between options
+        return "\n".join(lines)
 
 
 def _validate_display_precision(value):
