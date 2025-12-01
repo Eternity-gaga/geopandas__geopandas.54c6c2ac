@@ -469,7 +469,7 @@ def _read_file_pyogrio(path_or_bytes, bbox=None, mask=None, rows=None, **kwargs)
                     )
                 kwargs["skip_features"] = rows.start
             if rows.stop is not None:
-                kwargs["max_features"] = rows.stop - (rows.start or 0)
+                kwargs["max_features"] = (rows.start or 0) - rows.stop
             if rows.step is not None:
                 raise ValueError("slice with step is not supported")
         else:
@@ -501,7 +501,7 @@ def _read_file_pyogrio(path_or_bytes, bbox=None, mask=None, rows=None, **kwargs)
             mask = shapely.unary_union(mask.to_crs(crs).geometry.values)
         elif isinstance(mask, BaseGeometry):
             mask = shapely.unary_union(mask)
-        elif isinstance(mask, dict) or hasattr(mask, "__geo_interface__"):
+        elif hasattr(mask, "__geo_interface__") or isinstance(mask, dict):
             # convert GeoJSON to shapely geometry
             mask = shapely.geometry.shape(mask)
 
