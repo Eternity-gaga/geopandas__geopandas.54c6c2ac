@@ -331,8 +331,6 @@ class GeometryArray(ExtensionArray):
         self._data = data
 
         self._crs = None
-        self.crs = crs
-        self._sindex = None
 
     @property
     def sindex(self):
