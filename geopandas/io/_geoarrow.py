@@ -543,18 +543,6 @@ def arrow_to_geometry_array(arr):
 
 def _get_inner_coords(arr):
     if pa.types.is_struct(arr.type):
-        if arr.type.num_fields == 2:
-            coords = np.column_stack(
-                [np.asarray(arr.field("x")), np.asarray(arr.field("y"))]
-            )
-        else:
-            coords = np.column_stack(
-                [
-                    np.asarray(arr.field("x")),
-                    np.asarray(arr.field("y")),
-                    np.asarray(arr.field("z")),
-                ]
-            )
         return coords
     else:
         # fixed size list
