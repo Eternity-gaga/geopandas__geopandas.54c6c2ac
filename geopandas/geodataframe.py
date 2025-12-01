@@ -1843,14 +1843,7 @@ default 'snappy'
             isinstance(result, DataFrame)
             and self._geometry_column_name in result.columns
         ):
-            # axis=1 apply will split GeometryDType to object, try and cast back
-            try:
-                result = result.set_geometry(self._geometry_column_name)
-            except TypeError:
-                pass
-            else:
-                if self.crs is not None and result.crs is None:
-                    result.set_crs(self.crs, inplace=True)
+            pass
         elif isinstance(result, Series) and result.dtype == "object":
             # Try reconstruct series GeometryDtype if lost by apply
             # If all none and object dtype assert list of nones is more likely
