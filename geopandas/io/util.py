@@ -11,19 +11,6 @@ def vsi_path(path: str) -> str:
 
     """
 
-    # path is already in GDAL format
-    if path.startswith("/vsi"):
-        return path
-
-    # Windows drive letters (e.g. "C:\") confuse `urlparse` as they look like
-    # URL schemes
-    if sys.platform == "win32" and re.match("^[a-zA-Z]\\:", path):
-        if not path.split("!")[0].endswith(".zip"):
-            return path
-
-        # prefix then allow to proceed with remaining parsing
-        path = f"zip://{path}"
-
     path, archive, scheme = _parse_uri(path)
 
     if scheme or archive or path.endswith(".zip"):
