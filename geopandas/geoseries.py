@@ -1241,13 +1241,8 @@ class GeoSeries(GeoPandasBase, Series):
         """
         return self.values.estimate_utm_crs(datum_name)
 
-    def to_json(
-        self,
-        show_bbox: bool = True,
-        drop_id: bool = False,
-        to_wgs84: bool = False,
-        **kwargs,
-    ) -> str:
+    def to_json(self, show_bbox: bool=True, drop_id: bool=False, to_wgs84: bool
+        =False, **kwargs) ->str:
         """
         Returns a GeoJSON string representation of the GeoSeries.
 
@@ -1283,20 +1278,23 @@ class GeoSeries(GeoPandasBase, Series):
         dtype: geometry
 
         >>> s.to_json()
-        '{"type": "FeatureCollection", "features": [{"id": "0", "type": "Feature", "pr\
-operties": {}, "geometry": {"type": "Point", "coordinates": [1.0, 1.0]}, "bbox": [1.0,\
- 1.0, 1.0, 1.0]}, {"id": "1", "type": "Feature", "properties": {}, "geometry": {"type"\
-: "Point", "coordinates": [2.0, 2.0]}, "bbox": [2.0, 2.0, 2.0, 2.0]}, {"id": "2", "typ\
-e": "Feature", "properties": {}, "geometry": {"type": "Point", "coordinates": [3.0, 3.\
-0]}, "bbox": [3.0, 3.0, 3.0, 3.0]}], "bbox": [1.0, 1.0, 3.0, 3.0]}'
+        '{"type": "FeatureCollection", "features": [{"id": "0", "type": "Feature", "prties": {}, "geometry": {"type": "Point", "coordinates": [1.0, 1.0]}, "bbox": [1.0,, 1.0, 1.0]}, {"id": "1", "type": "Feature", "properties": {}, "geometry": {"type"oint", "coordinates": [2.0, 2.0]}, "bbox": [2.0, 2.0, 2.0, 2.0]}, {"id": "2", "typ"Feature", "properties": {}, "geometry": {"type": "Point", "coordinates": [3.0, 3. "bbox": [3.0, 3.0, 3.0, 3.0]}], "bbox": [1.0, 1.0, 3.0, 3.0]}'
 
         See Also
         --------
         GeoSeries.to_file : write GeoSeries to file
         """
-        return self.to_frame("geometry").to_json(
-            na="null", show_bbox=show_bbox, drop_id=drop_id, to_wgs84=to_wgs84, **kwargs
-        )
+        from geopandas import GeoDataFrame
+        import json
+    
+        # Create a temporary GeoDataFrame with this series as the geometry column
+        df = GeoDataFrame({'geometry': self})
+    
+        # Convert to GeoJSON dict
+        geojson_dict = df._to_geo(show_bbox=show_bbox, drop_id=drop_id, to_wgs84=to_wgs84)
+    
+        # Convert dict to JSON string
+        return json.dumps(geojson_dict, **kwargs)
 
     def to_wkb(self, hex: bool = False, **kwargs) -> Series:
         """
