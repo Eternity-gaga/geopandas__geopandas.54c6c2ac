@@ -1707,7 +1707,7 @@ default 'snappy'
         if not inplace:
             return df
 
-    def estimate_utm_crs(self, datum_name="WGS 84"):
+    def estimate_utm_crs(self, datum_name='WGS 84'):
         """Returns the estimated UTM CRS based on the bounds of the dataset.
 
         .. versionadded:: 0.9
@@ -1743,7 +1743,43 @@ default 'snappy'
         - Ellipsoid: WGS 84
         - Prime Meridian: Greenwich
         """
-        return self.geometry.estimate_utm_crs(datum_name=datum_name)
+        from pyproj import CRS
+        from pyproj.aoi import AreaOfInterest
+        from pyproj.database import query_utm_crs_info
+    
+        if self.crs is None:
+            raise ValueError(
+                "Cannot estimate UTM CRS because GeoDataFrame does not have a CRS set. "
+                "Use GeoDataFrame.set_crs() to set a CRS."
+            )
+    
+        # Get bounds in the current CRS
+        minx, miny, maxx, maxy = self.total_bounds
+    
+        # Create area of interest from bounds
+        aoi = AreaOfInterest(
+            west_lon_degree=minx,
+            south_lat_degree=miny,
+            east_lon_degree=maxx,
+            north_lat_degree=maxy
+        )
+    
+        # Query UTM CRS info
+        utm_crs_list = query_utm_crs_info(
+            area_of_interest=aoi,
+            datum_name=datum_name
+        )
+    
+        if not utm_crs_list:
+            raise ValueError(
+                "Could not find UTM CRS for the given bounds. "
+                "The data may be outside UTM zones."
+            )
+    
+        # Get the first (most appropriate) UTM CRS
+        utm_crs = CRS.from_epsg(utm_crs_list[0].code)
+    
+        return utm_crs
 
     def __getitem__(self, key):
         """
