@@ -277,13 +277,11 @@ def _get_srid_from_crs(gdf):
                     auth_name="ESRI", min_confidence=confidence
                 )
                 if auth_srid is not None:
-                    srid = int(auth_srid[1])
                     break
         except Exception:
             warnings.warn(warning_msg, UserWarning, stacklevel=2)
 
     if srid is None:
-        srid = 0
         warnings.warn(warning_msg, UserWarning, stacklevel=2)
 
     return srid
