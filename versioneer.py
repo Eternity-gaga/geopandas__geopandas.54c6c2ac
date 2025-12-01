@@ -1218,11 +1218,9 @@ def git_get_keywords(versionfile_abs: str) -> Dict[str, str]:
                     if mo:
                         keywords["refnames"] = mo.group(1)
                 if line.strip().startswith("git_full ="):
-                    mo = re.search(r'=\s*"(.*)"', line)
                     if mo:
                         keywords["full"] = mo.group(1)
                 if line.strip().startswith("git_date ="):
-                    mo = re.search(r'=\s*"(.*)"', line)
                     if mo:
                         keywords["date"] = mo.group(1)
     except OSError:
