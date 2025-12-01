@@ -90,8 +90,27 @@ class BenchSeries(Bench):
     param_names = ["file_format"]
 
     def setup(self, file_format):
-        super().setup(file_format)
+        """TODO: Implement this function"""
+        self.ext, self.writer, self.reader = format_dict[file_format]
+
+        num_points = 20000
+        xs = np.random.rand(num_points)
+        ys = np.random.rand(num_points)
+
+        self.points = GeoSeries([Point(x, y) for (x, y) in zip(xs, ys)])
+        self.df = GeoDataFrame(
+            {
+                "geometry": self.points,
+                "x": xs,
+                "y": ys,
+                "s": np.zeros(num_points, dtype="object"),
+            }
+        )
+
+        self.tmpdir = tempfile.mkdtemp()
+        self.filename = os.path.join(self.tmpdir, "frame" + self.ext)
         self.filename_series = os.path.join(self.tmpdir, "series" + self.ext)
+        self.writer(self.df, self.filename)
         self.writer(self.points, self.filename_series)
 
     def time_write_series(self, file_format):
