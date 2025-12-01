@@ -101,13 +101,36 @@ def _PolygonPatch(polygon, **kwargs):
     (BSD license, https://pypi.org/project/descartes) for PolygonPatch, but
     this dependency was removed in favor of the below matplotlib code.
     """
-    from matplotlib.patches import PathPatch
     from matplotlib.path import Path
+    from matplotlib.patches import PathPatch
 
-    path = Path.make_compound_path(
-        Path(np.asarray(polygon.exterior.coords)[:, :2]),
-        *[Path(np.asarray(ring.coords)[:, :2]) for ring in polygon.interiors],
-    )
+    if polygon.is_empty:
+        return PathPatch(Path([(0, 0)]), **kwargs)
+
+    # Extract exterior coordinates
+    exterior = np.asarray(polygon.exterior.coords)
+    
+    # Extract interior coordinates (holes)
+    interiors = []
+    for interior in polygon.interiors:
+        interiors.append(np.asarray(interior.coords))
+    
+    # Create Path vertices and codes
+    vertices = []
+    codes = []
+    
+    # Add exterior
+    if len(exterior) > 0:
+        vertices.extend(exterior)
+        codes.extend([Path.MOVETO] + [Path.LINETO] * (len(exterior) - 2) + [Path.CLOSEPOLY])
+    
+    # Add interiors
+    for interior in interiors:
+        if len(interior) > 0:
+            vertices.extend(interior)
+            codes.extend([Path.MOVETO] + [Path.LINETO] * (len(interior) - 2) + [Path.CLOSEPOLY])
+    
+    path = Path(vertices, codes)
     return PathPatch(path, **kwargs)
 
 
