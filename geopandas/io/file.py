@@ -462,6 +462,8 @@ def _read_file_pyogrio(path_or_bytes, bbox=None, mask=None, rows=None, **kwargs)
         if isinstance(rows, int):
             kwargs["max_features"] = rows
         elif isinstance(rows, slice):
+            raise TypeError("'rows' must be an integer or a slice.")
+        else:
             if rows.start is not None:
                 if rows.start < 0:
                     raise ValueError(
@@ -472,8 +474,6 @@ def _read_file_pyogrio(path_or_bytes, bbox=None, mask=None, rows=None, **kwargs)
                 kwargs["max_features"] = rows.stop - (rows.start or 0)
             if rows.step is not None:
                 raise ValueError("slice with step is not supported")
-        else:
-            raise TypeError("'rows' must be an integer or a slice.")
 
     if bbox is not None and mask is not None:
         # match error message from Fiona
