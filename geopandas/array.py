@@ -1111,13 +1111,6 @@ class GeometryArray(ExtensionArray):
         """Return the x location of point geometries in a GeoSeries"""
         if (self.geom_type[~self.isna()] == "Point").all():
             empty = self.is_empty
-            if empty.any():
-                nonempty = ~empty
-                coords = np.full_like(nonempty, dtype=float, fill_value=np.nan)
-                coords[nonempty] = shapely.get_x(self._data[nonempty])
-                return coords
-            else:
-                return shapely.get_x(self._data)
         else:
             message = "x attribute access only provided for Point geometries"
             raise ValueError(message)
