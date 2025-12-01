@@ -507,60 +507,74 @@ def _frame_join(
     return joined, distances
 
 
-def _nearest_query(
-    left_df: GeoDataFrame,
-    right_df: GeoDataFrame,
-    max_distance: float,
-    how: str,
-    return_distance: bool,
-    exclusive: bool,
-    on_attribute: Optional[list] = None,
-):
-    # use the opposite of the join direction for the index
-    use_left_as_sindex = how == "right"
-    if use_left_as_sindex:
-        sindex = left_df.sindex
-        query = right_df.geometry
-    else:
-        sindex = right_df.sindex
-        query = left_df.geometry
-    if sindex:
-        res = sindex.nearest(
-            query,
-            return_all=True,
-            max_distance=max_distance,
-            return_distance=return_distance,
-            exclusive=exclusive,
-        )
-        if return_distance:
-            (input_idx, tree_idx), distances = res
-        else:
-            (input_idx, tree_idx) = res
-            distances = None
-        if use_left_as_sindex:
-            l_idx, r_idx = tree_idx, input_idx
-            sort_order = np.argsort(l_idx, kind="stable")
-            l_idx, r_idx = l_idx[sort_order], r_idx[sort_order]
-            if distances is not None:
-                distances = distances[sort_order]
-        else:
-            l_idx, r_idx = input_idx, tree_idx
-    else:
-        # when sindex is empty / has no valid geometries
-        l_idx, r_idx = np.array([], dtype=np.intp), np.array([], dtype=np.intp)
-        if return_distance:
-            distances = np.array([], dtype=np.float64)
-        else:
-            distances = None
+def _nearest_query(left_df: GeoDataFrame, right_df: GeoDataFrame,
+    max_distance: float, how: str, return_distance: bool, exclusive: bool,
+    on_attribute: Optional[list]=None):
+    """Perform a nearest neighbor spatial query between two GeoDataFrames.
 
+    Parameters
+    ----------
+    left_df : GeoDataFrame
+        Left GeoDataFrame for the join
+    right_df : GeoDataFrame
+        Right GeoDataFrame for the join
+    max_distance : float
+        Maximum distance to consider for nearest neighbors
+    how : str
+        Type of join ('inner', 'left', 'right')
+    return_distance : bool
+        Whether to return distances between matched geometries
+    exclusive : bool
+        If True, exclude exact matches (distance=0)
+    on_attribute : Optional[list]
+        List of attribute columns to match in addition to spatial relationship
+
+    Returns
+    -------
+    tuple
+        (left indices, right indices) of matching geometries
+    ndarray or None
+        Array of distances if return_distance is True, else None
+    """
+    if not _check_crs(left_df, right_df):
+        _crs_mismatch_warn(left_df, right_df, stacklevel=4)
+
+    # Get spatial index from right_df
+    sindex = right_df.sindex
+
+    if sindex:
+        # Query nearest neighbors
+        distances, r_idx = sindex.nearest(
+            left_df.geometry,
+            return_all=True,
+            return_distance=True,
+            max_distance=max_distance,
+            exclusive=exclusive
+        )
+        
+        # Create left indices by repeating index for each match
+        l_idx = np.repeat(np.arange(len(left_df)), [len(x) for x in r_idx])
+        r_idx = np.concatenate(r_idx)
+        distances = np.concatenate(distances)
+    else:
+        # When sindex is empty/has no valid geometries
+        l_idx, r_idx = np.array([], dtype=np.intp), np.array([], dtype=np.intp)
+        distances = np.array([])
+
+    # Filter by attribute if specified
     if on_attribute:
         for attr in on_attribute:
-            (l_idx, r_idx), shared_attribute_rows = _filter_shared_attribute(
+            (l_idx, r_idx), _ = _filter_shared_attribute(
                 left_df, right_df, l_idx, r_idx, attr
             )
-            distances = distances[shared_attribute_rows]
+            # Also filter distances to match
+            if return_distance:
+                mask = np.isin(np.arange(len(distances)), np.where(_)[0])
+                distances = distances[mask]
 
-    return (l_idx, r_idx), distances
+    if return_distance:
+        return (l_idx, r_idx), distances
+    return (l_idx, r_idx), None
 
 
 def _filter_shared_attribute(left_df, right_df, l_idx, r_idx, attribute):
