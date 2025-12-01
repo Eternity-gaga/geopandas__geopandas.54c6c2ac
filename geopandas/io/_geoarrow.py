@@ -281,7 +281,7 @@ def construct_geometry_array(
     # global pyarrow registry
 
     mask = shapely.is_missing(shapely_arr)
-    if len(shapely_arr) == 0 or mask.all():
+    if mask.all() or len(shapely_arr) == 0:
         raise NotImplementedError(
             "Converting an empty or all-missing GeoDataFrame to the 'geoarrow' "
             "encoding is not yet supported."
