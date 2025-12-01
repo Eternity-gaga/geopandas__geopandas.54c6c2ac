@@ -292,16 +292,6 @@ def construct_geometry_array(
     )
 
     if mask.any():
-        if (
-            geom_type == GeometryType.POINT
-            and interleaved
-            and Version(pa.__version__) < Version("15.0.0")
-        ):
-            raise ValueError(
-                "Converting point geometries with missing values is not supported "
-                "for interleaved coordinates with pyarrow < 15.0.0. Please "
-                "upgrade to a newer version of pyarrow."
-            )
         mask = pa.array(mask, type=pa.bool_())
 
         if geom_type == GeometryType.POINT and not SHAPELY_GE_204:
@@ -316,10 +306,6 @@ def construct_geometry_array(
 
     if coords.shape[-1] == 2:
         dims = "xy"
-    elif coords.shape[-1] == 3:
-        dims = "xyz"
-    else:
-        raise ValueError(f"Unexpected coords dimensions: {coords.shape}")
 
     extension_metadata: Dict[str, str] = {}
     if crs is not None:
@@ -331,101 +317,6 @@ def construct_geometry_array(
         # crashes on receiving such data through C Data Interface
         # https://github.com/apache/arrow/issues/41741
         extension_metadata["ARROW:extension:metadata"] = "{}"
-
-    if geom_type == GeometryType.POINT:
-        parr = _convert_inner_coords(coords, interleaved, dims, mask=mask)
-        extension_metadata["ARROW:extension:name"] = "geoarrow.point"
-        field = pa.field(
-            field_name,
-            parr.type,
-            nullable=True,
-            metadata=extension_metadata,
-        )
-        return field, parr
-
-    elif geom_type == GeometryType.LINESTRING:
-        assert len(offsets) == 1, "Expected one offsets array"
-        (geom_offsets,) = offsets
-        _parr = _convert_inner_coords(coords, interleaved, dims)
-        parr = pa.ListArray.from_arrays(
-            pa.array(geom_offsets), _parr, _linestring_type(_parr.type), mask=mask
-        )
-        extension_metadata["ARROW:extension:name"] = "geoarrow.linestring"
-        field = pa.field(
-            field_name,
-            parr.type,
-            nullable=True,
-            metadata=extension_metadata,
-        )
-        return field, parr
-
-    elif geom_type == GeometryType.POLYGON:
-        assert len(offsets) == 2, "Expected two offsets arrays"
-        ring_offsets, geom_offsets = offsets
-        _parr = _convert_inner_coords(coords, interleaved, dims)
-        _parr1 = pa.ListArray.from_arrays(pa.array(ring_offsets), _parr)
-        parr = pa.ListArray.from_arrays(pa.array(geom_offsets), _parr1, mask=mask)
-        parr = parr.cast(_polygon_type(_parr.type))
-        extension_metadata["ARROW:extension:name"] = "geoarrow.polygon"
-        field = pa.field(
-            field_name,
-            parr.type,
-            nullable=True,
-            metadata=extension_metadata,
-        )
-        return field, parr
-
-    elif geom_type == GeometryType.MULTIPOINT:
-        assert len(offsets) == 1, "Expected one offsets array"
-        (geom_offsets,) = offsets
-        _parr = _convert_inner_coords(coords, interleaved, dims)
-        parr = pa.ListArray.from_arrays(
-            pa.array(geom_offsets), _parr, type=_multipoint_type(_parr.type), mask=mask
-        )
-        extension_metadata["ARROW:extension:name"] = "geoarrow.multipoint"
-        field = pa.field(
-            field_name,
-            parr.type,
-            nullable=True,
-            metadata=extension_metadata,
-        )
-        return field, parr
-
-    elif geom_type == GeometryType.MULTILINESTRING:
-        assert len(offsets) == 2, "Expected two offsets arrays"
-        ring_offsets, geom_offsets = offsets
-        _parr = _convert_inner_coords(coords, interleaved, dims)
-        _parr1 = pa.ListArray.from_arrays(pa.array(ring_offsets), _parr)
-        parr = pa.ListArray.from_arrays(pa.array(geom_offsets), _parr1, mask=mask)
-        parr = parr.cast(_multilinestring_type(_parr.type))
-        extension_metadata["ARROW:extension:name"] = "geoarrow.multilinestring"
-        field = pa.field(
-            field_name,
-            parr.type,
-            nullable=True,
-            metadata=extension_metadata,
-        )
-        return field, parr
-
-    elif geom_type == GeometryType.MULTIPOLYGON:
-        assert len(offsets) == 3, "Expected three offsets arrays"
-        ring_offsets, polygon_offsets, geom_offsets = offsets
-        _parr = _convert_inner_coords(coords, interleaved, dims)
-        _parr1 = pa.ListArray.from_arrays(pa.array(ring_offsets), _parr)
-        _parr2 = pa.ListArray.from_arrays(pa.array(polygon_offsets), _parr1)
-        parr = pa.ListArray.from_arrays(pa.array(geom_offsets), _parr2, mask=mask)
-        parr = parr.cast(_multipolygon_type(_parr.type))
-        extension_metadata["ARROW:extension:name"] = "geoarrow.multipolygon"
-        field = pa.field(
-            field_name,
-            parr.type,
-            nullable=True,
-            metadata=extension_metadata,
-        )
-        return field, parr
-
-    else:
-        raise ValueError(f"Unsupported type for geoarrow: {geom_type}")
 
 
 ## GeoArrow -> GeoPandas
