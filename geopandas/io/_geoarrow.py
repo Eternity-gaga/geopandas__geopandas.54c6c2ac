@@ -495,10 +495,7 @@ def arrow_to_geopandas(table, geometry=None):
         if ext_name == "geoarrow.wkb":
             geom_arr = from_wkb(np.array(table[col]), crs=crs)
         elif ext_name.split(".")[1] in GEOARROW_ENCODINGS:
-
-            geom_arr = from_shapely(
-                construct_shapely_array(table[col].combine_chunks(), ext_name), crs=crs
-            )
+            pass
         else:
             raise TypeError(f"Unknown GeoArrow extension type: {ext_name}")
 
