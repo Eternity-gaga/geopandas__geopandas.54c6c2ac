@@ -855,7 +855,7 @@ class GeoSeries(GeoPandasBase, Series):
         """Alias for `notna` method. See `notna` for more detail."""
         return self.notna()
 
-    def fillna(self, value=None, inplace: bool = False, limit=None, **kwargs):
+    def fillna(self, value=None, inplace: bool=False, limit=None, **kwargs):
         """
         Fill NA values with geometry (or geometries).
 
@@ -928,9 +928,43 @@ class GeoSeries(GeoPandasBase, Series):
         --------
         GeoSeries.isna : detect missing values
         """
+        if inplace:
+            result = self
+        else:
+            result = self.copy()
+
         if value is None:
-            value = GeometryCollection()
-        return super().fillna(value=value, limit=limit, inplace=inplace, **kwargs)
+            # Default fill with GEOMETRYCOLLECTION EMPTY
+            fill_value = GeometryCollection()
+        elif isinstance(value, (BaseGeometry, GeometryCollection)):
+            fill_value = value
+        elif isinstance(value, (GeoSeries, type(self.array))):
+            # Align with index if needed
+            if isinstance(value, GeoSeries):
+                value = value.reindex(self.index)
+            mask = result.isna()
+            if limit is not None:
+                mask = mask & (np.cumsum(mask) <= limit)
+            result.array[mask] = value[mask]
+            if inplace:
+                return None
+            return result
+        elif pd.api.types.is_scalar(value) and pd.isna(value):
+            fill_value = None
+        else:
+            raise TypeError(
+                f"'value' should be a geometry, GeoSeries or None, got {type(value)}"
+            )
+
+        # Handle simple fill with scalar value
+        mask = result.isna()
+        if limit is not None:
+            mask = mask & (np.cumsum(mask) <= limit)
+        result.array[mask] = fill_value
+
+        if inplace:
+            return None
+        return result
 
     def __contains__(self, other) -> bool:
         """Allow tests of the form "geom in s"
