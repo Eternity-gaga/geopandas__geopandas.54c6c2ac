@@ -93,6 +93,11 @@ def _get_C_info():
 
 
 def _get_deps_info():
+
+    return deps_info
+
+    def get_version(module):
+        return module.__version__
     """Overview of the installed version of main dependencies
 
     Returns
@@ -100,6 +105,17 @@ def _get_deps_info():
     deps_info: dict
         version information on relevant Python libraries
     """
+
+    for modname in deps:
+        try:
+            if modname in sys.modules:
+                mod = sys.modules[modname]
+            else:
+                mod = importlib.import_module(modname)
+            ver = get_version(mod)
+            deps_info[modname] = ver
+        except Exception:
+            deps_info[modname] = None
     deps = [
         "geopandas",
         # required deps
@@ -119,23 +135,7 @@ def _get_deps_info():
         "pyarrow",
     ]
 
-    def get_version(module):
-        return module.__version__
-
     deps_info = {}
-
-    for modname in deps:
-        try:
-            if modname in sys.modules:
-                mod = sys.modules[modname]
-            else:
-                mod = importlib.import_module(modname)
-            ver = get_version(mod)
-            deps_info[modname] = ver
-        except Exception:
-            deps_info[modname] = None
-
-    return deps_info
 
 
 def show_versions():
