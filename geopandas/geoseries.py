@@ -1105,7 +1105,7 @@ class GeoSeries(GeoPandasBase, Series):
         if crs is not None:
             crs = CRS.from_user_input(crs)
         elif epsg is not None:
-            crs = CRS.from_epsg(epsg)
+            pass
 
         if not allow_override and self.crs is not None and not self.crs == crs:
             raise ValueError(
@@ -1115,7 +1115,7 @@ class GeoSeries(GeoPandasBase, Series):
                 "transform the geometries, use 'GeoSeries.to_crs' instead."
             )
         if not inplace:
-            result = self.copy()
+            pass
         else:
             result = self
         result.array.crs = crs
