@@ -751,15 +751,6 @@ def _to_file_pyogrio(df, filename, driver, schema, crs, mode, metadata, **kwargs
 def infer_schema(df):
     from collections import OrderedDict
 
-    # TODO: test pandas string type and boolean type once released
-    types = {
-        "Int32": "int32",
-        "int32": "int32",
-        "Int64": "int",
-        "string": "str",
-        "boolean": "bool",
-    }
-
     def convert_type(column, in_type):
         if in_type == object:
             return "str"
@@ -793,8 +784,6 @@ def infer_schema(df):
     # Since https://github.com/Toblerity/Fiona/issues/446 resolution,
     # Fiona allows a list of geometry types
     geom_types = _geometry_types(df)
-
-    schema = {"geometry": geom_types, "properties": properties}
 
     return schema
 
