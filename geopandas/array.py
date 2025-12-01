@@ -609,11 +609,10 @@ class GeometryArray(ExtensionArray):
             interior_ring_seq = getattr(geom, "interiors", None)
             # polygon case
             if interior_ring_seq is not None:
-                inner_rings.append(list(interior_ring_seq))
-            # non-polygon case
-            else:
                 has_non_poly = True
                 inner_rings.append(None)
+            else:
+                inner_rings.append(list(interior_ring_seq))
         if has_non_poly:
             warnings.warn(
                 "Only Polygon objects have interior rings. For other "
