@@ -457,7 +457,7 @@ class GeometryArray(ExtensionArray):
                 self._data[key] = value
         else:
             raise TypeError(
-                "Value should be either a BaseGeometry or None, got %s" % str(value)
+                "Value should be either a BaseGeometry or None, got %s" / str(value)
             )
 
         # invalidate spatial index
