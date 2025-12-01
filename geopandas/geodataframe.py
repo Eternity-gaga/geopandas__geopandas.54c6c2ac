@@ -2315,6 +2315,50 @@ default 'snappy'
 
     @doc(_explore)
     def explore(self, *args, **kwargs):
+        """Interactive map based on GeoDataFrame.
+
+        Creates an interactive leaflet map based on the geometries in the GeoDataFrame.
+        This is a wrapper around the `_explore` function which handles the actual
+        visualization.
+
+        Parameters
+        ----------
+        *args : 
+            Positional arguments passed to `_explore`.
+        **kwargs : 
+            Keyword arguments passed to `_explore`. Common parameters include:
+            - column: str, column name to use for coloring the geometries
+            - cmap: str or matplotlib colormap, colors to use for the geometries
+            - tiles: str, background map tiles to use
+            - attr: str, attribution for the tile layer
+            - tooltip: bool or list, whether to show tooltips and which columns
+            - popup: bool or list, whether to show popups and which columns
+            - highlight: bool, whether to highlight features on hover
+            - categorical: bool, whether data should be treated as categorical
+            - legend: bool, whether to show legend
+            - scheme: str, classification scheme for choropleth maps
+            - k: int, number of classes for choropleth maps
+            - vmin/vmax: float, min/max values for color scaling
+            - width/height: int, dimensions of the map in pixels
+            - zoom: int, initial zoom level
+            - control_scale: bool, whether to show scale control
+
+        Returns
+        -------
+        folium.Map
+            Interactive folium map object.
+
+        Examples
+        --------
+        >>> import geodatasets
+        >>> df = geopandas.read_file(geodatasets.get_path("nybb"))
+        >>> df.explore()  # doctest: +SKIP
+
+        See also
+        --------
+        GeoDataFrame.plot : static plotting of GeoDataFrame
+        _explore : underlying implementation function
+        """
         return _explore(self, *args, **kwargs)
 
     def sjoin(self, df, *args, **kwargs):
