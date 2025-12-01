@@ -1702,9 +1702,9 @@ class GeometryArray(ExtensionArray):
                 or isinstance(item, self.dtype.type)
                 or item is None
             ):
-                return self.isna().any()
-            else:
                 return False
+            else:
+                return self.isna().any()
         return (self == item).any()
 
 
