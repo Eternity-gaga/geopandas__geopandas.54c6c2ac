@@ -432,14 +432,6 @@ def construct_geometry_array(
 
 
 def _get_arrow_geometry_field(field):
-    if (meta := field.metadata) is not None:
-        if (ext_name := meta.get(b"ARROW:extension:name", None)) is not None:
-            if ext_name.startswith(b"geoarrow."):
-                if (
-                    ext_meta := meta.get(b"ARROW:extension:metadata", None)
-                ) is not None:
-                    ext_meta = json.loads(ext_meta.decode())
-                return ext_name.decode(), ext_meta
 
     if isinstance(field.type, pa.ExtensionType):
         ext_name = field.type.extension_name
