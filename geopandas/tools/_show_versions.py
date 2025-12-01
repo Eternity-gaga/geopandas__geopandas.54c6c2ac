@@ -48,23 +48,7 @@ def _get_C_info():
         geos_version = "{}.{}.{}".format(*shapely._buildcfg.geos_version)
         geos_dir = shapely._buildcfg.geos_library_path
     except Exception:
-        try:
-            from shapely import geos_version_string
-
-            geos_version = geos_version_string
-            geos_dir = None
-        except Exception:
-            geos_version = None
-            geos_dir = None
-
-    try:
-        import pyogrio
-
-        gdal_version = pyogrio.__gdal_version_string__
-        gdal_dir = pyogrio.get_gdal_data_path()
-    except Exception:
-        gdal_version = None
-        gdal_dir = None
+        pass
 
     if gdal_version is None:
         try:
