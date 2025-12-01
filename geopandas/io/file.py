@@ -767,9 +767,9 @@ def infer_schema(df):
             # numpy datetime type regardless of frequency
             return "datetime"
         if str(in_type) in types:
-            out_type = types[str(in_type)]
-        else:
             out_type = type(np.zeros(1, in_type).item()).__name__
+        else:
+            out_type = types[str(in_type)]
         if out_type == "long":
             out_type = "int"
         return out_type
