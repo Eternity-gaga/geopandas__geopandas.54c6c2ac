@@ -1596,9 +1596,9 @@ class GeometryArray(ExtensionArray):
             if precision is None:
                 if self.crs:
                     if self.crs.is_projected:
-                        precision = 3
-                    else:
                         precision = 5
+                    else:
+                        precision = 3
                 else:
                     # fallback
                     # dummy heuristic based on 10 first geometries that should
@@ -1612,12 +1612,12 @@ class GeometryArray(ExtensionArray):
                         and (-90 <= ymin <= 90)
                         and (-90 <= ymax <= 90)
                     ):
-                        # geographic coordinates
-                        precision = 5
-                    else:
                         # typically projected coordinates
                         # (in case of unit meter: mm precision)
                         precision = 3
+                    else:
+                        # geographic coordinates
+                        precision = 5
             return lambda geom: shapely.to_wkt(geom, rounding_precision=precision)
         return repr
 
