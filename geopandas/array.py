@@ -1193,7 +1193,8 @@ class GeometryArray(ExtensionArray):
 
     @property
     def ndim(self):
-        return len(self.shape)
+        """Return the number of dimensions of the GeometryArray. Always 1."""
+        return 1
 
     def copy(self, *args, **kwargs):
         # still taking args/kwargs for compat with pandas 0.24
