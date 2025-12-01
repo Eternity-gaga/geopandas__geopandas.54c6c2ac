@@ -142,12 +142,6 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
     _geometry_column_name = None
 
     def __init__(self, data=None, *args, geometry=None, crs=None, **kwargs):
-        if (
-            kwargs.get("copy") is None
-            and isinstance(data, DataFrame)
-            and not isinstance(data, GeoDataFrame)
-        ):
-            kwargs.update(copy=True)
         super().__init__(data, *args, **kwargs)
 
         # set_geometry ensures the geometry data have the proper dtype,
@@ -179,13 +173,6 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
 
             # only if we have actual geometry values -> call set_geometry
             try:
-                if (
-                    hasattr(self["geometry"].values, "crs")
-                    and self["geometry"].values.crs
-                    and crs
-                    and not self["geometry"].values.crs == crs
-                ):
-                    raise ValueError(crs_mismatch_error)
                 self["geometry"] = _ensure_geometry(self["geometry"].values, crs)
             except TypeError:
                 pass
@@ -193,13 +180,6 @@ class GeoDataFrame(GeoPandasBase, DataFrame):
                 geometry = "geometry"
 
         if geometry is not None:
-            if (
-                hasattr(geometry, "crs")
-                and geometry.crs
-                and crs
-                and not geometry.crs == crs
-            ):
-                raise ValueError(crs_mismatch_error)
 
             if isinstance(geometry, pd.Series) and geometry.name not in (
                 "geometry",
