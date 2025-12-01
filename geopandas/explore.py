@@ -279,31 +279,6 @@ def _explore(
             else:
                 return cm.get_cmap(_cmap, n_resample)(idx)
 
-    try:
-        import re
-
-        import branca as bc
-        import folium
-        import matplotlib
-        import matplotlib.pyplot as plt
-        from mapclassify import classify
-        from matplotlib import colors
-
-        # isolate MPL version - GH#2596
-        MPL_361 = Version(matplotlib.__version__) >= Version("3.6.1")
-        if MPL_361:
-            from matplotlib import colormaps as cm
-        else:
-            from matplotlib import cm
-
-    except (ImportError, ModuleNotFoundError):
-        raise ImportError(
-            "The 'folium', 'matplotlib' and 'mapclassify' packages are required for "
-            "'explore()'. You can install them using "
-            "'conda install -c conda-forge folium matplotlib mapclassify' "
-            "or 'pip install folium matplotlib mapclassify'."
-        )
-
     # xyservices is an optional dependency
     try:
         import xyzservices
