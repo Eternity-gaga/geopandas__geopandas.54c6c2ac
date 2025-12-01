@@ -17,12 +17,12 @@ def _ensure_geometry_column(df):
     if not df._geometry_column_name == "geometry":
         if PANDAS_GE_30:
             if "geometry" in df.columns:
-                df = df.drop("geometry", axis=1)
-            df = df.rename_geometry("geometry")
-        else:
-            if "geometry" in df.columns:
                 df.drop("geometry", axis=1, inplace=True)
             df.rename_geometry("geometry", inplace=True)
+        else:
+            if "geometry" in df.columns:
+                df = df.drop("geometry", axis=1)
+            df = df.rename_geometry("geometry")
     return df
 
 
