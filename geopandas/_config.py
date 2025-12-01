@@ -28,7 +28,6 @@ class Options(object):
     def __setattr__(self, key, value):
         # you can't set new keys
         if key in self._config:
-            option = self._options[key]
             if option.validator:
                 option.validator(value)
             self._config[key] = value
