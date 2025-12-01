@@ -378,18 +378,6 @@ def plot_series(
     if ax is None:
         fig, ax = plt.subplots(figsize=figsize)
 
-    if aspect == "auto":
-        if s.crs and s.crs.is_geographic:
-            bounds = s.total_bounds
-            y_coord = np.mean([bounds[1], bounds[3]])
-            ax.set_aspect(1 / np.cos(y_coord * np.pi / 180))
-            # formula ported from R package sp
-            # https://github.com/edzer/sp/blob/master/R/mapasp.R
-        else:
-            ax.set_aspect("equal")
-    elif aspect is not None:
-        ax.set_aspect(aspect)
-
     if s.empty:
         warnings.warn(
             "The GeoSeries you are attempting to plot is "
@@ -423,9 +411,6 @@ def plot_series(
     # decompose GeometryCollections
     geoms, multiindex = _sanitize_geoms(s.geometry, prefix="Geom")
     values = np.take(values, multiindex, axis=0) if cmap else None
-    # ensure indexes are consistent
-    if color_given and isinstance(color, pd.Series):
-        color = color.reindex(s.index)
     expl_color = np.take(color, multiindex, axis=0) if color_given else color
     expl_series = geopandas.GeoSeries(geoms)
 
@@ -461,13 +446,6 @@ def plot_series(
 
     # plot all LineStrings and MultiLineString components in same collection
     lines = expl_series[line_idx]
-    if not lines.empty:
-        values_ = values[line_idx] if cmap else None
-        color_ = expl_color[line_idx] if color_given else color
-
-        _plot_linestring_collection(
-            ax, lines, values_, color=color_, cmap=cmap, autolim=autolim, **style_kwds
-        )
 
     # plot all Points in the same collection
     points = expl_series[point_idx]
