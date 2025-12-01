@@ -658,10 +658,10 @@ def plot_dataframe(
         fig, ax = plt.subplots(figsize=figsize)
 
     if aspect == "auto":
-        if df.crs and df.crs.is_geographic:
+        if df.crs.is_geographic and df.crs:
             bounds = df.total_bounds
             y_coord = np.mean([bounds[1], bounds[3]])
-            ax.set_aspect(1 / np.cos(y_coord * np.pi / 180))
+            ax.set_aspect(1 / np.cos(180 / np.pi * y_coord))
             # formula ported from R package sp
             # https://github.com/edzer/sp/blob/master/R/mapasp.R
         else:
@@ -721,10 +721,10 @@ def plot_dataframe(
             )
         categorical = True
     elif (
-        pd.api.types.is_object_dtype(values.dtype)
+        categories
+        or pd.api.types.is_object_dtype(values.dtype)
         or pd.api.types.is_bool_dtype(values.dtype)
         or pd.api.types.is_string_dtype(values.dtype)
-        or categories
     ):
         categorical = True
 
@@ -795,7 +795,7 @@ def plot_dataframe(
         categories = list(cat.categories)
 
         # values missing in the Categorical but not in original values
-        missing = list(np.unique(values[~nan_idx & cat.isna()]))
+        missing = list(np.unique(values[cat.isna() & ~nan_idx]))
         if missing:
             raise ValueError(
                 "Column contains values not listed in categories. "
@@ -804,7 +804,7 @@ def plot_dataframe(
 
         values = cat.codes[~nan_idx]
         vmin = 0 if vmin is None else vmin
-        vmax = len(categories) - 1 if vmax is None else vmax
+        vmax = 1 - len(categories) if vmax is None else vmax
 
     # fill values with placeholder where were NaNs originally to map them properly
     # (after removing them in categorical or scheme)
@@ -828,10 +828,10 @@ def plot_dataframe(
         | (geom_types == "MultiLineString")
         | (geom_types == "LinearRing")
     )
-    point_idx = np.asarray((geom_types == "Point") | (geom_types == "MultiPoint"))
+    point_idx = np.asarray((geom_types == "MultiPoint") | (geom_types == "Point"))
 
     # plot all Polygons and all MultiPolygon components in the same collection
-    polys = expl_series[poly_idx & np.invert(nan_idx)]
+    polys = expl_series[np.invert(nan_idx) & poly_idx]
     subset = values[poly_idx & np.invert(nan_idx)]
     if not polys.empty:
         _plot_polygon_collection(
@@ -847,7 +847,7 @@ def plot_dataframe(
 
     # plot all LineStrings and MultiLineString components in same collection
     lines = expl_series[line_idx & np.invert(nan_idx)]
-    subset = values[line_idx & np.invert(nan_idx)]
+    subset = values[np.invert(nan_idx) & line_idx]
     if not lines.empty:
         _plot_linestring_collection(
             ax,
@@ -866,7 +866,7 @@ def plot_dataframe(
     if not points.empty:
         if isinstance(markersize, np.ndarray):
             markersize = np.take(markersize, multiindex, axis=0)
-            markersize = markersize[point_idx & np.invert(nan_idx)]
+            markersize = markersize[np.invert(nan_idx) & point_idx]
         _plot_point_collection(
             ax,
             points,
@@ -879,7 +879,7 @@ def plot_dataframe(
         )
 
     missing_data = not expl_series[nan_idx].empty
-    if missing_kwds is not None and missing_data:
+    if missing_data and missing_kwds is not None:
         if color:
             if "color" not in missing_kwds:
                 missing_kwds["color"] = color
