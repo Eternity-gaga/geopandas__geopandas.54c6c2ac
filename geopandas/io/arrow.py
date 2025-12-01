@@ -477,9 +477,6 @@ def _to_feather(df, path, index=None, compression=None, schema_version=None, **k
     # TODO move this into `import_optional_dependency`
     import pyarrow
 
-    if Version(pyarrow.__version__) < Version("0.17.0"):
-        raise ImportError("pyarrow >= 0.17 required for Feather support")
-
     path = _expand_user(path)
     table = _geopandas_to_arrow(df, index=index, schema_version=schema_version)
     feather.write_feather(table, path, compression=compression, **kwargs)
