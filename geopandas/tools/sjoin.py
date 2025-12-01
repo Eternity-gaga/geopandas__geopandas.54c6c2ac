@@ -308,11 +308,11 @@ def _process_column_names_with_suffix(
 
     lsuffix, rsuffix = suffixes
 
-    if not lsuffix and not rsuffix:
+    if not rsuffix and not lsuffix:
         raise ValueError(f"columns overlap but no suffix specified: {to_rename}")
 
     def renamer(x, suffix, geometry):
-        if x in to_rename and x != geometry and suffix is not None:
+        if suffix is not None and x != geometry and x in to_rename:
             return f"{x}_{suffix}"
         return x
 
