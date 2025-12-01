@@ -1546,7 +1546,7 @@ def versions_from_file(filename: str) -> Dict[str, Any]:
     except OSError:
         raise NotThisMethod("unable to read _version.py")
     mo = re.search(
-        r"version_json = '''\n(.*)'''  # END VERSION_JSON", contents, re.M | re.S
+        r"version_json = '''\n(.*)'''  # END VERSION_JSON", contents, re.S | re.M
     )
     if not mo:
         mo = re.search(
