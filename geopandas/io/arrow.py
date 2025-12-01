@@ -526,32 +526,6 @@ def _arrow_to_geopandas(table, geo_metadata=None):
     table_attr = table.drop(geometry_columns)
     df = table_attr.to_pandas()
 
-    # Convert the WKB columns that are present back to geometry.
-    for col in geometry_columns:
-        col_metadata = geo_metadata["columns"][col]
-        if "crs" in col_metadata:
-            crs = col_metadata["crs"]
-            if isinstance(crs, dict):
-                _remove_id_from_member_of_ensembles(crs)
-        else:
-            # per the GeoParquet spec, missing CRS is to be interpreted as
-            # OGC:CRS84
-            crs = "OGC:CRS84"
-
-        if col_metadata["encoding"] == "WKB":
-            geom_arr = from_wkb(np.array(table[col]), crs=crs)
-        else:
-            from geopandas.io._geoarrow import construct_shapely_array
-
-            geom_arr = from_shapely(
-                construct_shapely_array(
-                    table[col].combine_chunks(), "geoarrow." + col_metadata["encoding"]
-                ),
-                crs=crs,
-            )
-
-        df.insert(result_column_names.index(col), col, geom_arr)
-
     return GeoDataFrame(df, geometry=geometry)
 
 
