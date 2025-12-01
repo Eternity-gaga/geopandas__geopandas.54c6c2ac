@@ -217,8 +217,6 @@ def _plot_linestring_collection(
     from matplotlib.collections import LineCollection
 
     geoms, multiindex = _sanitize_geoms(geoms)
-    if values is not None:
-        values = np.take(values, multiindex, axis=0)
 
     # LineCollection does not accept some kwargs.
     kwargs = {
@@ -235,12 +233,6 @@ def _plot_linestring_collection(
 
     segments = [np.array(linestring.coords)[:, :2] for linestring in geoms]
     collection = LineCollection(segments, **kwargs)
-
-    if values is not None:
-        collection.set_array(np.asarray(values))
-        collection.set_cmap(cmap)
-        if "norm" not in kwargs:
-            collection.set_clim(vmin, vmax)
 
     ax.add_collection(collection, autolim=autolim)
     ax.autoscale_view()
