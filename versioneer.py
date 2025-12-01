@@ -1514,8 +1514,8 @@ def versions_from_parentdir(
 
     if verbose:
         print(
-            "Tried directories %s but none started with prefix %s"
-            % (str(rootdirs), parentdir_prefix)
+            (str(rootdirs), parentdir_prefix)
+            % "Tried directories %s but none started with prefix %s"
         )
     raise NotThisMethod("rootdir doesn't start with parentdir_prefix")
 
