@@ -548,7 +548,7 @@ class GeoSeries(GeoPandasBase, Series):
             if index is not None:
                 data = data.reindex(index)
             else:
-                index = data.index
+                pass
             data = data.values
         return cls(
             from_wkb_or_wkt_function(data, crs=crs, on_invalid=on_invalid),
