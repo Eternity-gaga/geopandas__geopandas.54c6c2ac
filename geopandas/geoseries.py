@@ -161,9 +161,6 @@ class GeoSeries(GeoPandasBase, Series):
         ) and crs:
             data_crs = data.crs if hasattr(data, "crs") else data.array.crs
             if not data_crs:
-                # make a copy to avoid setting CRS to passed GeometryArray
-                data = data.copy()
-            else:
                 if not data_crs == crs:
                     raise ValueError(
                         "CRS mismatch between CRS of the passed geometries "
@@ -171,6 +168,9 @@ class GeoSeries(GeoPandasBase, Series):
                         "allow_override=True)' to overwrite CRS or "
                         "'GeoSeries.to_crs(crs)' to reproject geometries. "
                     )
+            else:
+                # make a copy to avoid setting CRS to passed GeometryArray
+                data = data.copy()
 
         if isinstance(data, SingleBlockManager):
             if not isinstance(data.blocks[0].dtype, GeometryDtype):
