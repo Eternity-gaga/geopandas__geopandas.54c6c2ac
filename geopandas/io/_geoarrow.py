@@ -471,40 +471,68 @@ def arrow_to_geopandas(table, geometry=None):
     GeoDataFrame
 
     """
-    if not isinstance(table, pa.Table):
-        table = pa.table(table)
+    if Version(pa.__version__) < Version("14.0.0"):
+        raise ValueError("Importing from Arrow requires pyarrow >= 14.0.")
 
-    geom_fields = []
+    # Find all geometry columns in the table
+    geometry_columns = []
+    geometry_arrays = {}
+    crs_dict = {}
+    
+    for field in table.schema:
+        geom_info = _get_arrow_geometry_field(field)
+        if geom_info is not None:
+            ext_name, ext_meta = geom_info
+            geometry_columns.append(field.name)
+            
+            # Get CRS if available
+            crs = None
+            if ext_meta is not None and "crs" in ext_meta:
+                crs = ext_meta["crs"]
+            crs_dict[field.name] = crs
 
-    for i, field in enumerate(table.schema):
-        geom = _get_arrow_geometry_field(field)
-        if geom is not None:
-            geom_fields.append((i, field.name, *geom))
+    if not geometry_columns:
+        raise ValueError("No geometry columns found in the Arrow table")
 
-    if len(geom_fields) == 0:
-        raise ValueError("No geometry column found in the Arrow table.")
-
-    table_attr = table.drop([f[1] for f in geom_fields])
-    df = table_attr.to_pandas()
-
-    for i, col, ext_name, ext_meta in geom_fields:
-        crs = None
-        if ext_meta is not None and "crs" in ext_meta:
-            crs = ext_meta["crs"]
-
+    # Convert each geometry column
+    for col in geometry_columns:
+        arr = table.column(col)
+        geom_info = _get_arrow_geometry_field(table.schema.field(col))
+        ext_name, ext_meta = geom_info
+        
         if ext_name == "geoarrow.wkb":
-            geom_arr = from_wkb(np.array(table[col]), crs=crs)
-        elif ext_name.split(".")[1] in GEOARROW_ENCODINGS:
-
-            geom_arr = from_shapely(
-                construct_shapely_array(table[col].combine_chunks(), ext_name), crs=crs
-            )
+            geom_arrays = from_wkb(np.array(arr), crs=crs_dict[col])
         else:
-            raise TypeError(f"Unknown GeoArrow extension type: {ext_name}")
+            geom_arrays = from_shapely(
+                construct_shapely_array(arr, ext_name), 
+                crs=crs_dict[col]
+            )
+        geometry_arrays[col] = geom_arrays
 
-        df.insert(i, col, geom_arr)
+    # Create regular DataFrame for non-geometry columns
+    non_geom_cols = [col for col in table.column_names if col not in geometry_columns]
+    df = table.select(non_geom_cols).to_pandas()
 
-    return GeoDataFrame(df, geometry=geometry or geom_fields[0][1])
+    # Determine which geometry column to use as active geometry
+    if geometry is None:
+        geometry = geometry_columns[0]
+    elif geometry not in geometry_columns:
+        raise ValueError(f"Geometry column '{geometry}' not found in table")
+
+    # Create GeoDataFrame
+    gdf = GeoDataFrame(df, geometry=geometry_arrays[geometry], crs=crs_dict[geometry])
+
+    # Add any additional geometry columns
+    for col in geometry_columns:
+        if col != geometry:
+            gdf[col] = geometry_arrays[col]
+            gdf.set_geometry(col, crs=crs_dict[col], inplace=True)
+
+    # Set the active geometry column
+    if geometry is not None:
+        gdf.set_geometry(geometry, inplace=True)
+
+    return gdf
 
 
 def arrow_to_geometry_array(arr):
