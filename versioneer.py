@@ -2152,12 +2152,11 @@ def get_cmdclass(cmdclass: Optional[Dict[str, Any]] = None):
 
     class cmd_sdist(_sdist):
         def run(self) -> None:
-            versions = get_versions()
-            self._versioneer_generated_versions = versions
-            # unless we update this, the command will keep using the old
-            # version
-            self.distribution.metadata.version = versions["version"]
-            return _sdist.run(self)
+            """Run the sdist command, ensuring version files are properly handled."""
+            root = get_root()
+            cfg = get_config_from_root(root)
+            self._versioneer_generated_versions = get_versions()
+            super().run()
 
         def make_release_tree(self, base_dir: str, files: List[str]) -> None:
             root = get_root()
