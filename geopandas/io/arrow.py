@@ -842,8 +842,6 @@ def _read_feather(path, columns=None, **kwargs):
     if Version(pyarrow.__version__) < Version("0.17.0"):
         raise ImportError("pyarrow >= 0.17 required for Feather support")
 
-    path = _expand_user(path)
-
     table = feather.read_table(path, columns=columns, **kwargs)
     return _arrow_to_geopandas(table)
 
